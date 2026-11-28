@@ -83,7 +83,9 @@ export async function POST(request: Request) {
     const event = safeText(payload.event, 80);
     const paymentId = safeText(payment?.id, 160);
     const eventId = safeText(payload.id, 160) || `${event}:${paymentId}:${JSON.stringify(payload).slice(0, 400)}`;
-    if (!event || !paymentId) return NextResponse.json({ error: "Evento sem identificação suficiente." }, { status: 400 });
+    // Eventos sem cobrança (ex.: SUBSCRIPTION_*, eventos de conta) não interessam ao Portal.
+    // Responder 200 evita que o Asaas conte como falha e interrompa a fila.
+    if (!event || !paymentId) return NextResponse.json({ ok: true, ignored: true });
 
     const db = getFirebaseAdminDb();
     const environment = getAsaasEnvironment();
@@ -397,7 +399,12 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "unknown-error";
     // Liberação já em andamento em outra entrega: não é erro do evento; o Asaas tenta de novo depois.
     if (message === "credit-grant-in-progress") return NextResponse.json({ error: "Liberação em andamento." }, { status: 409 });
+    console.error("asaas_webhook_error", message);
     if (eventRef) await eventRef.set({ status: "error", lastError: message, updatedAt: FieldValue.serverTimestamp() }, { merge: true }).catch(() => undefined);
-    return NextResponse.json({ error: "Não foi possível processar o evento." }, { status: 500 });
+    // Créditos de IA só são liberados por este webhook: o Asaas precisa reenviar.
+    if (message === "credit-grant-pending") return NextResponse.json({ error: "Liberação de créditos pendente." }, { status: 500 });
+    // Demais falhas ficam registradas no evento e são resolvidas pela reconciliação
+    // diária com o Asaas. Responder erro aqui faria o Asaas interromper a fila inteira.
+    return NextResponse.json({ ok: false, recorded: true, reason: message });
   }
 }
