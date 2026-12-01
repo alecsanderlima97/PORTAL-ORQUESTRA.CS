@@ -5,6 +5,7 @@ import { sendConnectorCommand } from "@/lib/connector-commands";
 type BillingService = {
   sourceSystem?: string | null;
   externalTenantId?: string | null;
+  billingCheckoutUrl?: unknown;
   monthlyFee?: unknown;
   billingDay?: unknown;
   graceDays?: unknown;
@@ -41,6 +42,16 @@ function dateOnly(value: unknown) {
   return match?.[1] ?? null;
 }
 
+function safeHttpsUrl(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function commandIdPart(value: string) {
   return value.replace(/[^a-zA-Z0-9._:-]/g, "_").slice(0, 100);
 }
@@ -73,6 +84,7 @@ export function buildBillingContract(service: BillingService, state: BillingAcce
     renewalDate: state.nextDueDate ?? state.dueDate ?? null,
     nextDueDate: state.nextDueDate ?? state.dueDate ?? null,
     paidThroughDate: state.paidThroughDate ?? null,
+    billingCheckoutUrl: safeHttpsUrl(service.billingCheckoutUrl),
     billingStatus: state.billingStatus,
     subscriptionStatus: state.subscriptionStatus,
     accessStatus: state.accessStatus,
