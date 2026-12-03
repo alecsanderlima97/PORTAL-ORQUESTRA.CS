@@ -151,6 +151,9 @@ export function PortalLanding() {
   const swipedRef = useRef(false);
   const transitionTimerRef = useRef<number | null>(null);
   const carouselWheelTimerRef = useRef<number | null>(null);
+  // Rotação automática: pausa com o ponteiro ou foco no catálogo e para de vez quando a pessoa navega.
+  const [carouselUserControlled, setCarouselUserControlled] = useState(false);
+  const carouselHoverRef = useRef(false);
   const gatewayRef = useRef<HTMLDivElement>(null);
   const entranceVideoRef = useRef<HTMLVideoElement>(null);
   const veilRef = useRef<HTMLSpanElement>(null);
@@ -216,9 +219,24 @@ export function PortalLanding() {
     setPhase("inside");
   }, []);
 
-  const rotateCarousel = useCallback((direction: number) => {
+  const advanceCarousel = useCallback((direction: number) => {
     setCarouselIndex((current) => (current + direction + heroProjects.length) % heroProjects.length);
   }, []);
+
+  const rotateCarousel = useCallback((direction: number) => {
+    setCarouselUserControlled(true);
+    advanceCarousel(direction);
+  }, [advanceCarousel]);
+
+  useEffect(() => {
+    if (phase !== "inside" || carouselUserControlled) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (carouselHoverRef.current || document.hidden) return;
+      advanceCarousel(1);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [phase, carouselUserControlled, advanceCarousel]);
 
   // Só gestos horizontais (trackpad) giram o carrossel; a rolagem vertical da página nunca é capturada.
   const handleCarouselWheel = useCallback((event: ReactWheelEvent<HTMLDivElement>) => {
@@ -662,10 +680,17 @@ export function PortalLanding() {
             </div>
           </div>
 
-          <div className="lp-showcase" aria-label="Sistemas publicados">
+          <div
+            className="lp-showcase"
+            aria-label="Sistemas publicados"
+            onPointerEnter={() => { carouselHoverRef.current = true; }}
+            onPointerLeave={() => { carouselHoverRef.current = false; }}
+            onFocusCapture={() => { carouselHoverRef.current = true; }}
+            onBlurCapture={() => { carouselHoverRef.current = false; }}
+          >
             <div className="lp-showcase__head">
               <button type="button" className="lp-round-btn" onClick={() => rotateCarousel(-1)} aria-label="Sistema anterior"><ChevronLeft className="size-4" /></button>
-              <p className="lp-showcase__label" aria-live="polite">
+              <p className="lp-showcase__label" aria-live={carouselUserControlled ? "polite" : "off"}>
                 <span>{heroProjects[carouselIndex]?.name}</span>
                 <small>{String(carouselIndex + 1).padStart(2, "0")} / {String(heroProjects.length).padStart(2, "0")}</small>
               </p>
@@ -711,7 +736,7 @@ export function PortalLanding() {
                       if (swipedRef.current || !active) {
                         event.preventDefault();
                         swipedRef.current = false;
-                        if (!active) setCarouselIndex(projectIndex);
+                        if (!active) { setCarouselUserControlled(true); setCarouselIndex(projectIndex); }
                       }
                     }}
                     onPointerMove={active ? handleCardTilt : undefined}
@@ -732,6 +757,7 @@ export function PortalLanding() {
                 );
               })}
             </div>
+            <p className="lp-showcase__hint">Toque em um sistema para conhecer</p>
           </div>
         </section>
 

@@ -2222,3 +2222,89 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   .lp-hero__content,
   .lp-showcase { animation: none !important; }
 }
+
+/* ==========================================================================
+   Catálogo vivo (hero): cards maiores, coloridos e claramente clicáveis.
+   Os laterais mantêm a cor do sistema (sem ar de "desativado"); só as pontas
+   ficam mais discretas. O card ativo ganha cor plena, brilho e um pulso leve.
+   ========================================================================== */
+
+.lp-showcase { --card-w: clamp(160px, min(17vw, 27vh), 248px); }
+
+.lp-card3d { opacity: calc(1 - var(--d) * 0.12); }
+.lp-card3d[data-distance="1"] { filter: brightness(0.97) saturate(1.05); }
+.lp-card3d[data-distance="2"] { filter: brightness(0.86); }
+.lp-card3d[data-distance="3"] { filter: brightness(0.7); }
+
+/* Imagem com a cor real do sistema; o tom de destaque fica só como acabamento. */
+.lp-card3d__media {
+  opacity: 0.85;
+  filter: saturate(1.05) contrast(1.05) brightness(0.92);
+}
+.lp-card3d__media::before { opacity: 0.22; }
+.lp-card3d[data-active="true"] .lp-card3d__media {
+  opacity: 1;
+  filter: saturate(1.15) contrast(1.05) brightness(1.02);
+}
+.lp-card3d__media::after {
+  background: linear-gradient(180deg, rgba(6, 14, 26, 0) 0%, rgba(6, 14, 26, 0.05) 40%, rgba(6, 14, 26, 0.7) 74%, rgba(6, 14, 26, 0.86) 100%);
+}
+
+/* Vidro mais claro e aresta na cor do sistema em todos os cards. */
+.lp-card3d__inner {
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--neon) 40%, transparent) 0%, color-mix(in srgb, var(--neon) 12%, transparent) 16%, transparent 34%) padding-box,
+    linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 24%, transparent 24.5%) padding-box,
+    linear-gradient(180deg, rgba(52, 86, 128, 0.42), rgba(12, 24, 40, 0.7)) padding-box,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, color-mix(in srgb, var(--neon) 40%, rgba(200, 230, 255, 0.2)) 40%, var(--neon) 100%) border-box;
+}
+.lp-card3d__name { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55); }
+.lp-card3d[data-distance="1"] .lp-card3d__name { opacity: 0.92; }
+
+/* Ativo: brilho na cor do sistema e pulso suave chamando para o clique. */
+.lp-card3d[data-active="true"] .lp-card3d__inner {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -22px 34px -18px var(--neon),
+    0 0 0 1px color-mix(in srgb, var(--neon) 55%, transparent),
+    0 18px 60px -12px color-mix(in srgb, var(--neon) 70%, transparent),
+    0 30px 44px -26px rgba(0, 0, 0, 0.95);
+}
+.lp-card3d[data-active="true"] .lp-card3d__cta {
+  background: var(--neon);
+  border-color: transparent;
+  color: #06121f;
+  font-weight: 700;
+  animation: lp-cta-pulse 2.4s ease-in-out infinite;
+}
+@keyframes lp-cta-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--neon) 55%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--neon) 0%, transparent); }
+}
+
+/* Laterais: ao passar o mouse, sobem e acendem, mostrando que são clicáveis. */
+@media (hover: hover) {
+  .lp-card3d:not([data-active="true"]):hover { filter: brightness(1.08) saturate(1.1); }
+  .lp-card3d:not([data-active="true"]):hover .lp-card3d__inner {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--neon) 65%, transparent);
+  }
+  .lp-card3d { cursor: pointer; }
+}
+
+.lp-showcase__hint {
+  margin-top: 0.35rem;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(214, 232, 248, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-card3d[data-active="true"] .lp-card3d__cta { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .lp-showcase { --card-w: min(54vw, 210px); }
+  .lp-showcase__hint { font-size: 0.72rem; }
+}
