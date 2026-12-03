@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowUpRight, Beer, Car, Dumbbell, Factory, LayoutGrid, ScanFace, Shirt, Truck, WalletCards, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Beer, Car, Dumbbell, Factory, LayoutGrid, ScanFace, Scissors, Shirt, Truck, WalletCards, type LucideIcon } from "lucide-react";
 import { deployedProjects } from "@/lib/portal-data";
 
 type Stage = {
@@ -16,17 +16,18 @@ type Stage = {
   side: -1 | 1;
 };
 
-// Um dia, uma rota: o caminhão do Seu Zé liga as pessoas, e cada uma usa o seu sistema.
+// Uma história independente por sistema: o segmento atendido e a rotina que ele organiza.
 const stages: Stage[] = [
-  { time: "06:00", place: "Distribuidora", title: "Seu Zé pega a estrada", text: "Antes do sol, Seu Zé confere a rota no celular: bebidas para a adega, roupas para a loja e um pedido da serraria. Combustível lançado, revisão em dia.", projectId: "orquestra-frotas", system: "Orquestra Frotas", icon: Truck, image: "/historia/frotas.webp", side: 1 },
-  { time: "07:30", place: "Serraria", title: "A turma chega na serraria", text: "Enquanto o caminhão se aproxima, a equipe entra e bate o ponto olhando para o tablet. Sem fila, sem cartão perdido.", projectId: "orquestracs-face-id", system: "Orquestra Face ID", icon: ScanFace, image: "/historia/face-id.webp", side: -1 },
-  { time: "08:00", place: "Serraria", title: "Dona Lourdes recebe a carga", text: "Ela confere o pedido do Zé e dá entrada no estoque. A nota segue sozinha para o financeiro, sem digitar duas vezes.", projectId: "sistema-serraria", system: "Orquestra Mad360", icon: Factory, image: "/catalogo/mad360-industrial.jpg", side: 1 },
-  { time: "10:00", place: "Adega do Robson", title: "Cerveja gelada no balcão", text: "Zé descarrega as caixas. Robson vê o estoque subir na hora e o balcão já vende, com comanda e caixa na mesma tela.", projectId: "orquestra-blend", system: "Orquestra Blend", icon: Beer, image: "/catalogo/orquestra-blend-natural.webp", side: -1 },
-  { time: "13:00", place: "Loja da Dona Maria", title: "Coleção nova na vitrine", text: "As peças chegam, Dona Maria fotografa, cadastra e avisa as clientes no mesmo dia.", projectId: "orquestra-moda", system: "Orquestra Moda", icon: Shirt, image: "/catalogo/orquestra-moda-natural.webp", side: 1 },
-  { time: "16:00", place: "Estética do Diego", title: "Hora de deixar o caminhão brilhando", text: "Entregas feitas, Zé passa na estética do Diego. O horário estava marcado e o serviço aberto na ordem antes de ele chegar.", projectId: "orquestra-auto-detail", system: "Orquestra Auto Detail", icon: Car, image: "/catalogo/auto-detail-ambiente.png", side: -1 },
-  { time: "18:00", place: "Distribuidora", title: "Patrícia fecha o dia", text: "Entregas recebidas, contas conferidas e fornecedores em dia. No financeiro, o dia fecha sem planilha.", projectId: "orquestra-hub", system: "Orquestra Hub", icon: WalletCards, image: "/catalogo/hub-identidade.png", side: 1 },
-  { time: "19:00", place: "Academia do bairro", title: "Seu Zé vai treinar", text: "Depois do volante, o treino do dia já está no celular, montado pelo professor.", projectId: "orquestra-fit", system: "Orquestra Fit", icon: Dumbbell, image: "/catalogo/fit-identidade.jpg", side: -1 },
-  { time: "Noite", place: "Orquestra.cs", title: "Cada um no seu sistema, todos conectados", text: "E o Edson, do marketing, usa o site para trazer o próximo cliente. Acesso, cobrança e suporte de tudo isso num só lugar.", projectId: null, system: "Portal Orquestra.cs", icon: LayoutGrid, image: "/orquestra-portal-dimension-v2.webp", side: 1 },
+  { time: "Transporte", place: "Transportadoras e frotas próprias", title: "Frota planejada antes da partida", text: "O gestor acompanha fretes, abastecimentos e manutenções de cada veículo, calcula o custo por quilômetro e recebe alertas de vencimento de documentos e de motoristas.", projectId: "orquestra-frotas", system: "Orquestra Frotas", icon: Truck, image: "/historia/frotas.webp", side: 1 },
+  { time: "Recursos humanos", place: "Empresas com equipes", title: "Registro de ponto por reconhecimento facial", text: "Os colaboradores registram a jornada em segundos, e o setor administrativo acompanha entradas, saídas e escalas em um painel único.", projectId: "orquestracs-face-id", system: "Orquestra Face ID", icon: ScanFace, image: "/historia/face-id.webp", side: -1 },
+  { time: "Indústria", place: "Serrarias e indústrias de madeira", title: "Produção e estoque sob controle", text: "A gestão de produção registra a entrada de matéria-prima, acompanha o beneficiamento e mantém o estoque atualizado, com a manutenção da frota no mesmo sistema.", projectId: "sistema-serraria", system: "Orquestra Mad360", icon: Factory, image: "/catalogo/mad360-industrial.jpg", side: 1 },
+  { time: "Gestão financeira", place: "Empresas de todos os portes", title: "Decisões com números confiáveis", text: "Contas a pagar e a receber, fornecedores e compras organizados em uma visão administrativa que mostra a saúde financeira da empresa.", projectId: "orquestra-hub", system: "Orquestra Hub", icon: WalletCards, image: "/catalogo/orquestra-hub-natural.webp", side: -1 },
+  { time: "Bebidas", place: "Bares, adegas e distribuidoras", title: "Venda, estoque e caixa no mesmo fluxo", text: "Cada venda ou comanda baixa o estoque automaticamente, e o fechamento de caixa fica pronto ao final do expediente.", projectId: "orquestra-blend", system: "Orquestra Blend", icon: Beer, image: "/catalogo/orquestra-blend-natural.webp", side: 1 },
+  { time: "Varejo de moda", place: "Lojas e marcas de vestuário", title: "Do cadastro da peça à venda", text: "Produtos e catálogo organizados, atendimento acompanhado e a rotina comercial da loja reunida em um só lugar.", projectId: "orquestra-moda", system: "Orquestra Moda", icon: Shirt, image: "/catalogo/orquestra-moda-natural.webp", side: -1 },
+  { time: "Beleza e serviços", place: "Studios e salões", title: "Agenda cheia e organizada", text: "Os serviços são agendados com horário e profissional definidos, e o histórico de cada cliente fica disponível para um atendimento mais próximo.", projectId: "orquestra-studio", system: "Orquestra Studio", icon: Scissors, image: "/catalogo/studio-ambiente.png", side: 1 },
+  { time: "Estética automotiva", place: "Estéticas e centros de serviço", title: "Cada veículo com sua ordem de serviço", text: "Agendamentos, ordens de serviço e clientes conectados, com o acompanhamento de cada etapa até a entrega do veículo.", projectId: "orquestra-auto-detail", system: "Orquestra Auto Detail", icon: Car, image: "/catalogo/auto-detail-ambiente.png", side: -1 },
+  { time: "Academias", place: "Academias e estúdios de treino", title: "Alunos, treinos e professores integrados", text: "Os professores montam e acompanham os treinos, os alunos consultam a rotina do dia, e a gestão financeira da academia fica centralizada.", projectId: "orquestra-fit", system: "Orquestra Fit", icon: Dumbbell, image: "/catalogo/fit-identidade.jpg", side: 1 },
+  { time: "Orquestra.cs", place: "Portal do cliente", title: "Todos os sistemas em um só lugar", text: "Pelo Portal Orquestra.cs, cada empresa acessa seus sistemas, acompanha a assinatura e fala com o suporte, com segurança e transparência.", projectId: null, system: "Portal Orquestra.cs", icon: LayoutGrid, image: "/orquestra-portal-dimension-v2.webp", side: -1 },
 ];
 
 function stageHref(stage: Stage) {
@@ -39,8 +40,8 @@ function clamp(value: number, min: number, max: number) {
 }
 
 /**
- * "Um dia na operação": câmera de frente para a estrada. Cada destino surge no
- * horizonte, vem na direção da tela e, ao chegar, abre a cena da história.
+ * "Sistemas na prática": câmera de frente. Cada segmento surge no fundo da cena,
+ * vem na direção da tela e abre a história daquele sistema.
  * Toda a animação sai de variáveis CSS escritas a cada quadro (sem re-render).
  */
 export function OperationStory() {
@@ -117,7 +118,7 @@ export function OperationStory() {
               <div key={stage.title} className="lp-trip__sign" data-trip-index={index} style={{ "--side": stage.side } as CSSProperties}>
                 <span className="lp-trip__sign-board">
                   <Icon className="size-5" />
-                  <span><small>{stage.time}</small><strong>{stage.place}</strong></span>
+                  <span><small>{stage.time}</small><strong>{stage.system}</strong></span>
                 </span>
                 <span className="lp-trip__sign-post" />
               </div>
@@ -127,8 +128,8 @@ export function OperationStory() {
 
         <div className="lp-container lp-trip__overlay">
           <header className="lp-trip__head">
-            <p className="lp-eyebrow">Um dia na operação</p>
-            <h2 id="lp-trip-title">Uma rota, várias empresas, tudo conectado.</h2>
+            <p className="lp-eyebrow">Sistemas na prática</p>
+            <h2 id="lp-trip-title">Uma solução para cada rotina de trabalho.</h2>
           </header>
 
           <ol className="lp-trip__cards">
@@ -152,7 +153,6 @@ export function OperationStory() {
 
         <div className="lp-trip__timeline" aria-hidden="true">
           <span className="lp-trip__progress" />
-          <span className="lp-trip__marker"><Truck className="size-4" /></span>
           {stages.map((stage, index) => {
             const Icon = stage.icon;
             return (
