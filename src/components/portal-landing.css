@@ -2308,3 +2308,249 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   .lp-showcase { --card-w: min(54vw, 210px); }
   .lp-showcase__hint { font-size: 0.72rem; }
 }
+
+/* ==========================================================================
+   Um dia na operação: a rolagem conduz o caminhão pela estrada e o céu vai do
+   amanhecer à noite. Variáveis: --p (0→1 progresso), --day (0→1 claridade),
+   --n (número de etapas). Sem JS ou com movimento reduzido: lista estática.
+   ========================================================================== */
+
+.lp-story {
+  --p: 0;
+  --day: 0;
+  position: relative;
+  height: 520vh;
+  background: var(--lp-bg);
+}
+
+.lp-story__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lp-story__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 70% at 50% 110%, rgba(49, 137, 188, 0.28), transparent 60%),
+    linear-gradient(180deg, #050c16 0%, #0a1b31 55%, #0d2742 100%);
+}
+.lp-story__sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #2a6aa3 0%, #5f9fd0 55%, #a9d3ef 100%);
+  opacity: calc(var(--day) * 0.62);
+}
+.lp-story__sky::after {
+  /* Amanhecer e entardecer: faixa quente perto do horizonte. */
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(255, 166, 92, 0.38) 70%, transparent);
+  opacity: calc(0.9 - var(--day) * 0.9);
+}
+
+.lp-story__sun {
+  position: absolute;
+  left: calc(6% + var(--p) * 88%);
+  bottom: calc(34% + var(--day) * 38%);
+  width: clamp(56px, 7vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 50%;
+  background: radial-gradient(circle, #fff6d6 0%, #ffd27a 45%, rgba(255, 190, 90, 0) 72%);
+  filter: blur(1px);
+  opacity: calc(0.35 + var(--day) * 0.65);
+}
+
+.lp-story__layout {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding-top: clamp(5rem, 12vh, 8rem);
+}
+
+.lp-story__head h2 {
+  max-width: 18ch;
+  font-size: clamp(1.7rem, 3.4vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.lp-story__steps {
+  position: relative;
+  min-height: 13rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-story__step {
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: 32rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(200, 230, 255, 0.26);
+  border-radius: var(--lp-radius);
+  background: rgba(6, 16, 30, 0.62);
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 450ms ease, transform 550ms var(--lp-ease);
+}
+.lp-story__step[data-active="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.lp-story__step h3 { margin-top: 0.35rem; font-size: clamp(1.15rem, 1.8vw, 1.45rem); color: #fff; }
+.lp-story__step p { margin-top: 0.4rem; color: #d3e2f0; line-height: 1.55; }
+
+.lp-story__time {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(127, 208, 255, 0.16);
+  color: #9fdcff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.lp-story__system {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: #7fd0ff;
+  color: #06121f;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.lp-story__system:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px #7fd0ff; }
+
+/* Estrada no terço de baixo da tela. */
+.lp-story__road {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(150px, 26vh, 230px);
+}
+.lp-story__road::before {
+  content: "";
+  position: absolute;
+  inset: 38% 0 0;
+  background: linear-gradient(180deg, #1a2533, #0b121c);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.lp-story__lane {
+  position: absolute;
+  inset: auto 0 22%;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(255, 214, 110, 0.85) 0 34px, transparent 34px 68px);
+  background-position-x: calc(var(--p) * -1200px);
+  opacity: 0.8;
+}
+
+.lp-story__stops { position: absolute; inset: 0 0 auto; height: 38%; }
+.lp-story__stop {
+  position: absolute;
+  bottom: 0.4rem;
+  left: calc((var(--i) + 0.5) / var(--n) * 100%);
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  translate: -50% 0;
+  color: rgba(214, 232, 248, 0.55);
+  transition: color 300ms ease;
+}
+.lp-story__stop > svg {
+  box-sizing: content-box;
+  padding: 0.55rem;
+  border: 1px solid rgba(200, 230, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(6, 16, 30, 0.75);
+  transition: background 300ms ease, box-shadow 300ms ease, transform 300ms ease;
+}
+.lp-story__stop small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; }
+.lp-story__stop[data-done="true"] { color: #9fdcff; }
+.lp-story__stop[data-active="true"] { color: #fff; }
+.lp-story__stop[data-active="true"] > svg {
+  background: #7fd0ff;
+  color: #06121f;
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px rgba(127, 208, 255, 0.22), 0 0 30px rgba(127, 208, 255, 0.7);
+}
+
+.lp-story__truck {
+  position: absolute;
+  bottom: 24%;
+  left: calc(var(--p) * 100%);
+  width: clamp(92px, 9vw, 132px);
+  translate: -50% 0;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.55));
+}
+.lp-story__truck svg { display: block; width: 100%; height: auto; }
+.lp-story__truck-box { fill: #eef5fc; stroke: #7fd0ff; stroke-width: 2; }
+.lp-story__truck-cab { fill: #3189bc; }
+.lp-story__truck-glass { fill: #bfe6ff; }
+.lp-story__truck-wheel { fill: #0b121c; stroke: #9aa8b8; stroke-width: 3; }
+.lp-story__truck-light { stroke: #ffe08a; stroke-width: 4; stroke-linecap: round; }
+.lp-story__beam {
+  position: absolute;
+  top: 48%;
+  left: 92%;
+  width: 90px;
+  height: 26px;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, rgba(255, 224, 138, 0.55), transparent);
+  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
+  opacity: calc(1 - var(--day));
+}
+
+@media (max-width: 640px) {
+  .lp-story { height: 460vh; }
+  .lp-story__layout { padding-top: 4.5rem; }
+  .lp-story__steps { min-height: 15rem; }
+  .lp-story__step { right: 0; }
+  .lp-story__stop small { display: none; }
+  .lp-story__stop > svg { padding: 0.4rem; width: 0.9rem; height: 0.9rem; }
+}
+
+/* Movimento reduzido: a história vira uma lista estática, sem palco fixo. */
+.lp-story[data-static="true"] { height: auto; }
+.lp-story[data-static="true"] .lp-story__stage { position: relative; height: auto; padding-bottom: 3rem; }
+.lp-story[data-static="true"] .lp-story__steps { display: grid; gap: 1rem; min-height: 0; }
+.lp-story[data-static="true"] .lp-story__step { position: static; opacity: 1; transform: none; pointer-events: auto; }
+.lp-story[data-static="true"] .lp-story__road,
+.lp-story[data-static="true"] .lp-story__sun { display: none; }
+
+.lp-story__head h2, .lp-story__step h3 { font-weight: 700; }
+
+/* Silhueta da cidade e de galpões atrás da estrada, com janelas que acendem à noite. */
+.lp-story__road::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 62%;
+  height: clamp(70px, 12vh, 120px);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'><path fill='%230b1a2c' d='M0 100V70h30V52h22v18h18V40h26v30h14V60h40V30l20-10 20 10v40h16V48h30v22h22V58h34V36h18v34h20V50h28v20h18V62h46V44h24v26h16V54h30v16h22V40h26v30h20V64h24v36z'/></svg>") repeat-x bottom / 600px 100%;
+  opacity: 0.95;
+}
+
+@media (max-width: 640px) {
+  .lp-story__road::after { background-size: 420px 100%; }
+}
+.lp-story__road::after { z-index: 0; }
+.lp-story__stops { z-index: 2; }
+.lp-story__lane { z-index: 1; }
+.lp-story__truck { z-index: 3; }
+.lp-story__step { background: rgba(6, 16, 30, 0.8); }
+@media (max-width: 640px) { .lp-story__step { background: rgba(6, 16, 30, 0.92); } }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, LockKeyhole, Mail, Menu, MessageCircle, X } from "lucide-react";
 import gsap from "gsap";
 import { deployedProjects, projectCatalogDetails } from "@/lib/portal-data";
+import { OperationStory } from "@/components/operation-story";
 import { BrandLogo } from "@/components/brand-logo";
 import { PortalWarpCanvas } from "@/components/portal-visual-effects";
 import "./portal-landing.css";
@@ -760,6 +761,8 @@ export function PortalLanding() {
             <p className="lp-showcase__hint">Toque em um sistema para conhecer</p>
           </div>
         </section>
+
+        <OperationStory />
 
         <section className="lp-section lp-reveal" id="solucoes">
           <div className="lp-container">
