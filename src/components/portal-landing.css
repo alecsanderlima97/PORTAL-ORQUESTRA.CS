@@ -2310,20 +2310,21 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
 }
 
 /* ==========================================================================
-   Um dia na operação: a rolagem conduz o caminhão pela estrada e o céu vai do
-   amanhecer à noite. Variáveis: --p (0→1 progresso), --day (0→1 claridade),
-   --n (número de etapas). Sem JS ou com movimento reduzido: lista estática.
+   Um dia na operação (câmera de frente). Variáveis escritas pelo JS:
+   --p progresso 0→1 · --day claridade · --scene cena aberta (0→1) ·
+   --t por parada (posição relativa: <0 vindo, 0→1 chegando/na cena, >1 passou).
    ========================================================================== */
 
-.lp-story {
+.lp-trip {
   --p: 0;
   --day: 0;
+  --scene: 0;
   position: relative;
-  height: 520vh;
+  height: calc(var(--n) * 95vh + 100vh);
   background: var(--lp-bg);
 }
 
-.lp-story__stage {
+.lp-trip__stage {
   position: sticky;
   top: 0;
   height: 100vh;
@@ -2332,97 +2333,190 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   isolation: isolate;
 }
 
-.lp-story__sky {
+/* Céu: madrugada → dia → noite. */
+.lp-trip__sky {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(120% 70% at 50% 110%, rgba(49, 137, 188, 0.28), transparent 60%),
-    linear-gradient(180deg, #050c16 0%, #0a1b31 55%, #0d2742 100%);
+  background: linear-gradient(180deg, #050c16 0%, #0b1f38 45%, #17385a 62%, #0b1a2c 100%);
 }
-.lp-story__sky::before {
+.lp-trip__sky::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #2a6aa3 0%, #5f9fd0 55%, #a9d3ef 100%);
-  opacity: calc(var(--day) * 0.62);
+  background: linear-gradient(180deg, #2f78b8 0%, #79b4e0 40%, #cfe7f6 58%, #6a8aa6 100%);
+  opacity: calc(var(--day) * 0.85);
 }
-.lp-story__sky::after {
-  /* Amanhecer e entardecer: faixa quente perto do horizonte. */
+.lp-trip__sky::after {
   content: "";
   position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(180deg, transparent, rgba(255, 166, 92, 0.38) 70%, transparent);
-  opacity: calc(0.9 - var(--day) * 0.9);
+  inset: 30% 0 35%;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(255, 170, 96, 0.55), transparent 70%);
+  opacity: calc(0.85 - var(--day) * 0.85);
 }
-
-.lp-story__sun {
+.lp-trip__sun {
   position: absolute;
-  left: calc(6% + var(--p) * 88%);
-  bottom: calc(34% + var(--day) * 38%);
-  width: clamp(56px, 7vw, 96px);
+  left: 50%;
+  top: calc(56% - var(--day) * 34%);
+  width: clamp(70px, 8vw, 120px);
   aspect-ratio: 1;
   border-radius: 50%;
-  translate: -50% 50%;
-  background: radial-gradient(circle, #fff6d6 0%, #ffd27a 45%, rgba(255, 190, 90, 0) 72%);
-  filter: blur(1px);
-  opacity: calc(0.35 + var(--day) * 0.65);
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fff8e0 0%, #ffd884 42%, rgba(255, 196, 102, 0) 72%);
+  opacity: calc(0.25 + var(--day) * 0.75);
 }
 
-.lp-story__layout {
+/* Mundo em perspectiva: horizonte a ~58% da altura. */
+.lp-trip__world {
+  position: absolute;
+  inset: 0;
+  perspective: 700px;
+  perspective-origin: 50% 58%;
+  transform-style: preserve-3d;
+}
+.lp-trip__hills {
+  position: absolute;
+  inset: auto 0 42%;
+  height: 16%;
+  background:
+    radial-gradient(60% 120% at 20% 100%, #1d3a2e 0 55%, transparent 56%),
+    radial-gradient(55% 110% at 75% 100%, #183326 0 55%, transparent 56%),
+    radial-gradient(40% 90% at 50% 100%, #21422f 0 55%, transparent 56%);
+  filter: brightness(calc(0.55 + var(--day) * 0.6));
+}
+.lp-trip__road {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(1600px, 220vw);
+  height: 3200px;
+  margin-left: calc(min(1600px, 220vw) / -2);
+  transform-origin: 50% 0;
+  transform: rotateX(84deg);
+  background:
+    linear-gradient(90deg, #2f5a3c 0 20%, #3b3f46 20% 21%, #23272e 21% 79%, #3b3f46 79% 80%, #2f5a3c 80%);
+  filter: brightness(calc(0.5 + var(--day) * 0.6));
+}
+.lp-trip__lines {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 14px;
+  margin-left: -7px;
+  background: repeating-linear-gradient(0deg, #f2d37a 0 120px, transparent 120px 260px);
+  background-position-y: calc(var(--p) * 26000px);
+}
+
+/* Placas: vêm do horizonte (Z distante) até a câmera e saem pela lateral. */
+.lp-trip__sign {
+  --t: -5;
+  --tc: clamp(-0.7, var(--t), 0.5);
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  display: grid;
+  justify-items: center;
+  transform:
+    translate(-50%, -100%)
+    translate3d(calc(var(--side) * 300px), 40px, calc((var(--tc) - 0.5) * 2600px));
+  opacity: clamp(0, min(calc((var(--t) + 0.7) * 3), calc((0.55 - var(--t)) * 6)), 1);
+  will-change: transform, opacity;
+}
+.lp-trip__sign-board {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16794a, #0f5a37);
+  color: #fff;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+}
+.lp-trip__sign-board small { display: block; font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
+.lp-trip__sign-board strong { display: block; font-size: 1rem; }
+.lp-trip__sign-post { width: 8px; height: 90px; background: linear-gradient(90deg, #8d99a6, #c9d2db, #8d99a6); }
+
+/* Cenas: foto em tela cheia com zoom lento (efeito câmera). */
+.lp-trip__scene {
+  --t: -5;
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: clamp(0, min(calc((var(--t) - 0.3) * 4), calc((1.25 - var(--t)) * 4)), 1);
+  transform: scale(calc(1.14 - clamp(0, var(--t), 1.2) * 0.12));
+  will-change: opacity, transform;
+}
+.lp-trip__scene--last { opacity: clamp(0, calc((var(--t) - 0.3) * 4), 1); }
+.lp-trip__scenes::after {
+  /* Escurece a lateral do cartão para a leitura. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 12, 22, 0.82) 0%, rgba(5, 12, 22, 0.4) 45%, rgba(5, 12, 22, 0.05) 75%), linear-gradient(0deg, rgba(5, 12, 22, 0.7), transparent 30%);
+  opacity: var(--scene);
+}
+
+/* Caminhão: balança de leve e some quando a cena abre. */
+.lp-trip__truck {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: clamp(150px, 16vw, 240px);
+  translate: -50% 0;
+  opacity: calc(1 - var(--scene));
+  animation: lp-trip-sway 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55));
+}
+.lp-trip__truck svg { display: block; width: 100%; height: auto; }
+.lp-trip__truck-shadow { fill: rgba(0, 0, 0, 0.45); }
+.lp-trip__truck-bar { stroke: #9fb0c2; stroke-width: 3; stroke-linecap: round; }
+.lp-trip__truck-bumper { fill: #2a3440; }
+.lp-trip__truck-light { fill: #ff4d4d; filter: drop-shadow(0 0 6px #ff4d4d); }
+.lp-trip__truck-plate { fill: #f4f4f4; stroke: #2a3440; stroke-width: 2; }
+.lp-trip__truck-wheel { fill: #10151b; }
+@keyframes lp-trip-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(0.4deg); }
+}
+
+/* Texto. */
+.lp-trip__overlay {
   position: relative;
+  z-index: 2;
   display: grid;
   gap: 1rem;
-  padding-top: clamp(5rem, 12vh, 8rem);
+  padding-top: clamp(5rem, 11vh, 7.5rem);
 }
-
-.lp-story__head h2 {
-  max-width: 18ch;
-  font-size: clamp(1.7rem, 3.4vw, 2.8rem);
+.lp-trip__head h2 {
+  max-width: 20ch;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-weight: 700;
   line-height: 1.08;
-  letter-spacing: -0.02em;
   color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 }
-
-.lp-story__steps {
-  position: relative;
-  min-height: 13rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lp-story__step {
+.lp-trip__cards { position: relative; min-height: 15rem; margin: 0; padding: 0; list-style: none; }
+.lp-trip__card {
   position: absolute;
   inset: 0 auto auto 0;
-  max-width: 32rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid rgba(200, 230, 255, 0.26);
+  max-width: 30rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid rgba(200, 230, 255, 0.28);
   border-radius: var(--lp-radius);
-  background: rgba(6, 16, 30, 0.62);
-  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: rgba(6, 16, 30, 0.82);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(16px);
   pointer-events: none;
-  transition: opacity 450ms ease, transform 550ms var(--lp-ease);
+  transition: opacity 420ms ease, transform 520ms var(--lp-ease);
 }
-.lp-story__step[data-active="true"] { opacity: 1; transform: none; pointer-events: auto; }
-.lp-story__step h3 { margin-top: 0.35rem; font-size: clamp(1.15rem, 1.8vw, 1.45rem); color: #fff; }
-.lp-story__step p { margin-top: 0.4rem; color: #d3e2f0; line-height: 1.55; }
-
-.lp-story__time {
-  display: inline-block;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(127, 208, 255, 0.16);
-  color: #9fdcff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.lp-story__system {
+.lp-trip__card[data-active="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.lp-trip__card h3 { margin-top: 0.45rem; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; color: #fff; }
+.lp-trip__card p { margin-top: 0.4rem; color: #d6e4f1; line-height: 1.55; }
+.lp-trip__meta { display: flex; align-items: center; gap: 0.5rem; color: #b9d4ea; font-size: 0.82rem; font-weight: 600; }
+.lp-trip__meta span { padding: 0.18rem 0.55rem; border-radius: 999px; background: rgba(127, 208, 255, 0.18); color: #9fdcff; font-weight: 700; letter-spacing: 0.05em; }
+.lp-trip__system {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -2435,122 +2529,116 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   font-weight: 700;
   transition: transform 200ms ease, box-shadow 200ms ease;
 }
-.lp-story__system:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px #7fd0ff; }
+.lp-trip__system:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px #7fd0ff; }
 
-/* Estrada no terço de baixo da tela. */
-.lp-story__road {
+/* Linha do dia: paradas e progresso. */
+.lp-trip__timeline {
   position: absolute;
-  inset: auto 0 0;
-  height: clamp(150px, 26vh, 230px);
+  z-index: 2;
+  left: 50%;
+  bottom: 2.2%;
+  width: min(760px, 88vw);
+  height: 30px;
+  translate: -50% 0;
 }
-.lp-story__road::before {
+.lp-trip__timeline::before,
+.lp-trip__progress {
   content: "";
   position: absolute;
-  inset: 38% 0 0;
-  background: linear-gradient(180deg, #1a2533, #0b121c);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
-}
-.lp-story__lane {
-  position: absolute;
-  inset: auto 0 22%;
-  height: 4px;
-  background: repeating-linear-gradient(90deg, rgba(255, 214, 110, 0.85) 0 34px, transparent 34px 68px);
-  background-position-x: calc(var(--p) * -1200px);
-  opacity: 0.8;
-}
-
-.lp-story__stops { position: absolute; inset: 0 0 auto; height: 38%; }
-.lp-story__stop {
-  position: absolute;
-  bottom: 0.4rem;
-  left: calc((var(--i) + 0.5) / var(--n) * 100%);
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  translate: -50% 0;
-  color: rgba(214, 232, 248, 0.55);
-  transition: color 300ms ease;
-}
-.lp-story__stop > svg {
-  box-sizing: content-box;
-  padding: 0.55rem;
-  border: 1px solid rgba(200, 230, 255, 0.25);
-  border-radius: 50%;
-  background: rgba(6, 16, 30, 0.75);
-  transition: background 300ms ease, box-shadow 300ms ease, transform 300ms ease;
-}
-.lp-story__stop small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; }
-.lp-story__stop[data-done="true"] { color: #9fdcff; }
-.lp-story__stop[data-active="true"] { color: #fff; }
-.lp-story__stop[data-active="true"] > svg {
-  background: #7fd0ff;
-  color: #06121f;
-  transform: scale(1.18);
-  box-shadow: 0 0 0 6px rgba(127, 208, 255, 0.22), 0 0 30px rgba(127, 208, 255, 0.7);
-}
-
-.lp-story__truck {
-  position: absolute;
-  bottom: 24%;
-  left: calc(var(--p) * 100%);
-  width: clamp(92px, 9vw, 132px);
-  translate: -50% 0;
-  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.55));
-}
-.lp-story__truck svg { display: block; width: 100%; height: auto; }
-.lp-story__truck-box { fill: #eef5fc; stroke: #7fd0ff; stroke-width: 2; }
-.lp-story__truck-cab { fill: #3189bc; }
-.lp-story__truck-glass { fill: #bfe6ff; }
-.lp-story__truck-wheel { fill: #0b121c; stroke: #9aa8b8; stroke-width: 3; }
-.lp-story__truck-light { stroke: #ffe08a; stroke-width: 4; stroke-linecap: round; }
-.lp-story__beam {
-  position: absolute;
-  top: 48%;
-  left: 92%;
-  width: 90px;
-  height: 26px;
+  left: 0;
+  top: 50%;
+  height: 3px;
   translate: 0 -50%;
-  background: linear-gradient(90deg, rgba(255, 224, 138, 0.55), transparent);
-  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
-  opacity: calc(1 - var(--day));
+  border-radius: 3px;
 }
-
-@media (max-width: 640px) {
-  .lp-story { height: 460vh; }
-  .lp-story__layout { padding-top: 4.5rem; }
-  .lp-story__steps { min-height: 15rem; }
-  .lp-story__step { right: 0; }
-  .lp-story__stop small { display: none; }
-  .lp-story__stop > svg { padding: 0.4rem; width: 0.9rem; height: 0.9rem; }
-}
-
-/* Movimento reduzido: a história vira uma lista estática, sem palco fixo. */
-.lp-story[data-static="true"] { height: auto; }
-.lp-story[data-static="true"] .lp-story__stage { position: relative; height: auto; padding-bottom: 3rem; }
-.lp-story[data-static="true"] .lp-story__steps { display: grid; gap: 1rem; min-height: 0; }
-.lp-story[data-static="true"] .lp-story__step { position: static; opacity: 1; transform: none; pointer-events: auto; }
-.lp-story[data-static="true"] .lp-story__road,
-.lp-story[data-static="true"] .lp-story__sun { display: none; }
-
-.lp-story__head h2, .lp-story__step h3 { font-weight: 700; }
-
-/* Silhueta da cidade e de galpões atrás da estrada, com janelas que acendem à noite. */
-.lp-story__road::after {
-  content: "";
+.lp-trip__timeline::before { right: 0; background: rgba(255, 255, 255, 0.22); }
+.lp-trip__progress { width: calc(var(--p) * 100%); background: #7fd0ff; box-shadow: 0 0 12px #7fd0ff; }
+.lp-trip__dot {
   position: absolute;
-  inset: auto 0 62%;
-  height: clamp(70px, 12vh, 120px);
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'><path fill='%230b1a2c' d='M0 100V70h30V52h22v18h18V40h26v30h14V60h40V30l20-10 20 10v40h16V48h30v22h22V58h34V36h18v34h20V50h28v20h18V62h46V44h24v26h16V54h30v16h22V40h26v30h20V64h24v36z'/></svg>") repeat-x bottom / 600px 100%;
-  opacity: 0.95;
+  top: 50%;
+  left: calc(var(--i) / (var(--n) - 1) * 100%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(6, 16, 30, 0.85);
+  color: rgba(214, 232, 248, 0.7);
+  transition: background 300ms ease, color 300ms ease, transform 300ms ease;
 }
+.lp-trip__dot[data-done="true"] { color: #9fdcff; border-color: #7fd0ff; }
+.lp-trip__dot[data-active="true"] { background: #7fd0ff; color: #06121f; transform: scale(1.25); box-shadow: 0 0 18px rgba(127, 208, 255, 0.8); }
 
 @media (max-width: 640px) {
-  .lp-story__road::after { background-size: 420px 100%; }
+  .lp-trip { height: calc(var(--n) * 90vh + 100vh); }
+  .lp-trip__overlay { padding-top: 4.6rem; }
+  .lp-trip__cards { min-height: 16rem; }
+  .lp-trip__card { right: 0; padding: 1rem; }
+  .lp-trip__sign { transform: translate(-50%, -100%) translate3d(calc(var(--side) * 170px), 40px, calc((var(--tc) - 0.5) * 2600px)); }
+  .lp-trip__sign-board { padding: 0.5rem 0.7rem; }
+  .lp-trip__sign-board strong { font-size: 0.85rem; }
+  .lp-trip__truck { bottom: 8%; }
+  .lp-trip__scene { background-position: 65% center; }
 }
-.lp-story__road::after { z-index: 0; }
-.lp-story__stops { z-index: 2; }
-.lp-story__lane { z-index: 1; }
-.lp-story__truck { z-index: 3; }
-.lp-story__step { background: rgba(6, 16, 30, 0.8); }
-@media (max-width: 640px) { .lp-story__step { background: rgba(6, 16, 30, 0.92); } }
+
+@media (prefers-reduced-motion: reduce) { .lp-trip__truck { animation: none; } }
+
+/* Movimento reduzido: lista com as fotos, sem palco fixo. */
+.lp-trip[data-static="true"] { height: auto; }
+.lp-trip[data-static="true"] .lp-trip__stage { position: relative; height: auto; padding-bottom: 3rem; }
+.lp-trip[data-static="true"] :is(.lp-trip__world, .lp-trip__scenes, .lp-trip__truck, .lp-trip__timeline, .lp-trip__sun) { display: none; }
+.lp-trip[data-static="true"] .lp-trip__cards { display: grid; gap: 1rem; min-height: 0; }
+.lp-trip[data-static="true"] .lp-trip__card { position: static; opacity: 1; transform: none; pointer-events: auto; }
+
+/* Versão fotográfica: cenas em sequência com a câmera avançando (zoom contínuo). */
+.lp-trip__stage { background: #050c16; }
+.lp-trip__scene {
+  opacity: clamp(0, min(calc((var(--t) + 0.25) * 4), calc((1.25 - var(--t)) * 4)), 1);
+  transform: scale(calc(1.02 + clamp(-0.25, var(--t), 1.25) * 0.16));
+  transform-origin: 58% 55%;
+}
+.lp-trip__scene--first { opacity: clamp(0, calc((1.25 - var(--t)) * 4), 1); }
+.lp-trip__scene--last { opacity: clamp(0, calc((var(--t) + 0.25) * 4), 1); }
+.lp-trip__scenes::after {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, rgba(5, 12, 22, 0.85) 0%, rgba(5, 12, 22, 0.45) 42%, rgba(5, 12, 22, 0.05) 72%),
+    linear-gradient(0deg, rgba(5, 12, 22, 0.75), transparent 28%),
+    linear-gradient(180deg, rgba(5, 12, 22, 0.55), transparent 22%);
+}
+.lp-trip__world { z-index: 1; perspective-origin: 62% 52%; }
+.lp-trip__sign {
+  --tc: clamp(-0.75, var(--t), 0.2);
+  left: 62%;
+  top: 52%;
+  transform:
+    translate(-50%, -50%)
+    translate3d(calc(var(--side) * 220px), 0, calc((var(--tc) - 0.2) * 2800px));
+  opacity: clamp(0, min(calc((var(--t) + 0.75) * 3), calc((0.25 - var(--t)) * 8)), 1);
+}
+.lp-trip__sign-post { display: none; }
+.lp-trip__sign-board {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(10, 30, 52, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(127, 208, 255, 0.25), 0 20px 50px -12px rgba(127, 208, 255, 0.45);
+  font-size: 1.05rem;
+}
+.lp-trip__sign-board > svg { color: #7fd0ff; }
+.lp-trip__marker {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  translate: -50% -125%;
+  color: #fff;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+@media (max-width: 640px) {
+  .lp-trip__world { perspective-origin: 50% 62%; }
+  .lp-trip__sign { left: 50%; top: 62%; transform: translate(-50%, -50%) translate3d(calc(var(--side) * 90px), 0, calc((var(--tc) - 0.2) * 2800px)); }
+  .lp-trip__scene { transform-origin: 60% 60%; }
+}
+.lp-trip[data-static="true"] .lp-trip__marker { display: none; }
