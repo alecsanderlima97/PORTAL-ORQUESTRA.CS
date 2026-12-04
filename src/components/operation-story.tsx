@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowUpRight, Beer, Car, Dumbbell, Factory, LayoutGrid, ScanFace, Scissors, Shirt, Truck, WalletCards, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowUpRight, Beer, ChevronLeft, ChevronRight, Car, Dumbbell, Factory, LayoutGrid, ScanFace, Scissors, Shirt, Truck, WalletCards, type LucideIcon } from "lucide-react";
 import { deployedProjects } from "@/lib/portal-data";
 
 type Stage = {
@@ -35,94 +35,89 @@ function stageHref(stage: Stage) {
   return project?.url ?? "#solucoes";
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
+const SLIDE_MS = 6500;
 
 /**
- * "Sistemas na prática": câmera de frente. Cada segmento surge no fundo da cena,
- * vem na direção da tela e abre a história daquele sistema.
- * Toda a animação sai de variáveis CSS escritas a cada quadro (sem re-render).
+ * "Sistemas na prática": uma tela só (sem rolagem longa). Cada sistema aparece
+ * em foto de tela cheia com zoom de câmera e a placa vindo em direção à tela;
+ * troca sozinho, pausa com o ponteiro/foco e aceita toque, deslize e setas.
  */
 export function OperationStory() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
 
+  const go = useCallback((index: number) => {
+    setActive((index + stages.length) % stages.length);
+  }, []);
+
+  // Só roda a troca automática com a seção na tela.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      section.dataset.static = "true";
-      return;
-    }
-
-    const stageNodes = Array.from(section.querySelectorAll<HTMLElement>("[data-trip-index]"));
-    let frame = 0;
-    let lastActive = -1;
-    const update = () => {
-      frame = 0;
-      const rect = section.getBoundingClientRect();
-      const range = rect.height - window.innerHeight;
-      const progress = range > 0 ? clamp(-rect.top / range, 0, 1) : 0;
-      const position = progress * stages.length;
-      const daylight = Math.max(0, 1 - Math.abs(progress - 0.45) * 2.3);
-      section.style.setProperty("--p", progress.toFixed(4));
-      section.style.setProperty("--day", daylight.toFixed(3));
-
-      stageNodes.forEach((node) => {
-        const index = Number(node.dataset.tripIndex);
-        node.style.setProperty("--t", (position - index).toFixed(4));
-      });
-
-      // O cartão troca junto com a foto que domina a tela.
-      const active = clamp(Math.floor(position + 0.1), 0, stages.length - 1);
-      if (active !== lastActive) {
-        lastActive = active;
-        section.querySelectorAll<HTMLElement>("[data-trip-card], [data-trip-dot]").forEach((element) => {
-          const index = Number(element.dataset.tripCard ?? element.dataset.tripDot);
-          element.dataset.active = index === active ? "true" : "false";
-          element.dataset.done = index < active ? "true" : "false";
-        });
-      }
-    };
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (paused || !visible) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => go(active + 1), SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, paused, visible, go]);
+
   return (
-    <section ref={sectionRef} className="lp-trip" id="operacao" aria-labelledby="lp-trip-title" style={{ "--n": stages.length } as CSSProperties}>
+    <section
+      ref={sectionRef}
+      className="lp-trip"
+      id="operacao"
+      aria-labelledby="lp-trip-title"
+      aria-roledescription="carrossel"
+      style={{ "--n": stages.length, "--slide-ms": `${SLIDE_MS}ms` } as CSSProperties}
+      data-paused={paused || !visible ? "true" : "false"}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setPaused(true); }}
+      onPointerLeave={(event) => { if (event.pointerType === "mouse") setPaused(false); }}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      onPointerDown={(event) => { swipeRef.current = { x: event.clientX, y: event.clientY }; }}
+      onPointerUp={(event) => {
+        const start = swipeRef.current;
+        swipeRef.current = null;
+        if (!start) return;
+        const dx = event.clientX - start.x;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(event.clientY - start.y)) go(active + (dx < 0 ? 1 : -1));
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowRight") { event.preventDefault(); go(active + 1); }
+        if (event.key === "ArrowLeft") { event.preventDefault(); go(active - 1); }
+      }}
+    >
       <div className="lp-trip__stage">
-        {/* Cenas da história: abrem quando o caminhão chega. */}
         <div className="lp-trip__scenes" aria-hidden="true">
           {stages.map((stage, index) => (
             <div
               key={stage.title}
-              className={`lp-trip__scene${index === 0 ? " lp-trip__scene--first" : ""}${index === stages.length - 1 ? " lp-trip__scene--last" : ""}`}
-              data-trip-index={index}
+              className="lp-trip__scene"
+              data-active={index === active ? "true" : "false"}
               style={{ backgroundImage: `url("${stage.image}")` }}
             />
           ))}
         </div>
 
-        {/* Placas dos destinos: vêm do fundo da cena em direção à câmera. */}
         <div className="lp-trip__world" aria-hidden="true">
           {stages.map((stage, index) => {
             const Icon = stage.icon;
-            return (
-              <div key={stage.title} className="lp-trip__sign" data-trip-index={index} style={{ "--side": stage.side } as CSSProperties}>
+            return index === active ? (
+              <div key={`${stage.title}-${active}`} className="lp-trip__sign" style={{ "--side": stage.side } as CSSProperties}>
                 <span className="lp-trip__sign-board">
                   <Icon className="size-5" />
                   <span><small>{stage.time}</small><strong>{stage.system}</strong></span>
                 </span>
-                <span className="lp-trip__sign-post" />
               </div>
-            );
+            ) : null;
           })}
         </div>
 
@@ -132,17 +127,17 @@ export function OperationStory() {
             <h2 id="lp-trip-title">Uma solução para cada rotina de trabalho.</h2>
           </header>
 
-          <ol className="lp-trip__cards">
+          <ol className="lp-trip__cards" aria-live={paused ? "polite" : "off"}>
             {stages.map((stage, index) => {
               const Icon = stage.icon;
               const href = stageHref(stage);
               const external = href.startsWith("http");
               return (
-                <li key={stage.title} className="lp-trip__card" data-trip-card={index} data-active={index === 0 ? "true" : "false"}>
+                <li key={stage.title} className="lp-trip__card" data-active={index === active ? "true" : "false"} aria-hidden={index !== active}>
                   <span className="lp-trip__meta"><span>{stage.time}</span>{stage.place}</span>
                   <h3>{stage.title}</h3>
                   <p>{stage.text}</p>
-                  <a className="lp-trip__system" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                  <a className="lp-trip__system" href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} tabIndex={index === active ? 0 : -1}>
                     <Icon className="size-4" aria-hidden="true" /> {stage.system} <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </a>
                 </li>
@@ -151,16 +146,31 @@ export function OperationStory() {
           </ol>
         </div>
 
-        <div className="lp-trip__timeline" aria-hidden="true">
-          <span className="lp-trip__progress" />
-          {stages.map((stage, index) => {
-            const Icon = stage.icon;
-            return (
-              <span key={stage.title} className="lp-trip__dot" data-trip-dot={index} style={{ "--i": index } as CSSProperties}>
-                <Icon className="size-3.5" />
-              </span>
-            );
-          })}
+        <div className="lp-trip__controls">
+          <button type="button" className="lp-trip__arrow" onClick={() => go(active - 1)} aria-label="Sistema anterior"><ChevronLeft className="size-4" /></button>
+          <div className="lp-trip__timeline" role="tablist" aria-label="Escolha um sistema">
+            <span className="lp-trip__progress" style={{ "--i": active } as CSSProperties} />
+            {stages.map((stage, index) => {
+              const Icon = stage.icon;
+              return (
+                <button
+                  key={stage.title}
+                  type="button"
+                  role="tab"
+                  className="lp-trip__dot"
+                  aria-selected={index === active}
+                  aria-label={stage.system}
+                  data-active={index === active ? "true" : "false"}
+                  data-done={index < active ? "true" : "false"}
+                  style={{ "--i": index } as CSSProperties}
+                  onClick={() => go(index)}
+                >
+                  <Icon className="size-3.5" />
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="lp-trip__arrow" onClick={() => go(active + 1)} aria-label="Próximo sistema"><ChevronRight className="size-4" /></button>
         </div>
       </div>
     </section>
