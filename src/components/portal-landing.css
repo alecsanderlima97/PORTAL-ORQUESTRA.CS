@@ -2308,3 +2308,631 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   .lp-showcase { --card-w: min(54vw, 210px); }
   .lp-showcase__hint { font-size: 0.72rem; }
 }
+
+/* ==========================================================================
+   Um dia na operação (câmera de frente). Variáveis escritas pelo JS:
+   --p progresso 0→1 · --day claridade · --scene cena aberta (0→1) ·
+   --t por parada (posição relativa: <0 vindo, 0→1 chegando/na cena, >1 passou).
+   ========================================================================== */
+
+.lp-trip {
+  --p: 0;
+  --day: 0;
+  --scene: 0;
+  position: relative;
+  height: calc(var(--n) * 95vh + 100vh);
+  background: var(--lp-bg);
+}
+
+.lp-trip__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Céu: madrugada → dia → noite. */
+.lp-trip__sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #050c16 0%, #0b1f38 45%, #17385a 62%, #0b1a2c 100%);
+}
+.lp-trip__sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #2f78b8 0%, #79b4e0 40%, #cfe7f6 58%, #6a8aa6 100%);
+  opacity: calc(var(--day) * 0.85);
+}
+.lp-trip__sky::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 35%;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(255, 170, 96, 0.55), transparent 70%);
+  opacity: calc(0.85 - var(--day) * 0.85);
+}
+.lp-trip__sun {
+  position: absolute;
+  left: 50%;
+  top: calc(56% - var(--day) * 34%);
+  width: clamp(70px, 8vw, 120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fff8e0 0%, #ffd884 42%, rgba(255, 196, 102, 0) 72%);
+  opacity: calc(0.25 + var(--day) * 0.75);
+}
+
+/* Mundo em perspectiva: horizonte a ~58% da altura. */
+.lp-trip__world {
+  position: absolute;
+  inset: 0;
+  perspective: 700px;
+  perspective-origin: 50% 58%;
+  transform-style: preserve-3d;
+}
+.lp-trip__hills {
+  position: absolute;
+  inset: auto 0 42%;
+  height: 16%;
+  background:
+    radial-gradient(60% 120% at 20% 100%, #1d3a2e 0 55%, transparent 56%),
+    radial-gradient(55% 110% at 75% 100%, #183326 0 55%, transparent 56%),
+    radial-gradient(40% 90% at 50% 100%, #21422f 0 55%, transparent 56%);
+  filter: brightness(calc(0.55 + var(--day) * 0.6));
+}
+.lp-trip__road {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(1600px, 220vw);
+  height: 3200px;
+  margin-left: calc(min(1600px, 220vw) / -2);
+  transform-origin: 50% 0;
+  transform: rotateX(84deg);
+  background:
+    linear-gradient(90deg, #2f5a3c 0 20%, #3b3f46 20% 21%, #23272e 21% 79%, #3b3f46 79% 80%, #2f5a3c 80%);
+  filter: brightness(calc(0.5 + var(--day) * 0.6));
+}
+.lp-trip__lines {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 14px;
+  margin-left: -7px;
+  background: repeating-linear-gradient(0deg, #f2d37a 0 120px, transparent 120px 260px);
+  background-position-y: calc(var(--p) * 26000px);
+}
+
+/* Placas: vêm do horizonte (Z distante) até a câmera e saem pela lateral. */
+.lp-trip__sign {
+  --t: -5;
+  --tc: clamp(-0.7, var(--t), 0.5);
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  display: grid;
+  justify-items: center;
+  transform:
+    translate(-50%, -100%)
+    translate3d(calc(var(--side) * 300px), 40px, calc((var(--tc) - 0.5) * 2600px));
+  opacity: clamp(0, min(calc((var(--t) + 0.7) * 3), calc((0.55 - var(--t)) * 6)), 1);
+  will-change: transform, opacity;
+}
+.lp-trip__sign-board {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16794a, #0f5a37);
+  color: #fff;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+}
+.lp-trip__sign-board small { display: block; font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
+.lp-trip__sign-board strong { display: block; font-size: 1rem; }
+.lp-trip__sign-post { width: 8px; height: 90px; background: linear-gradient(90deg, #8d99a6, #c9d2db, #8d99a6); }
+
+/* Cenas: foto em tela cheia com zoom lento (efeito câmera). */
+.lp-trip__scene {
+  --t: -5;
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: clamp(0, min(calc((var(--t) - 0.3) * 4), calc((1.25 - var(--t)) * 4)), 1);
+  transform: scale(calc(1.14 - clamp(0, var(--t), 1.2) * 0.12));
+  will-change: opacity, transform;
+}
+.lp-trip__scene--last { opacity: clamp(0, calc((var(--t) - 0.3) * 4), 1); }
+.lp-trip__scenes::after {
+  /* Escurece a lateral do cartão para a leitura. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 12, 22, 0.82) 0%, rgba(5, 12, 22, 0.4) 45%, rgba(5, 12, 22, 0.05) 75%), linear-gradient(0deg, rgba(5, 12, 22, 0.7), transparent 30%);
+  opacity: var(--scene);
+}
+
+/* Caminhão: balança de leve e some quando a cena abre. */
+.lp-trip__truck {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: clamp(150px, 16vw, 240px);
+  translate: -50% 0;
+  opacity: calc(1 - var(--scene));
+  animation: lp-trip-sway 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55));
+}
+.lp-trip__truck svg { display: block; width: 100%; height: auto; }
+.lp-trip__truck-shadow { fill: rgba(0, 0, 0, 0.45); }
+.lp-trip__truck-bar { stroke: #9fb0c2; stroke-width: 3; stroke-linecap: round; }
+.lp-trip__truck-bumper { fill: #2a3440; }
+.lp-trip__truck-light { fill: #ff4d4d; filter: drop-shadow(0 0 6px #ff4d4d); }
+.lp-trip__truck-plate { fill: #f4f4f4; stroke: #2a3440; stroke-width: 2; }
+.lp-trip__truck-wheel { fill: #10151b; }
+@keyframes lp-trip-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(0.4deg); }
+}
+
+/* Texto. */
+.lp-trip__overlay {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1rem;
+  padding-top: clamp(5rem, 11vh, 7.5rem);
+}
+.lp-trip__head h2 {
+  max-width: 20ch;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+.lp-trip__cards { position: relative; min-height: 15rem; margin: 0; padding: 0; list-style: none; }
+.lp-trip__card {
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: 30rem;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid rgba(200, 230, 255, 0.28);
+  border-radius: var(--lp-radius);
+  background: rgba(6, 16, 30, 0.82);
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 420ms ease, transform 520ms var(--lp-ease);
+}
+.lp-trip__card[data-active="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.lp-trip__card h3 { margin-top: 0.45rem; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 700; color: #fff; }
+.lp-trip__card p { margin-top: 0.4rem; color: #d6e4f1; line-height: 1.55; }
+.lp-trip__meta { display: flex; align-items: center; gap: 0.5rem; color: #b9d4ea; font-size: 0.82rem; font-weight: 600; }
+.lp-trip__meta span { padding: 0.18rem 0.55rem; border-radius: 999px; background: rgba(127, 208, 255, 0.18); color: #9fdcff; font-weight: 700; letter-spacing: 0.05em; }
+.lp-trip__system {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: #7fd0ff;
+  color: #06121f;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.lp-trip__system:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px #7fd0ff; }
+
+/* Linha do dia: paradas e progresso. */
+.lp-trip__timeline {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 2.2%;
+  width: min(760px, 88vw);
+  height: 30px;
+  translate: -50% 0;
+}
+.lp-trip__timeline::before,
+.lp-trip__progress {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  translate: 0 -50%;
+  border-radius: 3px;
+}
+.lp-trip__timeline::before { right: 0; background: rgba(255, 255, 255, 0.22); }
+.lp-trip__progress { width: calc(var(--p) * 100%); background: #7fd0ff; box-shadow: 0 0 12px #7fd0ff; }
+.lp-trip__dot {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--i) / (var(--n) - 1) * 100%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(6, 16, 30, 0.85);
+  color: rgba(214, 232, 248, 0.7);
+  transition: background 300ms ease, color 300ms ease, transform 300ms ease;
+}
+.lp-trip__dot[data-done="true"] { color: #9fdcff; border-color: #7fd0ff; }
+.lp-trip__dot[data-active="true"] { background: #7fd0ff; color: #06121f; transform: scale(1.25); box-shadow: 0 0 18px rgba(127, 208, 255, 0.8); }
+
+@media (max-width: 640px) {
+  .lp-trip { height: calc(var(--n) * 90vh + 100vh); }
+  .lp-trip__overlay { padding-top: 4.6rem; }
+  .lp-trip__cards { min-height: 16rem; }
+  .lp-trip__card { right: 0; padding: 1rem; }
+  .lp-trip__sign { transform: translate(-50%, -100%) translate3d(calc(var(--side) * 170px), 40px, calc((var(--tc) - 0.5) * 2600px)); }
+  .lp-trip__sign-board { padding: 0.5rem 0.7rem; }
+  .lp-trip__sign-board strong { font-size: 0.85rem; }
+  .lp-trip__truck { bottom: 8%; }
+  .lp-trip__scene { background-position: 65% center; }
+}
+
+@media (prefers-reduced-motion: reduce) { .lp-trip__truck { animation: none; } }
+
+/* Movimento reduzido: lista com as fotos, sem palco fixo. */
+.lp-trip[data-static="true"] { height: auto; }
+.lp-trip[data-static="true"] .lp-trip__stage { position: relative; height: auto; padding-bottom: 3rem; }
+.lp-trip[data-static="true"] :is(.lp-trip__world, .lp-trip__scenes, .lp-trip__truck, .lp-trip__timeline, .lp-trip__sun) { display: none; }
+.lp-trip[data-static="true"] .lp-trip__cards { display: grid; gap: 1rem; min-height: 0; }
+.lp-trip[data-static="true"] .lp-trip__card { position: static; opacity: 1; transform: none; pointer-events: auto; }
+
+/* Versão fotográfica: cenas em sequência com a câmera avançando (zoom contínuo). */
+.lp-trip__stage { background: #050c16; }
+.lp-trip__scene {
+  opacity: clamp(0, min(calc((var(--t) + 0.25) * 4), calc((1.25 - var(--t)) * 4)), 1);
+  transform: scale(calc(1.02 + clamp(-0.25, var(--t), 1.25) * 0.16));
+  transform-origin: 58% 55%;
+}
+.lp-trip__scene--first { opacity: clamp(0, calc((1.25 - var(--t)) * 4), 1); }
+.lp-trip__scene--last { opacity: clamp(0, calc((var(--t) + 0.25) * 4), 1); }
+.lp-trip__scenes::after {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, rgba(5, 12, 22, 0.85) 0%, rgba(5, 12, 22, 0.45) 42%, rgba(5, 12, 22, 0.05) 72%),
+    linear-gradient(0deg, rgba(5, 12, 22, 0.75), transparent 28%),
+    linear-gradient(180deg, rgba(5, 12, 22, 0.55), transparent 22%);
+}
+.lp-trip__world { z-index: 1; perspective-origin: 62% 52%; }
+.lp-trip__sign {
+  --tc: clamp(-0.75, var(--t), 0.2);
+  left: 62%;
+  top: 52%;
+  transform:
+    translate(-50%, -50%)
+    translate3d(calc(var(--side) * 220px), 0, calc((var(--tc) - 0.2) * 2800px));
+  opacity: clamp(0, min(calc((var(--t) + 0.75) * 3), calc((0.25 - var(--t)) * 8)), 1);
+}
+.lp-trip__sign-post { display: none; }
+.lp-trip__sign-board {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(10, 30, 52, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(127, 208, 255, 0.25), 0 20px 50px -12px rgba(127, 208, 255, 0.45);
+  font-size: 1.05rem;
+}
+.lp-trip__sign-board > svg { color: #7fd0ff; }
+.lp-trip__marker {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  translate: -50% -125%;
+  color: #fff;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+@media (max-width: 640px) {
+  .lp-trip__world { perspective-origin: 50% 62%; }
+  .lp-trip__sign { left: 50%; top: 62%; transform: translate(-50%, -50%) translate3d(calc(var(--side) * 90px), 0, calc((var(--tc) - 0.2) * 2800px)); }
+  .lp-trip__scene { transform-origin: 60% 60%; }
+}
+.lp-trip[data-static="true"] .lp-trip__marker { display: none; }
+
+/* ==========================================================================
+   Sistemas na prática em uma tela só: troca automática (sem rolagem longa).
+   ========================================================================== */
+.lp-trip { height: min(100svh, 880px); min-height: 600px; }
+.lp-trip__stage { position: relative; top: auto; height: 100%; }
+.lp-trip:focus-visible { outline: none; }
+
+.lp-trip__scene {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 900ms ease;
+}
+.lp-trip__scene[data-active="true"] {
+  opacity: 1;
+  animation: lp-trip-camera var(--slide-ms) linear forwards;
+}
+.lp-trip[data-paused="true"] .lp-trip__scene[data-active="true"],
+.lp-trip[data-paused="true"] .lp-trip__sign { animation-play-state: paused; }
+@keyframes lp-trip-camera {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.16); }
+}
+
+/* Placa vem do fundo em direção à tela e se aproxima até ficar legível. */
+.lp-trip__sign {
+  opacity: 0;
+  transform: translate(-50%, -50%) translateX(calc(var(--side) * 220px)) translateZ(-2400px);
+  animation: lp-trip-fly 2400ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms forwards;
+}
+@keyframes lp-trip-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateX(calc(var(--side) * 220px)) translateZ(-2400px); }
+  18% { opacity: 1; }
+  75% { opacity: 1; transform: translate(-50%, -50%) translateX(calc(var(--side) * 220px)) translateZ(-120px); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateX(calc(var(--side) * 260px)) translateZ(260px); }
+}
+
+/* Controles: setas + linha com os sistemas. */
+.lp-trip__controls {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(840px, 94vw);
+  translate: -50% 0;
+}
+.lp-trip__controls .lp-trip__timeline { position: relative; left: auto; bottom: auto; flex: 1; width: auto; translate: none; }
+.lp-trip__progress { width: calc(var(--i) / (var(--n) - 1) * 100%); transition: width 600ms var(--lp-ease); }
+.lp-trip__dot { cursor: pointer; padding: 0; }
+.lp-trip__dot:hover { color: #fff; border-color: #7fd0ff; }
+.lp-trip__dot:focus-visible, .lp-trip__arrow:focus-visible { outline: 2px solid #7fd0ff; outline-offset: 3px; }
+.lp-trip__arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(6, 16, 30, 0.7);
+  color: #fff;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.lp-trip__arrow:hover { background: #7fd0ff; color: #06121f; border-color: transparent; }
+
+@media (max-width: 640px) {
+  .lp-trip { height: 92svh; min-height: 620px; }
+  .lp-trip__controls { bottom: 1rem; gap: 0.5rem; }
+  .lp-trip__arrow { width: 32px; height: 32px; }
+  .lp-trip__dot { width: 22px; height: 22px; }
+  @keyframes lp-trip-fly {
+    0% { opacity: 0; transform: translate(-50%, -50%) translateX(calc(var(--side) * 70px)) translateZ(-2400px); }
+    18% { opacity: 1; }
+    75% { opacity: 1; transform: translate(-50%, -50%) translateX(calc(var(--side) * 70px)) translateZ(-120px); }
+    100% { opacity: 0; transform: translate(-50%, -50%) translateX(calc(var(--side) * 90px)) translateZ(260px); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-trip__scene[data-active="true"] { animation: none; transform: scale(1.04); }
+  .lp-trip__sign { display: none; }
+}
+
+/* ==========================================================================
+   Prédio da Orquestra.cs (ilustração em corte com salas clicáveis).
+   ========================================================================== */
+.lp-tower {
+  position: relative;
+  padding-block: clamp(3.5rem, 8vh, 6rem) clamp(2rem, 5vh, 4rem);
+  background:
+    radial-gradient(60% 55% at 50% 60%, rgba(49, 137, 188, 0.22), transparent 70%),
+    var(--lp-bg);
+  overflow: hidden;
+}
+.lp-tower__copy { max-width: 720px; margin-bottom: clamp(1rem, 3vh, 1.75rem); }
+.lp-tower__copy h2 {
+  margin-top: 0.4rem;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+.lp-tower__copy > p:last-child { margin-top: 0.6rem; color: #c9dbeb; line-height: 1.55; }
+
+.lp-tower__stage { position: relative; }
+.lp-tower__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 78svh;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: calc(var(--lp-radius) * 1.4);
+  border: 1px solid rgba(127, 208, 255, 0.16);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 60px -30px rgba(63, 198, 255, 0.45);
+  background: #050b16;
+}
+.lp-tower__art {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--zoom, 1.03)) translate(var(--sx, 0%), var(--sy, 0%));
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* Respiração lenta da câmera quando ninguém está interagindo. */
+.lp-tower[data-visible="true"] .lp-tower__frame[data-focus="false"] .lp-tower__art img { animation: lp-tower-drift 18s ease-in-out infinite alternate; }
+@keyframes lp-tower-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.04) translate(-0.8%, -0.6%); } }
+/* Reflexo passando pelo vidro do prédio. */
+.lp-tower__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(170, 225, 255, 0.07) 48%, rgba(170, 225, 255, 0.12) 50%, transparent 58%);
+  background-size: 250% 100%;
+  pointer-events: none;
+  animation: lp-tower-sheen 9s ease-in-out infinite;
+}
+@keyframes lp-tower-sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.lp-tower__art img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
+
+/* Dados no núcleo do elevador. */
+.lp-tower__lift { position: absolute; left: 50.3%; top: 4%; bottom: 6%; width: 3px; transform: translateX(-50%); pointer-events: none; }
+.lp-tower__lift i {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 9%;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, transparent, #7fe3ff, transparent);
+  box-shadow: 0 0 10px #4cc9ff, 0 0 22px rgba(76, 201, 255, 0.7);
+  opacity: 0;
+  animation: lp-lift-up 4.2s linear infinite;
+}
+.lp-tower__lift i:nth-child(2) { animation-delay: 1.4s; animation-name: lp-lift-down; }
+.lp-tower__lift i:nth-child(3) { animation-delay: 2.8s; }
+@keyframes lp-lift-up { 0% { top: 92%; opacity: 0; } 10%, 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+@keyframes lp-lift-down { 0% { top: 0; opacity: 0; } 10%, 85% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+
+/* Salas. */
+.lp-tower__room {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.lp-tower__room[data-active="true"] {
+  z-index: 2;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 34px -6px var(--accent), inset 0 0 40px -10px var(--accent), 0 0 0 200vmax rgba(3, 8, 16, 0.45);
+}
+.lp-tower__room { transition: background 300ms ease, border-color 300ms ease, box-shadow 450ms ease; }
+.lp-tower__frame[data-zoomed="true"] .lp-tower__room:not([data-active="true"]) .lp-tower__tag { opacity: 0; }
+.lp-tower__tag { transition: opacity 300ms ease, background 200ms ease, color 200ms ease; }
+.lp-tower__room:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.lp-tower__tag {
+  position: absolute;
+  top: 6%;
+  left: 3%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem 0.18rem 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
+  border-radius: 999px;
+  background: rgba(6, 16, 30, 0.8);
+  color: #eaf4fc;
+  font-size: clamp(0.56rem, 0.9vw, 0.74rem);
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  transition: background 200ms ease, color 200ms ease;
+}
+.lp-tower__tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.lp-tower__room[data-active="true"] .lp-tower__tag { background: var(--accent); color: #06121f; }
+.lp-tower__room[data-active="true"] .lp-tower__tag::before { background: #06121f; box-shadow: none; }
+
+/* Aviso de atividade que surge na sala. */
+.lp-tower__ping {
+  position: absolute;
+  right: 6%;
+  top: 22%;
+  padding: 0.22rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0b1a2c;
+  font-size: clamp(0.55rem, 0.85vw, 0.72rem);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+  animation: lp-ping 1.9s var(--lp-ease) forwards;
+}
+.lp-tower__ping::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+@keyframes lp-ping {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Cartão do sistema. */
+.lp-tower__card {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: min(320px, calc(100% - 1.5rem));
+  padding: 1rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.2));
+  border-radius: var(--lp-radius);
+  background: rgba(6, 16, 30, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  animation: lp-tower-card 320ms var(--lp-ease);
+}
+@keyframes lp-tower-card { from { opacity: 0; transform: translateY(10px); } }
+.lp-tower__card h3 { margin-top: 0.3rem; font-size: 1.2rem; font-weight: 700; color: #fff; }
+.lp-tower__card p { margin-top: 0.3rem; color: #d3e2f0; line-height: 1.5; font-size: 0.9rem; }
+.lp-tower__audience { color: var(--accent) !important; font-weight: 600; }
+.lp-tower__floor { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fdcff; }
+.lp-tower__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #d3e2f0;
+  cursor: pointer;
+}
+.lp-tower__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #06121f;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Celular: recorta as laterais para o prédio ocupar a largura; cartão abaixo. */
+@media (max-width: 720px) {
+  .lp-tower__frame { aspect-ratio: 1.3; max-height: none; }
+  .lp-tower__art { inset: 0 auto auto -18.4%; width: 136.8%; height: auto; aspect-ratio: 16 / 9; }
+  .lp-tower__card { position: relative; right: auto; bottom: auto; width: 100%; margin-top: 0.75rem; }
+  .lp-tower__tag { font-size: 0.55rem; padding: 0.1rem 0.4rem 0.1rem 0.3rem; }
+  .lp-tower__ping { font-size: 0.55rem; top: 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-tower__art { transition: none; }
+  .lp-tower__frame::after, .lp-tower__art img { animation: none !important; }
+  .lp-tower__lift i { animation: none; opacity: 0.6; top: 45%; }
+}
