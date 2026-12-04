@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, LockKeyhole, Mail, Menu, MessageCircle, X } from "lucide-react";
 import gsap from "gsap";
 import { deployedProjects, projectCatalogDetails } from "@/lib/portal-data";
-import { OperationStory } from "@/components/operation-story";
+import { OrquestraTower } from "@/components/orquestra-tower";
 import { BrandLogo } from "@/components/brand-logo";
 import { PortalWarpCanvas } from "@/components/portal-visual-effects";
 import "./portal-landing.css";
@@ -762,7 +762,7 @@ export function PortalLanding() {
           </div>
         </section>
 
-        <OperationStory />
+        <OrquestraTower />
 
         <section className="lp-section lp-reveal" id="solucoes">
           <div className="lp-container">
