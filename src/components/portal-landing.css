@@ -2730,94 +2730,149 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
 }
 
 /* ==========================================================================
-   Prédio da Orquestra.cs (3D isométrico com agentes).
+   Prédio da Orquestra.cs (ilustração em corte com salas clicáveis).
    ========================================================================== */
 .lp-tower {
   position: relative;
-  padding-block: clamp(4rem, 9vh, 6.5rem) clamp(2rem, 5vh, 4rem);
+  padding-block: clamp(3.5rem, 8vh, 6rem) clamp(2rem, 5vh, 4rem);
   background:
-    radial-gradient(60% 55% at 70% 55%, rgba(49, 137, 188, 0.28), transparent 70%),
-    radial-gradient(40% 40% at 20% 20%, rgba(127, 208, 255, 0.08), transparent 70%),
+    radial-gradient(60% 55% at 50% 60%, rgba(49, 137, 188, 0.22), transparent 70%),
     var(--lp-bg);
   overflow: hidden;
 }
-.lp-tower__layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) 2fr;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-}
+.lp-tower__copy { max-width: 720px; margin-bottom: clamp(1rem, 3vh, 1.75rem); }
 .lp-tower__copy h2 {
   margin-top: 0.4rem;
-  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.1;
   color: #fff;
 }
-.lp-tower__copy > p:last-child { margin-top: 0.8rem; color: #c9dbeb; line-height: 1.6; }
+.lp-tower__copy > p:last-child { margin-top: 0.6rem; color: #c9dbeb; line-height: 1.55; }
 
-.lp-tower__viewport {
+.lp-tower__stage { position: relative; }
+.lp-tower__frame {
   position: relative;
-  height: min(78vh, 720px);
-  min-height: 460px;
+  aspect-ratio: 16 / 9;
+  max-height: 78svh;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: calc(var(--lp-radius) * 1.4);
+  border: 1px solid rgba(127, 208, 255, 0.16);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 60px -30px rgba(63, 198, 255, 0.45);
+  background: #050b16;
 }
-.lp-tower__canvas, .lp-tower__canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.lp-tower__canvas { opacity: 0; transition: opacity 700ms ease; }
-.lp-tower__viewport[data-ready="true"] .lp-tower__canvas { opacity: 1; }
-.lp-tower__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #9fdcff;
-  font-size: 0.9rem;
-  letter-spacing: 0.04em;
-}
+.lp-tower__art { position: absolute; inset: 0; }
+.lp-tower__art img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
 
-.lp-tower__tags { position: absolute; inset: 0; pointer-events: none; }
+/* Dados no núcleo do elevador. */
+.lp-tower__lift { position: absolute; left: 50.3%; top: 4%; bottom: 6%; width: 3px; transform: translateX(-50%); pointer-events: none; }
+.lp-tower__lift i {
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 9%;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, transparent, #7fe3ff, transparent);
+  box-shadow: 0 0 10px #4cc9ff, 0 0 22px rgba(76, 201, 255, 0.7);
+  opacity: 0;
+  animation: lp-lift-up 4.2s linear infinite;
+}
+.lp-tower__lift i:nth-child(2) { animation-delay: 1.4s; animation-name: lp-lift-down; }
+.lp-tower__lift i:nth-child(3) { animation-delay: 2.8s; }
+@keyframes lp-lift-up { 0% { top: 92%; opacity: 0; } 10%, 85% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+@keyframes lp-lift-down { 0% { top: 0; opacity: 0; } 10%, 85% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+
+/* Salas. */
+.lp-tower__room {
+  position: absolute;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.lp-tower__room[data-active="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 34px -6px var(--accent), inset 0 0 40px -10px var(--accent);
+}
+.lp-tower__room:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
 .lp-tower__tag {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 6%;
+  left: 3%;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.22rem 0.6rem 0.22rem 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, rgba(255, 255, 255, 0.3));
+  padding: 0.18rem 0.55rem 0.18rem 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.25));
   border-radius: 999px;
-  background: rgba(6, 16, 30, 0.78);
+  background: rgba(6, 16, 30, 0.8);
   color: #eaf4fc;
-  font-size: 0.72rem;
+  font-size: clamp(0.56rem, 0.9vw, 0.74rem);
   font-weight: 700;
   white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
-  transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
-  will-change: transform;
+  backdrop-filter: blur(4px);
+  transition: background 200ms ease, color 200ms ease;
 }
-.lp-tower__viewport:not([data-ready="true"]) .lp-tower__tag { visibility: hidden; }
-.lp-tower__tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.lp-tower__tag[data-active="true"] { background: var(--accent); color: #06121f; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent); }
-.lp-tower__tag[data-active="true"]::before { background: #06121f; box-shadow: none; }
-.lp-tower__tag:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lp-tower__tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.lp-tower__room[data-active="true"] .lp-tower__tag { background: var(--accent); color: #06121f; }
+.lp-tower__room[data-active="true"] .lp-tower__tag::before { background: #06121f; box-shadow: none; }
 
+/* Aviso de atividade que surge na sala. */
+.lp-tower__ping {
+  position: absolute;
+  right: 6%;
+  top: 22%;
+  padding: 0.22rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0b1a2c;
+  font-size: clamp(0.55rem, 0.85vw, 0.72rem);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+  animation: lp-ping 1.9s var(--lp-ease) forwards;
+}
+.lp-tower__ping::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+@keyframes lp-ping {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  15%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Cartão do sistema. */
 .lp-tower__card {
   position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
-  width: min(330px, calc(100% - 1rem));
-  padding: 1.1rem 1.2rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: min(320px, calc(100% - 1.5rem));
+  padding: 1rem 1.15rem;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.2));
   border-radius: var(--lp-radius);
-  background: rgba(6, 16, 30, 0.9);
-  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(6, 16, 30, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   animation: lp-tower-card 320ms var(--lp-ease);
 }
 @keyframes lp-tower-card { from { opacity: 0; transform: translateY(10px); } }
-.lp-tower__card h3 { margin-top: 0.35rem; font-size: 1.25rem; font-weight: 700; color: #fff; }
-.lp-tower__card p { margin-top: 0.35rem; color: #d3e2f0; line-height: 1.5; font-size: 0.92rem; }
+.lp-tower__card h3 { margin-top: 0.3rem; font-size: 1.2rem; font-weight: 700; color: #fff; }
+.lp-tower__card p { margin-top: 0.3rem; color: #d3e2f0; line-height: 1.5; font-size: 0.9rem; }
 .lp-tower__audience { color: var(--accent) !important; font-weight: 600; }
-.lp-tower__floor { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fdcff; }
+.lp-tower__floor { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fdcff; }
 .lp-tower__close {
   position: absolute;
   top: 0.6rem;
@@ -2836,7 +2891,7 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.85rem;
+  margin-top: 0.8rem;
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
   background: var(--accent);
@@ -2845,12 +2900,14 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   font-weight: 700;
 }
 
-@media (max-width: 900px) {
-  .lp-tower__layout { grid-template-columns: 1fr; }
-  .lp-tower__viewport { height: 72svh; min-height: 440px; }
-  .lp-tower__tag { font-size: 0.62rem; padding: 0.16rem 0.45rem 0.16rem 0.35rem; }
+/* Celular: recorta as laterais para o prédio ocupar a largura; cartão abaixo. */
+@media (max-width: 720px) {
+  .lp-tower__frame { aspect-ratio: 1.3; max-height: none; }
+  .lp-tower__art { inset: 0 auto auto -18.4%; width: 136.8%; height: auto; aspect-ratio: 16 / 9; }
+  .lp-tower__card { position: relative; right: auto; bottom: auto; width: 100%; margin-top: 0.75rem; }
+  .lp-tower__tag { font-size: 0.55rem; padding: 0.1rem 0.4rem 0.1rem 0.3rem; }
+  .lp-tower__ping { font-size: 0.55rem; top: 40%; }
 }
-@media (max-width: 640px) {
-  .lp-tower { padding-top: 3.5rem; }
-  .lp-tower__viewport { height: 56svh; min-height: 380px; }
+@media (prefers-reduced-motion: reduce) {
+  .lp-tower__lift i { animation: none; opacity: 0.6; top: 45%; }
 }
