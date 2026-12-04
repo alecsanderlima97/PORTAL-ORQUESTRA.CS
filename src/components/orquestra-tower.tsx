@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { deployedProjects, projectCatalogDetails, type ProjectAccent } from "@/lib/portal-data";
 
@@ -97,6 +97,29 @@ export function OrquestraTower() {
 
   const room = selected !== null ? rooms[selected] : null;
 
+  // Câmera: aproxima da sala em foco (leve no hover, forte ao clicar) sem mostrar borda vazia.
+  const focus = selected ?? hovered;
+  const zoom = selected !== null ? 1.6 : hovered !== null ? 1.1 : 1.03;
+  const limit = 50 - 50 / zoom;
+  const clamp = (value: number) => Math.max(-limit, Math.min(limit, value));
+  const focusBox = focus !== null ? rooms[focus].box : null;
+  const shiftX = focusBox ? clamp(50 - (focusBox.left + focusBox.width / 2)) : 0;
+  const shiftY = focusBox ? clamp(50 - (focusBox.top + focusBox.height / 2)) : 0;
+
+  // Paralaxe com o mouse: escreve direto no CSS, sem re-render.
+  const onFramePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty("--px", `${(-x * 14).toFixed(1)}px`);
+    event.currentTarget.style.setProperty("--py", `${(-y * 10).toFixed(1)}px`);
+  };
+  const onFramePointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty("--px", "0px");
+    event.currentTarget.style.setProperty("--py", "0px");
+  };
+
   return (
     <section ref={sectionRef} className="lp-tower" id="predio" aria-labelledby="lp-tower-title" data-visible={visible ? "true" : "false"}>
       <div className="lp-container">
@@ -107,10 +130,10 @@ export function OrquestraTower() {
         </header>
 
         <div className="lp-tower__stage">
-        <div className="lp-tower__frame">
-          <div className="lp-tower__art">
+        <div className="lp-tower__frame" data-focus={focus !== null ? "true" : "false"} data-zoomed={selected !== null ? "true" : "false"} onPointerMove={onFramePointerMove} onPointerLeave={onFramePointerLeave}>
+          <div className="lp-tower__art" style={{ "--zoom": zoom, "--sx": `${shiftX}%`, "--sy": `${shiftY}%` } as CSSProperties}>
             <Image
-              src="/predio/predio-orquestra.webp"
+              src="/predio/predio-orquestra-v2.webp"
               alt="Ilustração de um prédio em corte com dez salas, cada uma representando um sistema da Orquestra.cs."
               width={1280}
               height={720}
@@ -121,7 +144,7 @@ export function OrquestraTower() {
             <span className="lp-tower__lift" aria-hidden="true"><i /><i /><i /></span>
 
             {rooms.map((item, index) => {
-              const active = hovered === index || selected === index;
+              const active = selected !== null ? selected === index : hovered === index;
               return (
                 <button
                   key={item.id}

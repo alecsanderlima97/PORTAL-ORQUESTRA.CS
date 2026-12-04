@@ -2762,7 +2762,27 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9), 0 0 60px -30px rgba(63, 198, 255, 0.45);
   background: #050b16;
 }
-.lp-tower__art { position: absolute; inset: 0; }
+.lp-tower__art {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--zoom, 1.03)) translate(var(--sx, 0%), var(--sy, 0%));
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* Respiração lenta da câmera quando ninguém está interagindo. */
+.lp-tower[data-visible="true"] .lp-tower__frame[data-focus="false"] .lp-tower__art img { animation: lp-tower-drift 18s ease-in-out infinite alternate; }
+@keyframes lp-tower-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.04) translate(-0.8%, -0.6%); } }
+/* Reflexo passando pelo vidro do prédio. */
+.lp-tower__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(170, 225, 255, 0.07) 48%, rgba(170, 225, 255, 0.12) 50%, transparent 58%);
+  background-size: 250% 100%;
+  pointer-events: none;
+  animation: lp-tower-sheen 9s ease-in-out infinite;
+}
+@keyframes lp-tower-sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 .lp-tower__art img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
 
 /* Dados no núcleo do elevador. */
@@ -2791,13 +2811,16 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   border-radius: 6px;
   background: transparent;
   cursor: pointer;
-  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
 .lp-tower__room[data-active="true"] {
+  z-index: 2;
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 34px -6px var(--accent), inset 0 0 40px -10px var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 34px -6px var(--accent), inset 0 0 40px -10px var(--accent), 0 0 0 200vmax rgba(3, 8, 16, 0.45);
 }
+.lp-tower__room { transition: background 300ms ease, border-color 300ms ease, box-shadow 450ms ease; }
+.lp-tower__frame[data-zoomed="true"] .lp-tower__room:not([data-active="true"]) .lp-tower__tag { opacity: 0; }
+.lp-tower__tag { transition: opacity 300ms ease, background 200ms ease, color 200ms ease; }
 .lp-tower__room:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .lp-tower__tag {
@@ -2909,5 +2932,7 @@ a.lp-system:hover .lp-system__media::before { opacity: 0; }
   .lp-tower__ping { font-size: 0.55rem; top: 40%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .lp-tower__art { transition: none; }
+  .lp-tower__frame::after, .lp-tower__art img { animation: none !important; }
   .lp-tower__lift i { animation: none; opacity: 0.6; top: 45%; }
 }
