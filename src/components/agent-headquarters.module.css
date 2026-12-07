@@ -43,22 +43,21 @@
 /* Janelas acesas da sede (aparecem à noite) */
 .windows {
   position: absolute;
+  inset: 0;
   pointer-events: none;
-  opacity: calc(var(--glow) * .42);
-  background:
-    repeating-linear-gradient(90deg, transparent 0 1.2%, rgba(0, 0, 0, .55) 1.2% 1.8%, transparent 1.8% 6.5%),
-    repeating-linear-gradient(180deg, transparent 0 4%, rgba(255, 196, 120, .45) 4% 12.5%, transparent 12.5% 16.667%);
-  mix-blend-mode: screen;
-  filter: blur(1.4px);
+  opacity: calc(var(--glow) * .8);
+  /* Fachada frontal e lateral da sede, do 2º andar ao topo */
+  clip-path: polygon(34.8% 25%, 59% 25%, 66.2% 22.6%, 66.2% 56%, 59% 55%, 34.8% 55%);
   transition: opacity 1.5s ease;
 }
+.windowsImg { object-fit: cover; filter: brightness(.95) contrast(1.9) sepia(.45) saturate(1.2); }
 
 /* Fases do dia: céu e luz mais contidos */
 .view[data-phase="manha"] { --light: brightness(.92) saturate(.85) sepia(.12); --tint: linear-gradient(180deg, rgba(255, 196, 150, .22), transparent 60%); --tint-mode: soft-light; --glow: .15; }
 .view[data-phase="dia"] { --light: brightness(.9) saturate(.78) contrast(1.02); --tint: rgba(30, 40, 52, .06); --tint-mode: multiply; --glow: 0; }
 .view[data-phase="tarde"] { --light: brightness(.82) saturate(.85) sepia(.28); --tint: linear-gradient(180deg, rgba(240, 150, 90, .3), rgba(40, 30, 50, .25)); --tint-mode: multiply; --glow: .45; }
-.view[data-phase="noite"] { --light: brightness(.42) saturate(.55) hue-rotate(-8deg); --tint: linear-gradient(180deg, rgba(10, 20, 45, .55), rgba(10, 15, 30, .35)); --tint-mode: multiply; --glow: .9; }
-.view[data-phase="madrugada"] { --light: brightness(.32) saturate(.45); --tint: rgba(8, 14, 30, .55); --tint-mode: multiply; --glow: .6; }
+.view[data-phase="noite"] { --light: brightness(.55) saturate(.6) hue-rotate(-8deg); --tint: linear-gradient(180deg, rgba(10, 20, 45, .45), rgba(10, 15, 30, .2)); --tint-mode: multiply; --glow: .85; }
+.view[data-phase="madrugada"] { --light: brightness(.45) saturate(.5); --tint: rgba(8, 14, 30, .45); --tint-mode: multiply; --glow: .55; }
 
 /* Clima */
 .view[data-weather="nublado"] .img,

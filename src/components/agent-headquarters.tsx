@@ -263,7 +263,9 @@ export function AgentHeadquarters() {
           >
             <Image src="/sede/cidade-v1.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 100vw, 900px" priority className={styles.img} />
             <span className={styles.light} aria-hidden="true" />
-            <span className={styles.windows} aria-hidden="true" style={{ left: `${BUILDING.left + 0.6}%`, width: `${BUILDING.width - 1.2}%`, top: "25.1%", height: "35.5%" }} />
+            <div className={styles.windows} aria-hidden="true">
+              <Image src="/sede/cidade-v1.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 900px" className={styles.windowsImg} />
+            </div>
             {selected === null ? (
               <div className={styles.hotspots}>
                 {DEPTS.map((item, index) => (
