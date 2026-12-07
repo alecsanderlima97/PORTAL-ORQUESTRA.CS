@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, CloudRain, LocateFixed } from "lucide-react";
+import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "lucide-react";
 import styles from "./agent-headquarters.module.css";
 
 /*
@@ -89,6 +89,7 @@ function weatherFromCode(code: number): Weather["kind"] {
   return "limpo";
 }
 
+const MODE_LABEL: Record<Agent["mode"], string> = { pc: "No computador", phone: "Ao telefone", meeting: "Em reunião", walk: "Circulando" };
 const KIND_LABEL: Record<Weather["kind"], string> = { limpo: "Céu limpo", nublado: "Nublado", chuva: "Chuva", tempestade: "Tempestade", neblina: "Neblina" };
 const LOCATION_KEY = "orq-sede-local";
 
@@ -151,6 +152,133 @@ export function AgentHeadquarters() {
   const [weatherState, setWeatherState] = useState<"idle" | "loading" | "error" | "denied">("idle");
   const [ping, setPing] = useState<{ floor: number; agent: number; key: number } | null>(null);
   const officeRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const panRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef({ s: 1, x: 0, y: 0 });
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const gestureRef = useRef<{ moved: boolean; dist: number; lastX: number; lastY: number }>({ moved: false, dist: 0, lastX: 0, lastY: 0 });
+  const [focus, setFocus] = useState<number | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  // Zoom livre: escreve o transform direto no elemento (sem re-render a cada movimento).
+  const applyZoom = useCallback((next: { s: number; x: number; y: number }, animate = false) => {
+    const vp = viewportRef.current;
+    const pan = panRef.current;
+    if (!vp || !pan) return;
+    const w = vp.clientWidth;
+    const h = vp.clientHeight;
+    const s = Math.min(5, Math.max(1, next.s));
+    const x = Math.min(0, Math.max(w - w * s, next.x));
+    const y = Math.min(0, Math.max(h - h * s, next.y));
+    zoomRef.current = { s, x, y };
+    pan.style.transition = animate ? "transform 700ms cubic-bezier(.4, 0, .2, 1)" : "none";
+    pan.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    setZoomed(s > 1.01);
+  }, []);
+
+  const zoomAt = useCallback((factor: number, px?: number, py?: number, animate = false) => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const { s, x, y } = zoomRef.current;
+    const cx = px ?? vp.clientWidth / 2;
+    const cy = py ?? vp.clientHeight / 2;
+    const s2 = Math.min(5, Math.max(1, s * factor));
+    applyZoom({ s: s2, x: cx - (cx - x) * (s2 / s), y: cy - (cy - y) * (s2 / s) }, animate);
+  }, [applyZoom]);
+
+  const resetZoom = useCallback(() => applyZoom({ s: 1, x: 0, y: 0 }, true), [applyZoom]);
+
+  // Roda do mouse (passivo desligado para não rolar a página enquanto aproxima).
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      zoomAt(Math.exp(-event.deltaY * 0.0015), event.clientX - rect.left, event.clientY - rect.top);
+    };
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
+  }, [zoomAt]);
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const g = gestureRef.current;
+    g.moved = false;
+    g.lastX = event.clientX;
+    g.lastY = event.clientY;
+    if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      g.dist = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointersRef.current.has(event.pointerId)) return;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const g = gestureRef.current;
+    const vp = viewportRef.current;
+    if (!vp) return;
+    if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const rect = vp.getBoundingClientRect();
+      if (g.dist > 0) zoomAt(dist / g.dist, (a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top);
+      g.dist = dist;
+      g.moved = true;
+      return;
+    }
+    const dx = event.clientX - g.lastX;
+    const dy = event.clientY - g.lastY;
+    if (!g.moved && Math.hypot(dx, dy) < 4) return;
+    if (!g.moved) vp.setPointerCapture(event.pointerId);
+    g.moved = true;
+    g.lastX = event.clientX;
+    g.lastY = event.clientY;
+    const { s, x, y } = zoomRef.current;
+    applyZoom({ s, x: x + dx, y: y + dy });
+  };
+
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    pointersRef.current.delete(event.pointerId);
+    if (pointersRef.current.size < 2) gestureRef.current.dist = 0;
+  };
+
+  // Um arraste não vira clique em andar ou mesa.
+  const onClickCapture = (event: React.MouseEvent) => {
+    if (gestureRef.current.moved) {
+      event.stopPropagation();
+      event.preventDefault();
+      gestureRef.current.moved = false;
+    }
+  };
+
+  const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    zoomAt(2, event.clientX - rect.left, event.clientY - rect.top, true);
+  };
+
+  // Aproximar da mesa: centraliza o agente bem de perto.
+  const focusAgent = (index: number, pos: number[]) => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const s = 4.2;
+    const w = vp.clientWidth;
+    const h = vp.clientHeight;
+    applyZoom({ s, x: w * 0.42 - (pos[0] / 100) * w * s, y: h * 0.6 - (pos[1] / 100) * h * s }, true);
+    setFocus(index);
+  };
+
+  const leaveFocus = () => {
+    setFocus(null);
+    resetZoom();
+  };
+
+  const openFloor = (index: number | null) => {
+    setFocus(null);
+    applyZoom({ s: 1, x: 0, y: 0 });
+    setSelected(index);
+  };
 
   // Relógio: atualiza a fase do dia a cada minuto.
   useEffect(() => {
@@ -235,8 +363,10 @@ export function AgentHeadquarters() {
     return () => cancelAnimationFrame(frame);
   }, [selected]);
 
+  const openFloorRef = useRef(openFloor);
+  useEffect(() => { openFloorRef.current = focus !== null ? () => leaveFocus() : openFloor; });
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSelected(null); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") openFloorRef.current(null); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -254,16 +384,29 @@ export function AgentHeadquarters() {
   return (
     <div className={styles.wrap}>
       <div className={styles.view} data-phase={phase} data-weather={weather?.kind ?? "limpo"}>
-        <div className={styles.scene}>
+        <div
+          ref={viewportRef}
+          className={styles.scene}
+          data-zoomed={zoomed ? "true" : "false"}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={onClickCapture}
+          onDoubleClick={onDoubleClick}
+        >
+          <div ref={panRef} className={styles.pan}>
           {/* Cidade */}
           <div
             className={styles.city}
             data-zoom={selected !== null ? "true" : "false"}
             style={selected !== null ? ({ transformOrigin: selected === -1 ? "58% 16%" : `50% ${FLOOR_ROWS[selected][0] + FLOOR_ROWS[selected][1] / 2}%`, transform: selected === -1 ? "scale(2.6)" : "scale(3)" } as CSSProperties) : undefined}
           >
-            <Image src="/sede/cidade-v1.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 100vw, 900px" priority className={styles.img} />
+            <Image src="/sede/cidade-v1.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 200vw, 1920px" priority className={styles.img} />
             <span className={styles.light} aria-hidden="true" />
-            <span className={styles.windows} aria-hidden="true" style={{ left: `${BUILDING.left + 0.6}%`, width: `${BUILDING.width - 1.2}%`, top: "25.1%", height: "35.5%" }} />
+            <div className={styles.windows} aria-hidden="true">
+              <Image src="/sede/cidade-v1.webp" alt="" fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.windowsImg} />
+            </div>
             {selected === null ? (
               <div className={styles.hotspots}>
                 {DEPTS.map((item, index) => (
@@ -272,13 +415,13 @@ export function AgentHeadquarters() {
                     type="button"
                     className={styles.floor}
                     style={{ "--c": item.color, left: `${BUILDING.left}%`, width: `${BUILDING.width}%`, top: `${FLOOR_ROWS[index][0]}%`, height: `${FLOOR_ROWS[index][1]}%` } as CSSProperties}
-                    onClick={() => setSelected(index)}
+                    onClick={() => openFloor(index)}
                     aria-label={`${floorLabel(index)}: ${item.name}`}
                   >
                     <span>{floorLabel(index)} · {item.name}</span>
                   </button>
                 ))}
-                <button type="button" className={styles.floor} style={{ "--c": "#9fb2c8", left: `${TERRACE.left}%`, top: `${TERRACE.top}%`, width: `${TERRACE.width}%`, height: `${TERRACE.height}%` } as CSSProperties} onClick={() => setSelected(-1)} aria-label="Terraço com o símbolo O">
+                <button type="button" className={styles.floor} style={{ "--c": "#9fb2c8", left: `${TERRACE.left}%`, top: `${TERRACE.top}%`, width: `${TERRACE.width}%`, height: `${TERRACE.height}%` } as CSSProperties} onClick={() => openFloor(-1)} aria-label="Terraço com o símbolo O">
                   <span>Terraço</span>
                 </button>
                 {ping ? (
@@ -292,7 +435,7 @@ export function AgentHeadquarters() {
 
           {/* Andar por dentro */}
           <div ref={officeRef} className={styles.office} data-on={dept ? "true" : "false"} aria-hidden={dept ? "false" : "true"} style={dept ? ({ "--c": dept.color } as CSSProperties) : undefined}>
-            <Image src="/sede/andar-v1.webp" alt="Interior do andar com mesas, cadeiras e computadores." fill sizes="(max-width: 1024px) 100vw, 900px" className={styles.img} />
+            <Image src="/sede/andar-v1.webp" alt="Interior do andar com mesas, cadeiras e computadores." fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.img} />
             <span className={styles.light} aria-hidden="true" />
             {dept
               ? dept.agents.map((agent, index) => {
@@ -302,21 +445,24 @@ export function AgentHeadquarters() {
                   else if (agent.mode === "phone") pos = PHONE[phone++ % PHONE.length];
                   else pos = PATH[(walker++ * 3) % PATH.length];
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={agent.name}
                       className={styles.bot}
                       data-mode={agent.mode}
-                      tabIndex={0}
+                      data-focus={focus === index ? "true" : "false"}
                       style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}
-                      aria-label={`${agent.name}, ${agent.role}: ${agent.task}`}
+                      onClick={() => focusAgent(index, pos)}
+                      aria-label={`Aproximar da mesa de ${agent.name}, ${agent.role}: ${agent.task}`}
                     >
                       <span className={styles.tip}><b>{agent.name}</b> · {agent.role}<br />{agent.task}</span>
                       {ping && ping.floor === selected && ping.agent === index ? <span key={ping.key} className={styles.botPing}>{agent.status}</span> : null}
                       <RobotSprite color={dept.color} />
-                    </div>
+                    </button>
                   );
                 })
               : null}
+          </div>
           </div>
 
           {weather && (weather.kind === "chuva" || weather.kind === "tempestade") ? <Rain heavy={weather.kind === "tempestade"} /> : null}
@@ -335,20 +481,41 @@ export function AgentHeadquarters() {
           </div>
 
           {selected !== null ? (
-            <button type="button" className={styles.back} onClick={() => setSelected(null)}>
-              <ArrowLeft className="size-4" aria-hidden="true" /> Voltar para a cidade
+            <button type="button" className={styles.back} onClick={() => (focus !== null ? leaveFocus() : openFloor(null))}>
+              <ArrowLeft className="size-4" aria-hidden="true" /> {focus !== null ? "Voltar ao andar" : "Voltar para a cidade"}
             </button>
+          ) : null}
+
+          <div className={styles.zoomBar}>
+            <button type="button" onClick={() => zoomAt(1.5, undefined, undefined, true)} aria-label="Aproximar"><Plus className="size-4" aria-hidden="true" /></button>
+            <button type="button" onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)} aria-label="Afastar" disabled={!zoomed}><Minus className="size-4" aria-hidden="true" /></button>
+            <button type="button" onClick={resetZoom} aria-label="Ver tudo" disabled={!zoomed}><ScanSearch className="size-4" aria-hidden="true" /></button>
+          </div>
+
+          {dept && focus !== null && dept.agents[focus] ? (
+            <div className={styles.desk} style={{ "--c": dept.color } as CSSProperties}>
+              <div className={styles.deskHead}>
+                <span className={styles.av} style={{ background: dept.color }}>{dept.agents[focus].name[0]}</span>
+                <div><b>{dept.agents[focus].name}</b><span>{dept.agents[focus].role} · {MODE_LABEL[dept.agents[focus].mode]}</span></div>
+              </div>
+              <div className={styles.screen}>
+                <span className={styles.screenTitle}>Na tela agora</span>
+                <p>{dept.agents[focus].task}</p>
+                <p className={styles.screenOk}>✓ {dept.agents[focus].status}</p>
+              </div>
+              <p className={styles.note}>Exemplo. Quando o agente for real, aqui aparece o trabalho dele ao vivo.</p>
+            </div>
           ) : null}
         </div>
       </div>
 
       <aside className={styles.panel}>
         <div className={styles.floors}>
-          <button type="button" aria-pressed={selected === -1} onClick={() => setSelected(-1)}>
+          <button type="button" aria-pressed={selected === -1} onClick={() => openFloor(-1)}>
             <span className={styles.lv}>Topo</span><span>Terraço</span><i style={{ background: "#9fb2c8" }} />
           </button>
           {DEPTS.map((item, index) => ({ item, index })).reverse().map(({ item, index }) => (
-            <button type="button" key={item.name} aria-pressed={selected === index} onClick={() => setSelected(index)}>
+            <button type="button" key={item.name} aria-pressed={selected === index} onClick={() => openFloor(index)}>
               <span className={styles.lv}>{index === 0 ? "Térreo" : `${index + 1}º`}</span><span>{item.name}</span><i style={{ background: item.color }} />
             </button>
           ))}
