@@ -16,7 +16,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, WheelEvent as Re
 type GatewayPhase = "arrival" | "entering" | "inside";
 type EntranceMode = "video" | "procedural";
 
-const PORTAL_ASSET_VERSION = "20261204";
+const PORTAL_ASSET_VERSION = "20261104";
 
 const heroProjects = deployedProjects.filter((project) => project.status !== "legado" && project.relation !== "site");
 const initialHeroProjectIndex = Math.max(heroProjects.findIndex((project) => project.id === "orquestra-hub"), 0);
@@ -162,17 +162,6 @@ export function PortalLanding() {
   const contentRef = useRef<HTMLSpanElement>(null);
   const siteRef = useRef<HTMLDivElement>(null);
   const commandSceneRef = useRef<HTMLDivElement>(null);
-  // Vídeo do saguão (pessoas e robôs): só com movimento permitido e sem economia de dados.
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = heroVideoRef.current;
-    if (!video) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    if (reduced || saveData) return;
-    video.src = `/orquestra-command-room-loop-v1.mp4?v=${PORTAL_ASSET_VERSION}`;
-    void video.play().catch(() => undefined);
-  }, []);
 
   useEffect(() => {
     const video = entranceVideoRef.current;
@@ -634,16 +623,6 @@ export function PortalLanding() {
                 unoptimized
                 sizes="100vw"
                 className="lp-hero__image"
-              />
-              <video
-                ref={heroVideoRef}
-                className="lp-hero__image lp-hero__video"
-                muted
-                loop
-                playsInline
-                preload="none"
-                disablePictureInPicture
-                onPlaying={(event) => event.currentTarget.setAttribute("data-ready", "true")}
               />
               <span className="lp-ring" />
             </div>
