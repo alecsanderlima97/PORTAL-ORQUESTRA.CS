@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ApplyAsaasButton } from "@/components/apply-asaas-button";
 import { ControlHeading, ControlShell, EmptyState, Metric } from "@/components/control-center";
 import { AsaasConfigError, AsaasRequestError, getAsaasEnvironment, isAsaasConfigured, listAsaasCustomersAndSubscriptions } from "@/lib/asaas";
 import { buildAsaasReconciliation, STATE_LABELS, type ReconciliationState } from "@/lib/asaas-reconciliation";
@@ -38,7 +39,7 @@ export default async function AsaasReconciliationPage() {
       <ControlHeading
         eyebrow="Financeiro"
         title="Conferência Asaas × Central"
-        description="Compara as assinaturas do Asaas com os clientes e serviços da Central. Esta tela só lê: nada é alterado no Asaas nem na Central."
+        description="Compara as assinaturas do Asaas com os clientes e serviços da Central. Nada muda no Asaas. O botão “Aplicar Asaas” copia o valor e o vínculo para a Central, com registro na auditoria."
       />
       <section className="mt-6 rounded-lg border border-[#dfe6ee] bg-white p-5 text-sm text-[#425a70]">
         <h2 className="font-semibold text-[#173044]">Tabela de planos</h2>
@@ -66,7 +67,7 @@ export default async function AsaasReconciliationPage() {
             <section className="mt-6 rounded-lg border border-[#dfe6ee] bg-white">
               {result.rows.length === 0 ? <div className="p-5"><EmptyState title="Nada para comparar" description="Nenhuma assinatura no Asaas e nenhum serviço na Central." /></div> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1040px] text-left text-sm">
+                  <table className="w-full min-w-[1160px] text-left text-sm">
                     <thead className="bg-[#f8fafc] text-xs text-[#77879a]">
                       <tr>
                         <th className="px-5 py-3">Situação</th>
@@ -77,6 +78,7 @@ export default async function AsaasReconciliationPage() {
                         <th className="px-5 py-3">Na Central</th>
                         <th className="px-5 py-3">Valor Central</th>
                         <th className="px-5 py-3">Próx. venc.</th>
+                        <th className="px-5 py-3">Ação</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#edf1f5]">
@@ -93,6 +95,13 @@ export default async function AsaasReconciliationPage() {
                           </td>
                           <td className="px-5 py-4">{row.centralService?.monthlyFee == null ? "—" : formatMoney(row.centralService.monthlyFee)}</td>
                           <td className="px-5 py-4 text-[#60738a]">{formatSnapshotDate(row.nextDueDate)}</td>
+                          <td className="px-5 py-4">
+                            {row.centralService && row.asaasValue != null && (row.state !== "confere" || row.matchedBy !== "ID da assinatura" || row.centralService.plan !== row.planLabel)
+                              ? <ApplyAsaasButton subscriptionId={row.key} summary={`${row.centralService.name} (${row.customerName})\nValor: ${row.centralService.monthlyFee == null ? "sem valor" : formatMoney(row.centralService.monthlyFee)} → ${formatMoney(row.asaasValue)}\nPlano: ${row.centralService.plan || "—"} → ${row.planLabel}\nLiga a assinatura do Asaas a este serviço.`} />
+                              : row.state === "so_no_asaas" || row.state === "cliente_sem_servico"
+                                ? <Link href="/central-admin/servicos/novo" className="text-xs font-semibold text-[#1769b0] hover:underline">Cadastrar</Link>
+                                : null}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
