@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "lucide-react";
 import styles from "./agent-headquarters.module.css";
+import type { HeadquartersReport } from "@/lib/headquarters-report";
 
 /*
  * Sede dos agentes (Central Admin). Ilustração da cidade com um departamento por andar.
@@ -256,7 +257,41 @@ function CityLife({ phase }: { phase: Phase }) {
   );
 }
 
-export function AgentHeadquarters() {
+const TONE_CLASS: Record<string, string> = { ok: "toneOk", atencao: "toneWarn", alerta: "toneAlert", neutro: "toneNeutral" };
+
+function FloorReportView({ data }: { data: HeadquartersReport["floors"][number] }) {
+  return (
+    <div className={styles.report}>
+      {data.metrics.length ? (
+        <dl className={styles.metrics}>
+          {data.metrics.map((m) => (
+            <div key={m.label} className={m.tone ? styles[TONE_CLASS[m.tone]] : undefined}>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {data.items.length ? (
+        <>
+          {data.itemsTitle ? <h3 className={styles.sectionTitle}>{data.itemsTitle}</h3> : null}
+          <ul className={styles.items}>
+            {data.items.map((item) => (
+              <li key={`${item.title}-${item.detail}`} className={styles[TONE_CLASS[item.tone]]}>
+                <i aria-hidden="true" />
+                <span><b>{item.title}</b>{item.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : data.empty ? (
+        <p className={styles.note}>{data.empty}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function AgentHeadquarters({ report }: { report?: HeadquartersReport }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
   const [weather, setWeather] = useState<Weather | null>(null);
@@ -457,10 +492,10 @@ export function AgentHeadquarters() {
     const start = performance.now();
     const step = (time: number) => {
       officeRef.current?.querySelectorAll<HTMLElement>("[data-mode='walk']").forEach((el, index) => {
-        const t = (((time - start) / 1000) * 0.03 + index * 0.37) % 1;
+        const t = ((((Math.max(0, time - start) / 1000) * 0.03 + index * 0.37) % 1) + 1) % 1;
         const n = PATH.length - 1;
         const f = t * n;
-        const k = Math.floor(f);
+        const k = Math.min(Math.floor(f), n - 1);
         const u = f - k;
         const [ax, ay] = PATH[k];
         const [bx, by] = PATH[k + 1];
@@ -613,9 +648,9 @@ export function AgentHeadquarters() {
               <div className={styles.screen}>
                 <span className={styles.screenTitle}>Na tela agora</span>
                 <p>{dept.agents[focus].task}</p>
-                <p className={styles.screenOk}>✓ {dept.agents[focus].status}</p>
+                <p className={styles.screenOk}>✓ {report?.screens[dept.agents[focus].name] ?? dept.agents[focus].status}</p>
               </div>
-              <p className={styles.note}>Exemplo. Quando o agente for real, aqui aparece o trabalho dele ao vivo.</p>
+              <p className={styles.note}>{report?.screens[dept.agents[focus].name] ? "Dado real da central. O agente em si ainda é ilustrativo." : "Exemplo. Quando o agente for real, aqui aparece o trabalho dele ao vivo."}</p>
             </div>
           ) : null}
         </div>
@@ -637,6 +672,8 @@ export function AgentHeadquarters() {
             <>
               <h2>{dept.name}</h2>
               <p className={styles.sub}>{floorLabel(selected)} · {dept.summary}</p>
+              {report?.floors[selected] ? <FloorReportView data={report.floors[selected]} /> : null}
+              <h3 className={styles.sectionTitle}>Agentes</h3>
               {dept.agents.map((agent) => (
                 <div className={styles.agent} key={agent.name}>
                   <span className={styles.av} style={{ background: dept.color }}>{agent.name[0]}</span>
@@ -656,7 +693,7 @@ export function AgentHeadquarters() {
               <p className={styles.note}>A luz da cena acompanha o horário. Com a localização liberada, o clima também acompanha o tempo real.</p>
             </>
           )}
-          <p className={styles.note}>Nomes e funções de exemplo até a ligação com os agentes reais.</p>
+          <p className={styles.note}>{report ? "Números reais da central. Nomes e funções dos agentes ainda são exemplos." : "Nomes e funções de exemplo até a ligação com os agentes reais."}</p>
         </div>
       </aside>
     </div>

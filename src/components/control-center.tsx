@@ -167,7 +167,7 @@ function Metric({ label, value, detail, tone = "default" }: { label: string; val
   );
 }
 
-export function Overview({ snapshot }: { snapshot: ControlSnapshot }) {
+export function Overview({ snapshot, briefing }: { snapshot: ControlSnapshot; briefing?: React.ReactNode }) {
   const overdue = snapshot.charges.filter((charge) => ["vencida", "em_tolerancia", "bloqueada"].includes(charge.status));
   const active = snapshot.companies.filter((company) => ["ativo", "liberado"].includes(company.accessStatus));
   const tolerance = snapshot.companies.filter((company) => company.accessStatus === "em_tolerancia");
@@ -182,6 +182,7 @@ export function Overview({ snapshot }: { snapshot: ControlSnapshot }) {
         description="Clientes, serviços, financeiro, oportunidades e auditoria em um único centro administrativo."
         action={<Link href="/central-admin/clientes" className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#12345b] px-4 text-sm font-semibold text-white hover:bg-[#0d2949]"><Building2 className="size-4" /> Clientes</Link>}
       />
+      {briefing ? <div className="mt-6">{briefing}</div> : null}
       <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         <Metric label="Clientes ativos" value={String(active.length)} detail="com acesso regular" tone="success" />
         <Metric label="Em tolerância" value={String(tolerance.length)} detail="acompanhar vencimentos" tone="warning" />

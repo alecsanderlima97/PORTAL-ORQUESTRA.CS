@@ -1,5 +1,7 @@
 import { ControlShell, Overview } from "@/components/control-center";
+import { MorningBriefing } from "@/components/morning-briefing";
 import { getControlSnapshot } from "@/lib/control-center";
+import { buildHeadquartersReport } from "@/lib/headquarters-report";
 import { requirePlatformAdmin } from "@/lib/session";
 
 export default async function CentralAdminPage() {
@@ -8,7 +10,7 @@ export default async function CentralAdminPage() {
 
   return (
     <ControlShell activePath="/central-admin">
-      <Overview snapshot={snapshot} />
+      <Overview snapshot={snapshot} briefing={<MorningBriefing report={buildHeadquartersReport(snapshot)} showLink />} />
     </ControlShell>
   );
 }
