@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "lucide-react";
 import styles from "./agent-headquarters.module.css";
 import type { HeadquartersReport } from "@/lib/headquarters-report";
+import type { AgentLiveState } from "@/lib/agent-state";
 
 /*
  * Sede dos agentes (Central Admin). Ilustração da cidade com um departamento por andar.
@@ -291,7 +292,19 @@ function FloorReportView({ data }: { data: HeadquartersReport["floors"][number] 
   );
 }
 
-export function AgentHeadquarters({ report }: { report?: HeadquartersReport }) {
+function agoLabel(iso: string | null) {
+  if (!iso) return "";
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (minutes < 1) return "agora";
+  if (minutes < 60) return `há ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `há ${hours} h` : `há ${Math.round(hours / 24)} dia(s)`;
+}
+
+const LIVE_TONE = { ok: styles.screenOk, atencao: styles.screenWarn, erro: styles.screenAlert } as const;
+const ITEM_TONE = { ok: styles.screenOk, atencao: styles.screenWarn, alerta: styles.screenAlert } as const;
+
+export function AgentHeadquarters({ report, live }: { report?: HeadquartersReport; live?: Record<string, AgentLiveState> }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
   const [weather, setWeather] = useState<Weather | null>(null);
@@ -645,12 +658,33 @@ export function AgentHeadquarters({ report }: { report?: HeadquartersReport }) {
                 <span className={styles.av} style={{ background: dept.color }}>{dept.agents[focus].name[0]}</span>
                 <div><b>{dept.agents[focus].name}</b><span>{dept.agents[focus].role} · {MODE_LABEL[dept.agents[focus].mode]}</span></div>
               </div>
-              <div className={styles.screen}>
-                <span className={styles.screenTitle}>Na tela agora</span>
-                <p>{dept.agents[focus].task}</p>
-                <p className={styles.screenOk}>✓ {report?.screens[dept.agents[focus].name] ?? dept.agents[focus].status}</p>
-              </div>
-              <p className={styles.note}>{report?.screens[dept.agents[focus].name] ? "Dado real da central. O agente em si ainda é ilustrativo." : "Exemplo. Quando o agente for real, aqui aparece o trabalho dele ao vivo."}</p>
+              {live?.[dept.agents[focus].name] ? (() => {
+                const state = live[dept.agents[focus].name];
+                return (
+                  <>
+                    <div className={styles.screen}>
+                      <span className={styles.screenTitle}>Última tarefa · {agoLabel(state.finishedAt)}</span>
+                      <p>{state.task}</p>
+                      <p className={LIVE_TONE[state.status]}>{state.status === "ok" ? "✓" : "!"} {state.summary}</p>
+                      {state.items.length ? (
+                        <ul className={styles.screenList}>
+                          {state.items.slice(0, 6).map((item) => <li key={`${item.label}-${item.detail}`} className={ITEM_TONE[item.tone]}><b>{item.label}</b> {item.detail}</li>)}
+                        </ul>
+                      ) : null}
+                    </div>
+                    <p className={styles.note}>Agente real: executou esta tarefa {state.trigger === "manual" ? "a seu pedido" : "na rotina automática"} em {(state.durationMs / 1000).toFixed(1)} s. Só lê dados, não envia nada.</p>
+                  </>
+                );
+              })() : (
+                <>
+                  <div className={styles.screen}>
+                    <span className={styles.screenTitle}>Na tela agora</span>
+                    <p>{dept.agents[focus].task}</p>
+                    <p className={styles.screenOk}>✓ {report?.screens[dept.agents[focus].name] ?? dept.agents[focus].status}</p>
+                  </div>
+                  <p className={styles.note}>{report?.screens[dept.agents[focus].name] ? "Dado real da central. Este agente ainda não executa tarefas sozinho." : "Exemplo. Quando o agente for real, aqui aparece o trabalho dele ao vivo."}</p>
+                </>
+              )}
             </div>
           ) : null}
         </div>
@@ -677,7 +711,7 @@ export function AgentHeadquarters({ report }: { report?: HeadquartersReport }) {
               {dept.agents.map((agent) => (
                 <div className={styles.agent} key={agent.name}>
                   <span className={styles.av} style={{ background: dept.color }}>{agent.name[0]}</span>
-                  <div><b>{agent.name} · {agent.role}</b><span>{agent.task}</span></div>
+                  <div><b>{agent.name} · {agent.role}{live?.[agent.name] ? <em className={styles.liveTag}>real</em> : null}</b><span>{live?.[agent.name] ? `${live[agent.name].summary} · ${agoLabel(live[agent.name].finishedAt)}` : agent.task}</span></div>
                 </div>
               ))}
             </>
@@ -693,7 +727,7 @@ export function AgentHeadquarters({ report }: { report?: HeadquartersReport }) {
               <p className={styles.note}>A luz da cena acompanha o horário. Com a localização liberada, o clima também acompanha o tempo real.</p>
             </>
           )}
-          <p className={styles.note}>{report ? "Números reais da central. Nomes e funções dos agentes ainda são exemplos." : "Nomes e funções de exemplo até a ligação com os agentes reais."}</p>
+          <p className={styles.note}>{live && Object.keys(live).length ? "Agentes com o selo “real” executam tarefas de verdade (só leitura). Os demais ainda são ilustrativos." : report ? "Números reais da central. Nomes e funções dos agentes ainda são exemplos." : "Nomes e funções de exemplo até a ligação com os agentes reais."}</p>
         </div>
       </aside>
     </div>
