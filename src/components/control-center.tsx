@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Users,
   Wrench,
+  ListChecks,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ClientRecordOverview, ServiceContractsOverview } from "@/components/central-admin-summaries";
@@ -48,6 +49,7 @@ const navItems = [
   ["Clientes", "/central-admin/clientes", Building2],
   ["Serviços e sistemas", "/central-admin/servicos", PackageSearch],
   ["Financeiro", "/central-admin/financeiro", CreditCard],
+  ["Conferência Asaas", "/central-admin/conferencia-asaas", ListChecks],
   ["Oportunidades", "/central-admin/oportunidades", BarChart3],
   ["Mapa operacional", "/central-admin/mapa", Map],
   ["Auditoria", "/central-admin/auditoria", FileClock],
@@ -148,7 +150,7 @@ export function ControlHeading({ eyebrow, title, description, action }: { eyebro
   );
 }
 
-function Metric({ label, value, detail, tone = "default" }: { label: string; value: string; detail: string; tone?: "default" | "warning" | "danger" | "success" }) {
+export function Metric({ label, value, detail, tone = "default" }: { label: string; value: string; detail: string; tone?: "default" | "warning" | "danger" | "success" }) {
   const styles = {
     default: "bg-[#eef5fd] text-[#1769b0]",
     warning: "bg-[#fff5df] text-[#9b6a0b]",
