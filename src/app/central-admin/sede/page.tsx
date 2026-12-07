@@ -4,16 +4,20 @@ import { MorningBriefing } from "@/components/morning-briefing";
 import { getControlSnapshot } from "@/lib/control-center";
 import { buildHeadquartersReport } from "@/lib/headquarters-report";
 import { requirePlatformAdmin } from "@/lib/session";
+import { SystemCity } from "@/components/system-city";
+import { buildSystemBuildings } from "@/lib/system-buildings";
 
 export default async function AgentHeadquartersPage() {
   await requirePlatformAdmin();
-  const report = buildHeadquartersReport(await getControlSnapshot());
+  const snapshot = await getControlSnapshot();
+  const report = buildHeadquartersReport(snapshot);
   return (
     <ControlShell activePath="/central-admin/sede">
       <div className="space-y-5">
         <ControlHeading eyebrow="Agentes" title="Sede dos agentes" description="Um andar por departamento. Clique em um andar para ver o relatório e os agentes trabalhando." />
         <MorningBriefing report={report} />
         <AgentHeadquarters report={report} />
+        <SystemCity buildings={buildSystemBuildings(snapshot)} />
       </div>
     </ControlShell>
   );

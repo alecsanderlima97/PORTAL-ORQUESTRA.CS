@@ -306,3 +306,59 @@ export function mapAsaasPaymentStatus(event: string, paymentStatus: string): Bil
   if (normalized.includes("CREATED") || normalized.includes("PENDING")) return "aberta";
   return "revisao_manual";
 }
+
+/** Itens lidos do Asaas para a conferência (somente leitura). */
+export type AsaasCustomerSummary = { id: string; name: string; cpfCnpj: string | null; email: string | null; deleted: boolean };
+export type AsaasSubscriptionSummary = {
+  id: string;
+  customer: string;
+  value: number;
+  status: string;
+  cycle: string | null;
+  description: string | null;
+  nextDueDate: string | null;
+  externalReference: string | null;
+  deleted: boolean;
+};
+
+async function listAllAsaas<T>(path: string, maxPages = 20) {
+  const items: T[] = [];
+  for (let page = 0; page < maxPages; page += 1) {
+    const separator = path.includes("?") ? "&" : "?";
+    const result = await asaasRequest<AsaasListResponse<T> & { hasMore?: boolean }>(`${path}${separator}limit=100&offset=${page * 100}`);
+    const data = Array.isArray(result.data) ? result.data : [];
+    items.push(...data);
+    if (!result.hasMore || data.length === 0) return { items, complete: true };
+  }
+  return { items, complete: false };
+}
+
+/** Lista clientes e assinaturas do Asaas sem alterar nada. */
+export async function listAsaasCustomersAndSubscriptions() {
+  const [customers, subscriptions] = await Promise.all([
+    listAllAsaas<Record<string, unknown>>("/customers"),
+    listAllAsaas<Record<string, unknown>>("/subscriptions"),
+  ]);
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+  return {
+    complete: customers.complete && subscriptions.complete,
+    customers: customers.items.map((raw): AsaasCustomerSummary => ({
+      id: String(raw.id ?? ""),
+      name: text(raw.name) ?? "Cliente sem nome",
+      cpfCnpj: text(raw.cpfCnpj),
+      email: text(raw.email),
+      deleted: raw.deleted === true,
+    })),
+    subscriptions: subscriptions.items.map((raw): AsaasSubscriptionSummary => ({
+      id: String(raw.id ?? ""),
+      customer: String(raw.customer ?? ""),
+      value: typeof raw.value === "number" ? raw.value : Number(raw.value) || 0,
+      status: text(raw.status) ?? "DESCONHECIDO",
+      cycle: text(raw.cycle),
+      description: text(raw.description),
+      nextDueDate: text(raw.nextDueDate),
+      externalReference: text(raw.externalReference),
+      deleted: raw.deleted === true,
+    })),
+  };
+}
