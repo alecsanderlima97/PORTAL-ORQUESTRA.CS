@@ -93,21 +93,43 @@ const MODE_LABEL: Record<Agent["mode"], string> = { pc: "No computador", phone: 
 const KIND_LABEL: Record<Weather["kind"], string> = { limpo: "Céu limpo", nublado: "Nublado", chuva: "Chuva", tempestade: "Tempestade", neblina: "Neblina" };
 const LOCATION_KEY = "orq-sede-local";
 
-function RobotSprite({ color }: { color: string }) {
+function RobotSprite({ color, id }: { color: string; id: string }) {
+  const body = `rb-body-${id}`;
+  const visor = `rb-visor-${id}`;
   return (
-    <svg viewBox="0 0 16 20" shapeRendering="crispEdges" aria-hidden="true">
-      <rect x="7" y="0" width="2" height="3" fill="#2a3346" />
-      <rect x="6" y="0" width="4" height="2" fill={color} />
-      <rect x="3" y="3" width="10" height="7" fill="#eef2f8" />
-      <rect x="4" y="5" width="8" height="3" fill="#13203a" />
-      <rect x="5" y="6" width="2" height="1" fill="#8fe3ff" />
-      <rect x="9" y="6" width="2" height="1" fill="#8fe3ff" />
-      <rect x="2" y="10" width="12" height="6" fill="#eef2f8" />
-      <rect x="2" y="13" width="12" height="1" fill={color} />
-      <rect x="0" y="10" width="2" height="5" fill="#c3ccdb" />
-      <rect x="14" y="10" width="2" height="5" fill="#c3ccdb" />
-      <rect x="4" y="16" width="3" height="4" fill="#2a3346" />
-      <rect x="9" y="16" width="3" height="4" fill="#2a3346" />
+    <svg viewBox="0 0 40 66" aria-hidden="true" className={styles.robot}>
+      <defs>
+        <linearGradient id={body} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#e4e9ef" />
+          <stop offset="1" stopColor="#b9c3ce" />
+        </linearGradient>
+        <linearGradient id={visor} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1d2a38" />
+          <stop offset="1" stopColor="#070b10" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="20" cy="63.5" rx="11" ry="2.2" fill="rgba(0,0,0,.28)" />
+      {/* pernas */}
+      <g className={styles.legL}><rect x="14" y="44" width="5" height="16" rx="2.5" fill="#3a4654" /><rect x="13" y="58" width="7" height="4" rx="2" fill="#26303b" /></g>
+      <g className={styles.legR}><rect x="21" y="44" width="5" height="16" rx="2.5" fill="#3a4654" /><rect x="20" y="58" width="7" height="4" rx="2" fill="#26303b" /></g>
+      {/* braços */}
+      <g className={styles.armL}><rect x="5.5" y="26" width="5" height="15" rx="2.5" fill={`url(#${body})`} /><circle cx="8" cy="42" r="2.2" fill="#3a4654" /></g>
+      <g className={styles.armR}><rect x="29.5" y="26" width="5" height="15" rx="2.5" fill={`url(#${body})`} /><circle cx="32" cy="42" r="2.2" fill="#3a4654" /><rect className={styles.phone} x="30" y="36" width="4" height="7" rx="1" fill="#111820" /></g>
+      {/* tronco */}
+      <path d="M11 26 Q11 23 14 23 H26 Q29 23 29 26 L28 44 Q28 47 25 47 H15 Q12 47 12 44 Z" fill={`url(#${body})`} />
+      <rect x="15" y="31" width="10" height="2.4" rx="1.2" fill={color} />
+      <circle cx="20" cy="38" r="1.6" fill={color} opacity=".75" />
+      {/* cabeça */}
+      <rect x="18.2" y="19" width="3.6" height="5" rx="1.5" fill="#3a4654" />
+      <rect x="9" y="3" width="22" height="17" rx="8" fill={`url(#${body})`} />
+      <rect x="11.5" y="7" width="17" height="9" rx="4.5" fill={`url(#${visor})`} />
+      <g className={styles.eyes}>
+        <rect x="14.5" y="10" width="3.6" height="2.6" rx="1.3" fill="#8fe8ff" />
+        <rect x="21.9" y="10" width="3.6" height="2.6" rx="1.3" fill="#8fe8ff" />
+      </g>
+      <rect x="19.3" y="0" width="1.4" height="3.5" fill="#8794a3" />
+      <circle cx="20" cy="0.9" r="1.4" fill={color} />
     </svg>
   );
 }
@@ -143,6 +165,95 @@ function Rain({ heavy }: { heavy: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, [heavy]);
   return <canvas ref={ref} className={styles.rain} aria-hidden="true" />;
+}
+
+/* Vida na cidade: carros à noite, sombras de nuvens de dia e eventos no céu sorteados. */
+type SkyEvent = { kind: "aves" | "aviao" | "helicoptero"; key: number; top: number; dur: number; rtl: boolean };
+const LANES = [
+  { from: [87.5, 41], to: [64, 101], tail: false },
+  { from: [80, 101], to: [91, 40], tail: true },
+] as const;
+
+function CityLife({ phase }: { phase: Phase }) {
+  const carsRef = useRef<HTMLDivElement>(null);
+  const [sky, setSky] = useState<SkyEvent | null>(null);
+  const night = phase === "noite" || phase === "madrugada" || phase === "tarde";
+
+  // Carros na avenida (só com luz baixa). Posição escrita direto no DOM.
+  useEffect(() => {
+    const box = carsRef.current;
+    if (!box || !night || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cars = Array.from(box.children) as HTMLElement[];
+    const state = cars.map((_, i) => ({ lane: i % 2, t: Math.random(), speed: 0.018 + Math.random() * 0.02, wait: 0 }));
+    let frame = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      state.forEach((car, i) => {
+        const el = cars[i];
+        if (car.wait > 0) { car.wait -= dt; el.style.opacity = "0"; return; }
+        car.t += car.speed * dt;
+        if (car.t >= 1) { car.t = 0; car.wait = 2 + Math.random() * 9; car.speed = 0.018 + Math.random() * 0.02; }
+        const lane = LANES[car.lane];
+        const x = lane.from[0] + (lane.to[0] - lane.from[0]) * car.t;
+        const y = lane.from[1] + (lane.to[1] - lane.from[1]) * car.t;
+        const near = (y - 40) / 60;
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        el.style.scale = String(0.35 + near * 0.9);
+        el.style.opacity = String(Math.min(1, 0.4 + near));
+      });
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [night]);
+
+  // Céu: um evento por vez, em intervalos e ordem variados.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    let lastKind = "";
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        const options: SkyEvent["kind"][] = (night ? ["aviao", "helicoptero", "aviao"] : ["aves", "aviao", "aves", "helicoptero"]).filter((k) => k !== lastKind) as SkyEvent["kind"][];
+        const kind = options[Math.floor(Math.random() * options.length)];
+        lastKind = kind;
+        setSky({ kind, key: Date.now(), top: 2 + Math.random() * 12, dur: kind === "aves" ? 14 + Math.random() * 8 : 22 + Math.random() * 16, rtl: Math.random() < 0.5 });
+        schedule();
+      }, 18_000 + Math.random() * 40_000);
+    };
+    const first = window.setTimeout(() => {
+      setSky({ kind: night ? "aviao" : "aves", key: Date.now(), top: 6, dur: 18, rtl: false });
+      schedule();
+    }, 4000);
+    return () => { window.clearTimeout(first); window.clearTimeout(timer); };
+  }, [night]);
+
+  return (
+    <div className={styles.life} aria-hidden="true">
+      {!night ? (<><span className={styles.cloudShadow} /><span className={`${styles.cloudShadow} ${styles.cloudShadow2}`} /></>) : null}
+      {night ? (
+        <div ref={carsRef}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <span key={i} className={styles.car} data-tail={LANES[i % 2].tail ? "true" : "false"}><i /><i /></span>
+          ))}
+        </div>
+      ) : null}
+      {sky ? (
+        <span key={sky.key} className={styles.sky} data-kind={sky.kind} data-night={night ? "true" : "false"} data-rtl={sky.rtl ? "true" : "false"} style={{ top: `${sky.top}%`, animationDuration: `${sky.dur}s` }}>
+          {sky.kind === "aves" ? (
+            <svg viewBox="0 0 60 20"><path d="M2 8 q4 -5 8 0 q4 -5 8 0 M24 12 q3 -4 6 0 q3 -4 6 0 M40 5 q4 -5 8 0 q4 -5 8 0 M16 16 q3 -3 6 0 q3 -3 6 0" /></svg>
+          ) : sky.kind === "aviao" ? (
+            <svg viewBox="0 0 40 12"><path d="M2 6 L30 5 Q38 5 38 6 Q38 7 30 7 Z M14 6 L22 0 L25 0 L20 6 Z M14 6 L22 12 L25 12 L20 6 Z M3 6 L5 2 L7 2 L7 6 Z" /><circle className={styles.blink} cx="38" cy="6" r="1.4" /></svg>
+          ) : (
+            <svg viewBox="0 0 40 16"><path d="M6 4 H34 M20 4 V6" /><ellipse cx="18" cy="10" rx="7" ry="4" /><path d="M24 10 H36 L38 7" /><circle className={styles.blink} cx="18" cy="14" r="1.2" /></svg>
+          )}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export function AgentHeadquarters() {
@@ -404,6 +515,7 @@ export function AgentHeadquarters() {
           >
             <Image src="/sede/cidade-v1.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 200vw, 1920px" priority className={styles.img} />
             <span className={styles.light} aria-hidden="true" />
+            <CityLife phase={phase} />
             <div className={styles.windows} aria-hidden="true">
               <Image src="/sede/cidade-v1.webp" alt="" fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.windowsImg} />
             </div>
@@ -457,7 +569,7 @@ export function AgentHeadquarters() {
                     >
                       <span className={styles.tip}><b>{agent.name}</b> · {agent.role}<br />{agent.task}</span>
                       {ping && ping.floor === selected && ping.agent === index ? <span key={ping.key} className={styles.botPing}>{agent.status}</span> : null}
-                      <RobotSprite color={dept.color} />
+                      <RobotSprite color={dept.color} id={`${selected}-${index}`} />
                     </button>
                   );
                 })

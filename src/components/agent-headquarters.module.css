@@ -188,21 +188,44 @@
   border: 0;
   background: none;
   cursor: pointer;
-  width: 3.2%;
+  width: 2.6%;
   transform: translate(-50%, -100%);
   outline: none;
 }
-.bot svg { display: block; width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); }
-.bot[data-mode="pc"] svg { animation: type 1.2s steps(2) infinite; }
-.bot[data-mode="phone"] svg { animation: talk 2.4s ease-in-out infinite; }
-.bot[data-mode="meeting"] svg { animation: nod 3s ease-in-out infinite; }
-.bot[data-mode="walk"] svg { animation: walk .5s steps(2) infinite; }
+.bot svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); overflow: visible; }
+.robot g { transform-box: fill-box; }
+.legL, .legR { transform-origin: 50% 0; }
+.armL, .armR { transform-origin: 50% 8%; }
+.phone { opacity: 0; }
+.eyes { transform-origin: 50% 50%; animation: blink 5.5s infinite; }
+.bot:nth-of-type(2n) .eyes { animation-delay: 1.7s; }
+.bot:nth-of-type(3n) .eyes { animation-delay: 3.1s; }
+
+.bot[data-mode="pc"] .armL { animation: typeL .45s ease-in-out infinite; rotate: -10deg; }
+.bot[data-mode="pc"] .legL, .bot[data-mode="pc"] .legR { scale: 1 .5; }
+.bot[data-mode="pc"] svg { translate: 0 8%; }
+.bot[data-mode="pc"] .armR { animation: typeR .45s ease-in-out infinite .2s; rotate: 10deg; }
+.bot[data-mode="phone"] .armR { rotate: -150deg; translate: -2px -3px; }
+.bot[data-mode="phone"] .phone { opacity: 1; }
+.bot[data-mode="phone"] svg { animation: talk 3s ease-in-out infinite; }
+.bot[data-mode="meeting"] .armR { animation: gesture 2.6s ease-in-out infinite; }
+.bot[data-mode="meeting"] svg { animation: nod 3.4s ease-in-out infinite; }
+.bot[data-mode="walk"] .legL { animation: stepA .6s ease-in-out infinite; }
+.bot[data-mode="walk"] .legR { animation: stepB .6s ease-in-out infinite; }
+.bot[data-mode="walk"] .armL { animation: stepB .6s ease-in-out infinite; }
+.bot[data-mode="walk"] .armR { animation: stepA .6s ease-in-out infinite; }
+.bot[data-mode="walk"] svg { animation: walk .3s ease-in-out infinite alternate; }
 .bot[data-dir="left"] svg { scale: -1 1; }
 
-@keyframes type { 50% { translate: 0 -2%; } }
-@keyframes talk { 50% { rotate: -4deg; } }
-@keyframes nod { 50% { translate: 0 3%; } }
-@keyframes walk { 50% { translate: 0 -6%; } }
+@keyframes blink { 0%, 94%, 100% { scale: 1 1; } 96% { scale: 1 .1; } }
+@keyframes typeL { 50% { rotate: -16deg; } }
+@keyframes typeR { 50% { rotate: 16deg; } }
+@keyframes gesture { 0%, 100% { rotate: 0deg; } 40% { rotate: -40deg; } 60% { rotate: -30deg; } }
+@keyframes stepA { 0%, 100% { rotate: 18deg; } 50% { rotate: -18deg; } }
+@keyframes stepB { 0%, 100% { rotate: -18deg; } 50% { rotate: 18deg; } }
+@keyframes talk { 50% { rotate: -3deg; } }
+@keyframes nod { 50% { translate: 0 2%; } }
+@keyframes walk { to { translate: 0 -3%; } }
 
 .tip {
   position: absolute;
@@ -323,6 +346,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .city, .office, .img, .light, .windows, .fog { transition: none; }
+  .robot *, .sky, .cloudShadow,
   .bot svg, .ping, .botPing, .view[data-weather="tempestade"] .fog { animation: none; }
 }
 
@@ -332,3 +356,39 @@
 .scene[data-zoomed="true"] .ping { display: none; }
 .scene[data-zoomed="true"] .floor:hover,
 .scene[data-zoomed="true"] .floor:focus-visible { box-shadow: none; background: rgba(255, 255, 255, .08); }
+
+/* Vida na cidade */
+.life { position: absolute; inset: 0; pointer-events: none; overflow: hidden; container-type: size; }
+.cloudShadow {
+  position: absolute;
+  top: 10%;
+  left: -60%;
+  width: 55%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 30, 40, .16), transparent);
+  mix-blend-mode: multiply;
+  animation: cloudMove 140s linear infinite;
+}
+.cloudShadow2 { top: 40%; width: 45%; height: 60%; animation-duration: 190s; animation-delay: -95s; }
+@keyframes cloudMove { to { translate: 300% -8%; } }
+
+.car { position: absolute; display: flex; gap: 5px; translate: -50% -50%; opacity: 0; }
+.car i { width: 5px; height: 4px; border-radius: 50%; background: #fff6dc; box-shadow: 0 0 6px 3px rgba(255, 238, 190, .55); }
+.car[data-tail="true"] i { width: 4px; height: 3px; background: #ff4a3a; box-shadow: 0 0 5px 2px rgba(255, 60, 40, .5); }
+
+.sky { position: absolute; left: 0; width: 4%; animation-name: skyLtr; animation-timing-function: linear; animation-fill-mode: forwards; }
+.sky[data-rtl="true"] { animation-name: skyRtl; }
+.sky[data-rtl="true"] svg { scale: -1 1; }
+.sky svg { display: block; width: 100%; height: auto; fill: rgba(40, 48, 58, .7); stroke: rgba(40, 48, 58, .7); stroke-width: 1.4; }
+.sky[data-kind="aves"] { width: 3.5%; }
+.sky[data-kind="aves"] svg { fill: none; animation: flap .7s ease-in-out infinite; }
+.sky[data-kind="aviao"] { width: 2.6%; }
+.sky[data-kind="aviao"] svg { stroke: none; }
+.sky[data-night="true"] svg { fill: rgba(10, 14, 20, .5); stroke: rgba(10, 14, 20, .5); }
+.blink { fill: #ff5a4a; stroke: none; animation: blinkLight 1.2s steps(1) infinite; }
+.sky[data-night="false"] .blink { display: none; }
+@keyframes blinkLight { 50% { opacity: 0; } }
+@keyframes flap { 50% { scale: 1 .6; } }
+@keyframes skyLtr { from { translate: -10cqw 0; } to { translate: 105cqw 1.5cqh; } }
+@keyframes skyRtl { from { translate: 105cqw 0; } to { translate: -10cqw 2cqh; } }
