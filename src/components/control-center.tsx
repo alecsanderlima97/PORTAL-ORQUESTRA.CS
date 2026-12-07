@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BarChart3,
+  Bot,
   Bell,
   Building2,
   CreditCard,
@@ -51,6 +52,7 @@ const navItems = [
   ["Mapa operacional", "/central-admin/mapa", Map],
   ["Auditoria", "/central-admin/auditoria", FileClock],
   ["Ordens de serviço", "/central-admin/ordens-servico", Wrench],
+  ["Sede dos agentes", "/central-admin/sede", Bot],
 ] as const;
 
 export function ControlShell({
