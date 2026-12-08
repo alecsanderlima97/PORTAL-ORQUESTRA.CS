@@ -22,7 +22,7 @@ const DEPTS: Dept[] = [
     { name: "Bia", role: "Recepção", task: "Recebe pedidos e encaminha ao setor certo", mode: "pc", status: "Pedido recebido" },
     { name: "Leo", role: "Em formação", task: "Aprende o fluxo de cobrança", mode: "pc", status: "Lição concluída" },
     { name: "Mia", role: "Em formação", task: "Aprende o atendimento", mode: "phone", status: "Simulando ligação" },
-    { name: "Gil", role: "Segurança", task: "Confere acessos ao prédio", mode: "walk", status: "Acesso liberado" },
+    { name: "Gil", role: "Portaria", task: "Confere quem entrou em cada sistema, no Portal e nos sites", mode: "walk", status: "Acessos conferidos" },
   ] },
   { name: "Relacionamento", summary: "Acompanha cada cliente, responde dúvidas e cuida da satisfação.", color: "#5fae84", agents: [
     { name: "Davi", role: "Carteira de clientes", task: "Confere quem está ativo em cada sistema", mode: "pc", status: "Clientes conferidos" },
