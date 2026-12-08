@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { getRecentAccessEvents } from "@/lib/access-log";
 import { buildSystemAccess } from "@/lib/access-report";
+import { getSiteVisits } from "@/lib/site-visits";
 import { getControlSnapshot } from "@/lib/control-center";
 import { getFirebaseAdminDb } from "@/lib/firebase-admin";
 import { deployedProjects } from "@/lib/portal-data";
@@ -124,37 +125,13 @@ function bentoOverdue(snapshot: ControlSnapshot): AgentRunResult {
   };
 }
 
-/** Visitas dos sites pela Vercel Web Analytics (só com token de leitura configurado). */
-async function siteVisits(sinceIso: string, untilIso: string) {
-  const token = process.env.VERCEL_ANALYTICS_TOKEN?.trim();
-  const teamId = process.env.VERCEL_TEAM_ID?.trim();
-  if (!token || !teamId) return null;
-  const targets = [
-    { name: "Portal", vercelName: process.env.VERCEL_PORTAL_PROJECT?.trim() || "orquestra-cs-portal" },
-    ...deployedProjects.filter((project) => project.relation === "site" && project.status === "publicado"),
-  ];
-  return Promise.all(targets.map(async (target) => {
-    const query = new URLSearchParams({ projectId: target.vercelName, teamId, since: sinceIso, until: untilIso });
-    try {
-      const response = await fetch(`https://api.vercel.com/v1/query/web-analytics/visits/count?${query}`, {
-        headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) return { name: target.name, visitors: null, reason: response.status === 400 ? "contador desligado" : `erro ${response.status}` };
-      const body = await response.json() as { data?: { visitors?: number; pageviews?: number } };
-      return { name: target.name, visitors: body.data?.visitors ?? 0, pageviews: body.data?.pageviews ?? 0, reason: "" };
-    } catch {
-      return { name: target.name, visitors: null, reason: "não respondeu" };
-    }
-  }));
-}
-
 /** Gil: porteiro de todos os sistemas. Relata quem entrou, e-mails novos e tentativas negadas. */
 async function gilAccess(snapshot: ControlSnapshot): Promise<AgentRunResult> {
   const now = Date.now();
   const since = now - DAY;
   const [portalEvents, visits] = await Promise.all([
     getRecentAccessEvents(1, 500),
-    siteVisits(new Date(since).toISOString(), new Date(now).toISOString()),
+    getSiteVisits(1),
   ]);
   const systems = buildSystemAccess(snapshot, since, now);
   const portalIn = portalEvents.filter((event) => event.outcome === "entrou");
@@ -199,9 +176,9 @@ async function gilAccess(snapshot: ControlSnapshot): Promise<AgentRunResult> {
         tone: "ok" as const,
       })),
       ...(visits ?? []).map((visit) => ({
-        label: `Visitas · ${visit.name}`,
-        detail: visit.visitors === null ? visit.reason : `${visit.visitors} visitante(s) · ${visit.pageviews} página(s)`,
-        tone: visit.visitors === null ? "atencao" as const : "ok" as const,
+        label: `Visitas hoje · ${visit.name}`,
+        detail: `${visit.visitors} visitante(s) · ${visit.pageviews} página(s)`,
+        tone: "ok" as const,
       })),
     ],
   };

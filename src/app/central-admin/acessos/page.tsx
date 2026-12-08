@@ -4,6 +4,7 @@ import { getRecentAccessEvents } from "@/lib/access-log";
 import { buildSystemAccess } from "@/lib/access-report";
 import { getControlSnapshot } from "@/lib/control-center";
 import { requirePlatformAdmin } from "@/lib/session";
+import { getSiteVisits } from "@/lib/site-visits";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   const requested = Number((await searchParams).dias);
   const days = PERIODS.find((period) => period === requested) ?? 1;
   const since = sinceFor(days);
-  const [snapshot, events] = await Promise.all([getControlSnapshot(), getRecentAccessEvents(days, 500)]);
+  const [snapshot, events, visits] = await Promise.all([getControlSnapshot(), getRecentAccessEvents(days, 500), getSiteVisits(days)]);
   const systems = buildSystemAccess(snapshot, since);
   const portalIn = events.filter((event) => event.outcome === "entrou");
   const denied = events.filter((event) => event.outcome === "negado");
@@ -47,6 +48,23 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
         <Metric label="Pessoas nos sistemas" value={String(systemPeople)} detail="Com acesso no período" />
         <Metric label="Online agora" value={String(online)} detail="Ativos nos últimos 5 minutos" tone={online ? "success" : "default"} />
       </div>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold text-[#10243c]">Visitas nos sites</h2>
+        {visits === null ? (
+          <p className="mt-3 text-sm text-[#708198]">Não foi possível ler o contador agora.</p>
+        ) : (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {visits.map((visit) => (
+              <div key={visit.site} className="rounded-lg border border-[#dfe7f0] bg-white p-4">
+                <p className="text-sm font-semibold text-[#203752]">{visit.name}</p>
+                <p className="mt-2 text-2xl font-semibold text-[#10243c]">{visit.visitors}</p>
+                <p className="text-xs text-[#708198]">visitante(s) · {visit.pageviews} página(s) vista(s)</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold text-[#10243c]">Portal</h2>
@@ -112,7 +130,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
       ))}
 
       <p className="mt-8 text-xs leading-5 text-[#708198]">
-        Sistemas que ainda não enviam o último acesso dos usuários não aparecem aqui. Visitas dos sites dependem do contador da Vercel (Web Analytics) ligado em cada projeto.
+        Sistemas que ainda não enviam o último acesso dos usuários não aparecem aqui. Visitas são contadas sem cookie e sem dado pessoal: um visitante por navegador por dia.
       </p>
     </ControlShell>
   );
