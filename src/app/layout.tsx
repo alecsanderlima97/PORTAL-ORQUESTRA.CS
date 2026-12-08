@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">{children}<Script src="/v.js" data-site="portal" strategy="afterInteractive" /></body>
+      <body className="min-h-full flex flex-col">{children}<Script src="/v.js" data-site="portal" strategy="afterInteractive" /><AnalyticsConsent /></body>
     </html>
   );
 }
