@@ -5,6 +5,7 @@ import { getFirebaseAdminDb } from "@/lib/firebase-admin";
 import { SESSION_COOKIE } from "@/lib/session";
 import { isPlatformAdminEmail } from "@/lib/platform-admins";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+import { recordAccessEvent } from "@/lib/access-log";
 import { cookies } from "next/headers";
 
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 5;
@@ -99,7 +100,9 @@ export async function POST(request: Request) {
       }
     }
 
+    const userAgent = request.headers.get("user-agent");
     if (!profileData?.active || !profileData.role) {
+      await recordAccessEvent({ email: decoded.email, uid: decoded.uid, outcome: "negado", reason: profileData ? "acesso desativado" : "sem cadastro no Portal", userAgent });
       return NextResponse.json({ error: "Este usuário ainda não possui acesso ao Portal." }, { status: 403 });
     }
 
@@ -108,6 +111,7 @@ export async function POST(request: Request) {
     });
     const hasPlatformRole = ["platform_owner", "orquestra_admin"].includes(profileData.role);
     if (hasPlatformRole && !isPlatformAdminEmail(decoded.email)) {
+      await recordAccessEvent({ email: decoded.email, uid: decoded.uid, outcome: "negado", reason: "tentou entrar na Central Admin", role: profileData.role, userAgent });
       return NextResponse.json({ error: "Este usuário não possui acesso à Central Admin." }, { status: 403 });
     }
     const isPlatformAdmin = hasPlatformRole;
@@ -124,6 +128,7 @@ export async function POST(request: Request) {
       maxAge: SESSION_DURATION_MS / 1000,
     });
 
+    await recordAccessEvent({ email: decoded.email, uid: decoded.uid, outcome: "entrou", reason: "login", role: profileData.role, destination: isPlatformAdmin ? "/central-admin" : "/portal", userAgent });
     return response;
   } catch {
     return NextResponse.json({ error: "Não foi possível criar uma sessão segura." }, { status: 401 });

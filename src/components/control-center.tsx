@@ -50,6 +50,7 @@ const navItems = [
   ["Serviços e sistemas", "/central-admin/servicos", PackageSearch],
   ["Financeiro", "/central-admin/financeiro", CreditCard],
   ["Conferência Asaas", "/central-admin/conferencia-asaas", ListChecks],
+  ["Acessos", "/central-admin/acessos", ShieldCheck],
   ["Oportunidades", "/central-admin/oportunidades", BarChart3],
   ["Mapa operacional", "/central-admin/mapa", Map],
   ["Auditoria", "/central-admin/auditoria", FileClock],

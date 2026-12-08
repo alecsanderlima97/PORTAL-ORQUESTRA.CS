@@ -58,6 +58,11 @@
 .screen p { margin: 4px 0 0; }
 .screenTitle { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8796a3; }
 .screenOk { color: #8fd3a8; }
+.screenWarn { color: #f0c674; }
+.screenAlert { color: #f19a8e; }
+.screenList { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 11px; }
+.screenList b { color: #dbe4ec; font-weight: 600; }
+.liveTag { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #e3f4ea; color: #267d5b; font-size: 10px; font-style: normal; font-weight: 700; vertical-align: middle; }
 .desk .note { color: #8796a3; }
 
 .city,
