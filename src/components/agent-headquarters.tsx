@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "lucide-react";
 import styles from "./agent-headquarters.module.css";
-import type { HeadquartersReport } from "@/lib/headquarters-report";
+import type { FloorReport, HeadquartersReport } from "@/lib/headquarters-report";
 import type { AgentLiveState } from "@/lib/agent-state";
 
 /*
@@ -74,6 +74,130 @@ const SEATS = [[40.2, 37.5], [46.6, 42], [53.4, 47], [35.4, 55], [42.3, 62], [49
 const MEET = [[24, 28], [32, 21], [24.6, 21.5], [32, 28]];
 const PHONE = [[17.2, 40], [70, 46]];
 const PATH = [[72, 47], [64, 58], [55, 75], [44, 74], [30, 58], [44, 30], [60, 25], [72, 47]];
+
+/*
+ * Cenário de cada andar. Telas e banners são desenhados em vetor por cima da imagem (ficam nítidos no zoom)
+ * e mostram dados reais do relatório da central. Coordenadas em px de 1280×720:
+ * (x, y) = canto superior esquerdo, (ux, uy) = borda de cima, vh = altura.
+ */
+type Panel = { x: number; y: number; ux: number; uy: number; vh: number } & (
+  | { kind: "metric"; index: number }
+  | { kind: "list" }
+  | { kind: "agent"; index: number }
+  | { kind: "banner"; lines: string[]; fill?: string; ink: string }
+);
+type Scene = { img: string; alt: string; seats: number[][]; meet: number[][]; phone: number[][]; path: number[][]; panels: Panel[] };
+
+const DEFAULT_SCENE: Scene = { img: "/sede/andar-v1.webp", alt: "Interior do andar com mesas, cadeiras e computadores.", seats: SEATS, meet: MEET, phone: PHONE, path: PATH, panels: [] };
+
+const SCENES: Partial<Record<number, Scene>> = {
+  2: {
+    img: "/sede/andar-financeiro.webp",
+    alt: "Andar do financeiro: três mesas com papéis, calculadoras e monitores, arquivos, cofre e uma TV na parede.",
+    seats: [[20.4, 48.5], [57.6, 53], [43, 70.5]],
+    meet: [[24.2, 20.8], [32, 18.8], [25.8, 27], [32.8, 25.7]],
+    phone: [[54.7, 30], [43.8, 66.7]],
+    path: [[50, 35], [66, 42], [56, 60], [36, 56], [30, 40], [50, 35]],
+    panels: [
+      { kind: "metric", index: 0, x: 292, y: 237, ux: 61, uy: 21, vh: 32 },
+      { kind: "metric", index: 1, x: 762, y: 275, ux: 63, uy: 22, vh: 32 },
+      { kind: "metric", index: 2, x: 586, y: 381, ux: 68, uy: 25, vh: 35 },
+      { kind: "list", x: 720, y: 96, ux: 67, uy: 25, vh: 42 },
+    ],
+  },
+  4: {
+    img: "/sede/andar-consultoria.webp",
+    alt: "Andar da consultoria: sala de reunião envidraçada com mesa longa e tela, quadro com notas, flip chart e duas mesas de trabalho.",
+    seats: [[28.3, 59], [25.6, 31]],
+    meet: [[44.9, 46.5], [51.2, 53.5], [48, 50.5], [57.4, 47]],
+    phone: [[15.6, 35.4], [14, 41.7]],
+    path: [[22, 45], [34, 62], [62, 66], [72, 50], [62, 34], [40, 30], [22, 45]],
+    panels: [
+      { kind: "agent", index: 0, x: 677, y: 190, ux: 75, uy: 33, vh: 52 },
+      { kind: "agent", index: 1, x: 382, y: 321, ux: 36, uy: 15, vh: 21 },
+      { kind: "agent", index: 2, x: 365, y: 133, ux: 35, uy: 14, vh: 21 },
+    ],
+  },
+  5: {
+    img: "/sede/andar-marketing.webp",
+    alt: "Andar de marketing: pufes, sofá, estúdio com ring light, banners da Orquestra.cs, mural de fotos e mesa alta com dois monitores.",
+    seats: [[40.4, 46.5], [48.2, 51]],
+    meet: [[40.6, 55.6], [53.1, 58.3], [48.4, 65.3], [41.4, 63.9]],
+    phone: [[18, 38.9], [32.8, 27]],
+    path: [[30, 50], [36, 70], [60, 70], [66, 52], [56, 36], [30, 50]],
+    panels: [
+      { kind: "banner", lines: ["Orquestra", ".cs"], ink: "#eaf4ff", x: 524, y: 72, ux: 40, uy: 14, vh: 104 },
+      { kind: "banner", lines: ["Tecnologia", "completa", "para sua", "operação"], ink: "#0b2a4a", x: 576, y: 97, ux: 41, uy: 14, vh: 100 },
+      { kind: "banner", lines: ["Marketing", "e", "Instagram"], ink: "#eaf4ff", x: 631, y: 112, ux: 40, uy: 12, vh: 106 },
+      { kind: "banner", lines: ["Orquestra.cs"], ink: "#7a3550", x: 720, y: 104, ux: 84, uy: 26, vh: 22 },
+      { kind: "agent", index: 0, x: 538, y: 215, ux: 45, uy: 16, vh: 34 },
+      { kind: "agent", index: 1, x: 613, y: 243, ux: 44, uy: 14, vh: 34 },
+    ],
+  },
+};
+
+const TONE_INK = { ok: "#7ee0a6", atencao: "#f2c46b", alerta: "#ff8a80", neutro: "#d7e6f5" } as const;
+
+function cut(text: string, max: number) {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/* Desenha as telas de um andar em SVG, sobre a imagem, com a mesma regra de corte (cover) da foto. */
+function ScenePanels({ panels, floor, dept }: { panels: Panel[]; floor: FloorReport | undefined; dept: Dept }) {
+  if (!panels.length) return null;
+  return (
+    <svg className={styles.panels} viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {panels.map((p, i) => {
+        const W = 200;
+        const H = (W * p.vh) / Math.hypot(p.ux, p.uy);
+        const transform = `matrix(${p.ux / W} ${p.uy / W} 0 ${p.vh / H} ${p.x} ${p.y})`;
+        if (p.kind === "banner") {
+          const size = Math.min(W / Math.max(...p.lines.map((l) => l.length)) * 1.55, (H / p.lines.length) * 0.62);
+          const top = H / 2 - ((p.lines.length - 1) * size * 1.15) / 2;
+          return (
+            <g key={i} transform={transform}>
+              {p.lines.map((line, k) => (
+                <text key={k} x={W / 2} y={top + k * size * 1.15} fontSize={size} fill={p.ink} textAnchor="middle" dominantBaseline="middle" fontWeight={700}>{line}</text>
+              ))}
+            </g>
+          );
+        }
+        let title = "";
+        let value = "";
+        let ink: string = TONE_INK.neutro;
+        let lines: { text: string; ink: string }[] = [];
+        if (p.kind === "metric") {
+          const metric = floor?.metrics[p.index];
+          title = metric?.label ?? "Sem dados";
+          value = metric?.value ?? "—";
+          ink = TONE_INK[metric?.tone ?? "neutro"];
+        } else if (p.kind === "list") {
+          title = floor?.itemsTitle ?? "Movimento";
+          lines = (floor?.items ?? []).slice(0, 3).map((item) => ({ text: `${cut(item.title, 22)} · ${cut(item.detail, 16)}`, ink: TONE_INK[item.tone] }));
+          if (!lines.length) lines = [{ text: cut(floor?.empty ?? "Sem movimento agora", 40), ink: TONE_INK.ok }];
+        } else {
+          const agent = dept.agents[p.index];
+          title = agent ? `${agent.name} · ${agent.role}` : "";
+          lines = agent ? [{ text: cut(agent.task, 34), ink: TONE_INK.neutro }, { text: cut(agent.status, 34), ink: TONE_INK.ok }] : [];
+        }
+        return (
+          <g key={i} transform={transform}>
+            <rect width={W} height={H} fill="#07121f" opacity={0.94} />
+            <rect width={W} height={H * 0.2} fill={dept.color} opacity={0.35} />
+            <text x={8} y={H * 0.13} fontSize={H * 0.11} fill="#eaf4ff" dominantBaseline="middle" fontWeight={600}>{cut(title, 30)}</text>
+            {p.kind === "metric" ? (
+              <text x={8} y={H * 0.6} fontSize={Math.min(H * 0.3, (W - 16) / Math.max(value.length, 6) * 1.7)} fill={ink} dominantBaseline="middle" fontWeight={700}>{value}</text>
+            ) : (
+              lines.map((line, k) => (
+                <text key={k} x={8} y={H * (0.36 + k * 0.2)} fontSize={H * 0.1} fill={line.ink} dominantBaseline="middle">{line.text}</text>
+              ))
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 type Phase = "madrugada" | "manha" | "dia" | "tarde" | "noite";
 type Weather = { kind: "limpo" | "nublado" | "chuva" | "tempestade" | "neblina"; temp: number | null; label: string };
@@ -509,15 +633,16 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
     if (selected === null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const start = performance.now();
+    const path = (selected >= 0 && SCENES[selected]?.path) || PATH;
     const step = (time: number) => {
       officeRef.current?.querySelectorAll<HTMLElement>("[data-mode='walk']").forEach((el, index) => {
         const t = ((((Math.max(0, time - start) / 1000) * 0.03 + index * 0.37) % 1) + 1) % 1;
-        const n = PATH.length - 1;
+        const n = path.length - 1;
         const f = t * n;
         const k = Math.min(Math.floor(f), n - 1);
         const u = f - k;
-        const [ax, ay] = PATH[k];
-        const [bx, by] = PATH[k + 1];
+        const [ax, ay] = path[k];
+        const [bx, by] = path[k + 1];
         el.style.left = `${ax + (bx - ax) * u}%`;
         el.style.top = `${ay + (by - ay) * u}%`;
         el.dataset.dir = bx < ax ? "left" : "right";
@@ -541,6 +666,7 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
   const dept = selected !== null && selected >= 0 ? DEPTS[selected] : null;
   const floorLabel = (index: number) => (index === 0 ? "Térreo" : `${index + 1}º andar`);
 
+  const scene = (selected !== null && SCENES[selected]) || DEFAULT_SCENE;
   let seat = 0;
   let meet = 0;
   let phone = 0;
@@ -601,15 +727,16 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
 
           {/* Andar por dentro */}
           <div ref={officeRef} className={styles.office} data-on={dept ? "true" : "false"} aria-hidden={dept ? "false" : "true"} style={dept ? ({ "--c": dept.color } as CSSProperties) : undefined}>
-            <Image src="/sede/andar-v1.webp" alt="Interior do andar com mesas, cadeiras e computadores." fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.img} />
+            <Image key={scene.img} src={scene.img} alt={scene.alt} fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.img} />
+            {dept ? <ScenePanels panels={scene.panels} floor={selected !== null ? report?.floors[selected] : undefined} dept={dept} /> : null}
             <span className={styles.light} aria-hidden="true" />
             {dept
               ? dept.agents.map((agent, index) => {
                   let pos: number[];
-                  if (agent.mode === "pc") pos = SEATS[seat++ % SEATS.length];
-                  else if (agent.mode === "meeting") pos = MEET[meet++ % MEET.length];
-                  else if (agent.mode === "phone") pos = PHONE[phone++ % PHONE.length];
-                  else pos = PATH[(walker++ * 3) % PATH.length];
+                  if (agent.mode === "pc") pos = scene.seats[seat++ % scene.seats.length];
+                  else if (agent.mode === "meeting") pos = scene.meet[meet++ % scene.meet.length];
+                  else if (agent.mode === "phone") pos = scene.phone[phone++ % scene.phone.length];
+                  else pos = scene.path[(walker++ * 3) % scene.path.length];
                   return (
                     <button
                       type="button"
