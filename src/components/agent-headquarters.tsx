@@ -50,6 +50,12 @@ const DEPTS: Dept[] = [
     { name: "Lara", role: "Instagram", task: "Cria posts e legendas", mode: "pc", status: "Post em rascunho" },
     { name: "Zeca", role: "Agenda", task: "Programa publicações", mode: "walk", status: "Agenda revisada" },
   ] },
+  { name: "Design e criação", summary: "Cria imagens, vídeos e telas na marca de cada cliente, sempre com o custo aprovado antes.", color: "#d08a5c", agents: [
+    { name: "Íris", role: "Direção de arte", task: "Define cores, fontes e estilo de cada marca", mode: "meeting", status: "Guia de marca revisado" },
+    { name: "Duda", role: "Imagens", task: "Gera imagens para os sites com custo aprovado", mode: "pc", status: "Imagem aguardando aprovação" },
+    { name: "Vini", role: "Vídeos", task: "Monta vídeos curtos e reels", mode: "pc", status: "Vídeo em rascunho" },
+    { name: "Gabi", role: "Interfaces", task: "Revisa telas, contraste e acessibilidade", mode: "walk", status: "Tela revisada" },
+  ] },
   { name: "Comercial e prospecção", summary: "Busca empresas do perfil certo e qualifica leads.", color: "#6f93c9", agents: [
     { name: "Max", role: "Prospecção", task: "Encontra empresas do perfil ideal", mode: "pc", status: "Lista atualizada" },
     { name: "Eva", role: "Qualificação", task: "Avalia e prioriza leads", mode: "phone", status: "Lead avaliado" },
@@ -59,9 +65,9 @@ const DEPTS: Dept[] = [
 /* Área de cada andar na imagem da cidade (em % de 1280×720). Índice 0 = térreo. */
 const BUILDING = { left: 34.4, width: 32 };
 const FLOOR_ROWS = [
-  [60.6, 9], [54.6, 6], [48.7, 6], [42.8, 6], [36.9, 6], [31, 6], [25.1, 6],
+  [60.6, 9], [54.5, 6], [48.5, 6], [42.5, 6], [36.4, 6], [30.4, 6], [24.4, 6], [18.4, 6],
 ] as const;
-const TERRACE = { left: 51, top: 11, width: 15, height: 12 };
+const TERRACE = { left: 51, top: 5, width: 15, height: 12 };
 
 /* Posições no andar (em % de 1280×720). */
 const SEATS = [[40.2, 37.5], [46.6, 42], [53.4, 47], [35.4, 55], [42.3, 62], [49.5, 66.5]];
@@ -559,13 +565,13 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
           <div
             className={styles.city}
             data-zoom={selected !== null ? "true" : "false"}
-            style={selected !== null ? ({ transformOrigin: selected === -1 ? "58% 16%" : `50% ${FLOOR_ROWS[selected][0] + FLOOR_ROWS[selected][1] / 2}%`, transform: selected === -1 ? "scale(2.6)" : "scale(3)" } as CSSProperties) : undefined}
+            style={selected !== null ? ({ transformOrigin: selected === -1 ? "58% 11%" : `50% ${FLOOR_ROWS[selected][0] + FLOOR_ROWS[selected][1] / 2}%`, transform: selected === -1 ? "scale(2.6)" : "scale(3)" } as CSSProperties) : undefined}
           >
-            <Image src="/sede/cidade-v1.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 200vw, 1920px" priority className={styles.img} />
+            <Image src="/sede/cidade-v2.webp" alt="Ilustração de um bairro comercial com a sede da Orquestra.cs no centro e o símbolo O no terraço." fill sizes="(max-width: 1024px) 200vw, 1920px" priority className={styles.img} />
             <span className={styles.light} aria-hidden="true" />
             <CityLife phase={phase} />
             <div className={styles.windows} aria-hidden="true">
-              <Image src="/sede/cidade-v1.webp" alt="" fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.windowsImg} />
+              <Image src="/sede/cidade-v2.webp" alt="" fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.windowsImg} />
             </div>
             {selected === null ? (
               <div className={styles.hotspots}>
@@ -723,7 +729,7 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
           ) : (
             <>
               <h2>Sede dos agentes</h2>
-              <p className={styles.sub}>Sete andares, um departamento em cada um. Os primeiros andares recebem os agentes que estão começando.</p>
+              <p className={styles.sub}>Oito andares, um departamento em cada um. Os primeiros andares recebem os agentes que estão começando.</p>
               <p className={styles.note}>A luz da cena acompanha o horário. Com a localização liberada, o clima também acompanha o tempo real.</p>
             </>
           )}
