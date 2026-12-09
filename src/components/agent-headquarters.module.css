@@ -92,7 +92,7 @@
   pointer-events: none;
   opacity: calc(var(--glow) * .8);
   /* Fachada frontal e lateral da sede, do 2º andar ao topo */
-  clip-path: polygon(34.8% 25%, 59% 25%, 66.2% 22.6%, 66.2% 56%, 59% 55%, 34.8% 55%);
+  clip-path: polygon(34.8% 18.4%, 59% 18.4%, 66.2% 16%, 66.2% 56%, 59% 55%, 34.8% 55%);
   transition: opacity 1.5s ease;
 }
 .windowsImg { object-fit: cover; filter: brightness(.95) contrast(1.9) sepia(.45) saturate(1.2); }

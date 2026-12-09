@@ -169,6 +169,7 @@ export function buildHeadquartersReport(snapshot: ControlSnapshot, now = new Dat
     },
     { metrics: [], items: [], empty: "Ainda sem dados ligados. Entra quando a consultoria tiver agentes reais." },
     { metrics: [], items: [], empty: "Ainda sem dados ligados. Entra com a ligação do Instagram e da agenda de posts." },
+    { metrics: [], items: [], empty: "Ainda sem dados ligados. Entra quando os agentes de Design gerarem mídia, sempre com o custo aprovado por você." },
     {
       metrics: [
         { label: "Oportunidades abertas", value: String(openOpps.length) },
