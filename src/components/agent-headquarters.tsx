@@ -6,6 +6,7 @@ import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "luci
 import styles from "./agent-headquarters.module.css";
 import type { FloorReport, HeadquartersReport } from "@/lib/headquarters-report";
 import type { AgentLiveState } from "@/lib/agent-state";
+import { PersonSprite, PixelFinance, type Look } from "./pixel-floor";
 
 /*
  * Sede dos agentes (Central Admin). Ilustração da cidade com um departamento por andar.
@@ -86,18 +87,19 @@ type Panel = { x: number; y: number; ux: number; uy: number; vh: number } & (
   | { kind: "agent"; index: number }
   | { kind: "banner"; lines: string[]; fill?: string; ink: string }
 );
-type Scene = { img: string; alt: string; seats: number[][]; meet: number[][]; phone: number[][]; path: number[][]; panels: Panel[] };
+type Scene = { pixel?: "financeiro"; img: string; alt: string; seats: number[][]; meet: number[][]; phone: number[][]; path: number[][]; panels: Panel[] };
 
 const DEFAULT_SCENE: Scene = { img: "/sede/andar-v1.webp", alt: "Interior do andar com mesas, cadeiras e computadores.", seats: SEATS, meet: MEET, phone: PHONE, path: PATH, panels: [] };
 
 const SCENES: Partial<Record<number, Scene>> = {
   2: {
+    pixel: "financeiro",
     img: "/sede/andar-financeiro.webp",
     alt: "Andar do financeiro: três mesas com papéis, calculadoras e monitores, arquivos, cofre e uma TV na parede.",
-    seats: [[20.4, 48.5], [57.6, 53], [43, 70.5]],
-    meet: [[24.2, 20.8], [32, 18.8], [25.8, 27], [32.8, 25.7]],
-    phone: [[54.7, 30], [43.8, 66.7]],
-    path: [[50, 35], [66, 42], [56, 60], [36, 56], [30, 40], [50, 35]],
+    seats: [[16.25, 61], [83.75, 61]],
+    meet: [[5.6, 89], [20.6, 89], [13, 80]],
+    phone: [[50, 83], [76, 28.5]],
+    path: [[30, 45], [70, 45], [92, 70], [70, 96], [30, 96], [8, 70], [30, 45]],
     panels: [
       { kind: "metric", index: 0, x: 292, y: 237, ux: 61, uy: 21, vh: 32 },
       { kind: "metric", index: 1, x: 762, y: 275, ux: 63, uy: 22, vh: 32 },
@@ -134,6 +136,21 @@ const SCENES: Partial<Record<number, Scene>> = {
       { kind: "agent", index: 1, x: 613, y: 243, ux: 44, uy: 14, vh: 34 },
     ],
   },
+};
+
+/* Aparência de cada agente nos andares em pixel (ano 2070: humanos, ciborgues e robôs). */
+const H = (hair: Look["hair"], skin: string, hairColor: string): Look => ({ kind: "human", hair, skin, hairColor });
+const C = (hair: Look["hair"], skin: string, hairColor: string): Look => ({ kind: "cyborg", hair, skin, hairColor });
+const ROBOT: Look = { kind: "robot", hair: "short", skin: "#e8bb92", hairColor: "#000" };
+const LOOKS: Record<string, Look> = {
+  Bia: C("long", "#e8bb92", "#c0743a"), Leo: H("short", "#c68e64", "#1f1410"), Mia: H("bun", "#8d5a3b", "#1f1410"), Gil: ROBOT,
+  Davi: H("short", "#8d5a3b", "#1f1410"), Ana: C("long", "#e8bb92", "#3b2a1e"), Rui: ROBOT, Ema: H("long", "#f0c8a0", "#d9b15a"),
+  Clara: C("long", "#e8bb92", "#5a3a22"), Otto: H("short", "#c68e64", "#2a1a12"), Bento: ROBOT,
+  Kai: C("short", "#c68e64", "#1f1410"), Ivo: ROBOT, Lis: H("bun", "#e8bb92", "#7a2f22"),
+  Teo: H("short", "#f0c8a0", "#5a3a22"), Sol: C("long", "#8d5a3b", "#1f1410"), Iara: H("long", "#c68e64", "#1f1410"),
+  Nina: H("bun", "#8d5a3b", "#1f1410"), Lara: C("long", "#f0c8a0", "#3b2a1e"), Zeca: ROBOT,
+  "Íris": C("bun", "#e8bb92", "#c0743a"), Duda: H("long", "#c68e64", "#2a1a12"), Vini: H("short", "#8d5a3b", "#1f1410"), Gabi: ROBOT,
+  Max: C("short", "#e8bb92", "#3b2a1e"), Eva: H("long", "#8d5a3b", "#1f1410"),
 };
 
 const TONE_INK = { ok: "#7ee0a6", atencao: "#f2c46b", alerta: "#ff8a80", neutro: "#d7e6f5" } as const;
@@ -727,8 +744,14 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
 
           {/* Andar por dentro */}
           <div ref={officeRef} className={styles.office} data-on={dept ? "true" : "false"} aria-hidden={dept ? "false" : "true"} style={dept ? ({ "--c": dept.color } as CSSProperties) : undefined}>
-            <Image key={scene.img} src={scene.img} alt={scene.alt} fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.img} />
-            {dept ? <ScenePanels panels={scene.panels} floor={selected !== null ? report?.floors[selected] : undefined} dept={dept} /> : null}
+            {scene.pixel && dept ? (
+              <PixelFinance floor={selected !== null ? report?.floors[selected] : undefined} accent={dept.color} />
+            ) : (
+              <>
+                <Image key={scene.img} src={scene.img} alt={scene.alt} fill sizes="(max-width: 1024px) 200vw, 1920px" className={styles.img} />
+                {dept ? <ScenePanels panels={scene.panels} floor={selected !== null ? report?.floors[selected] : undefined} dept={dept} /> : null}
+              </>
+            )}
             <span className={styles.light} aria-hidden="true" />
             {dept
               ? dept.agents.map((agent, index) => {
@@ -744,13 +767,13 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
                       className={styles.bot}
                       data-mode={agent.mode}
                       data-focus={focus === index ? "true" : "false"}
-                      style={{ left: `${pos[0]}%`, top: `${pos[1]}%` }}
+                      style={{ left: `${pos[0]}%`, top: `${pos[1]}%`, ...(scene.pixel ? { width: "3.4%" } : null) }}
                       onClick={() => focusAgent(index, pos)}
                       aria-label={`Aproximar da mesa de ${agent.name}, ${agent.role}: ${agent.task}`}
                     >
                       <span className={styles.tip}><b>{agent.name}</b> · {agent.role}<br />{agent.task}</span>
                       {ping && ping.floor === selected && ping.agent === index ? <span key={ping.key} className={styles.botPing}>{agent.status}</span> : null}
-                      <RobotSprite color={dept.color} id={`${selected}-${index}`} />
+                      {scene.pixel ? <PersonSprite color={dept.color} look={LOOKS[agent.name] ?? ROBOT} /> : <RobotSprite color={dept.color} id={`${selected}-${index}`} />}
                     </button>
                   );
                 })
