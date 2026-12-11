@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Copia as regras de agente (padroes/agentes.md) e as skills (padroes/skills/*)
+// Copia as regras de agente (padroes/agentes.md), as skills (padroes/skills/*) e o marketplace
+// de skills (padroes/claude-settings.json, mesclado em .claude/settings.json)
 // para os repositórios informados. Uso: node scripts/sincronizar-padroes.mjs ../Orquestra-fit ../orquestra-blend
 // Sem argumentos, atualiza só este repositório. Só substitui o bloco entre os marcadores.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync } from "node:fs";
@@ -49,10 +50,21 @@ function syncSkills(dir) {
   }
 }
 
+function syncSettings(dir) {
+  const base = JSON.parse(readFileSync(join(ROOT, "padroes/claude-settings.json"), "utf8"));
+  const file = join(dir, ".claude/settings.json");
+  const cur = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  // Mescla sem apagar o que o projeto já tem; plugin desligado no projeto continua desligado.
+  cur.extraKnownMarketplaces = { ...cur.extraKnownMarketplaces, ...base.extraKnownMarketplaces };
+  cur.enabledPlugins = { ...base.enabledPlugins, ...cur.enabledPlugins };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(cur, null, 2)}\n`);
+}
+
 const targets = process.argv.slice(2).length ? process.argv.slice(2) : ["."];
 for (const t of targets) {
   const dir = resolve(t);
   if (!existsSync(join(dir, ".git"))) { console.error(`pulado (não é repositório): ${t}`); continue; }
-  syncAgents(dir); syncClaude(dir); syncSkills(dir);
+  syncAgents(dir); syncClaude(dir); syncSkills(dir); syncSettings(dir);
   console.log(`ok: ${t}`);
 }
