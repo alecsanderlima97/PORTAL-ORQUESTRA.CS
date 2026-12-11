@@ -1,0 +1,16 @@
+{
+  "extraKnownMarketplaces": {
+    "orquestra-skills": {
+      "source": {
+        "source": "github",
+        "repo": "alecsanderlima97/orquestra-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "jakub-skills@orquestra-skills": true,
+    "emil-skills@orquestra-skills": true,
+    "meng-ui@orquestra-skills": true,
+    "elaya-skills@orquestra-skills": true
+  }
+}
