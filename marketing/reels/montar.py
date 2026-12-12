@@ -58,7 +58,7 @@ def legendas(p: Path, total: float):
     grupos, atual = [], []
     for w in palavras:
         atual.append(w)
-        if len(atual) == 3 or w[0][-1] in ".,?:!":
+        if len(atual) == 3 or w[0].rstrip('"')[-1] in ".,?:!":
             grupos.append(atual)
             atual = []
     if atual:
@@ -66,7 +66,7 @@ def legendas(p: Path, total: float):
     t = lambda s: f"0:{int(s // 60):02d}:{s % 60:05.2f}"
     ev = []
     for gi, g in enumerate(grupos):
-        fim_g = grupos[gi + 1][0][1] if gi + 1 < len(grupos) else total
+        fim_g = grupos[gi + 1][0][1] if gi + 1 < len(grupos) else min(total, g[-1][2] + 0.6)
         for i, w in enumerate(g):
             fim = g[i + 1][1] if i + 1 < len(g) else fim_g
             txt = " ".join(
