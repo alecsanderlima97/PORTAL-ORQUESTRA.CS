@@ -1,18 +1,36 @@
 # Reels diários da Orquestra.cs
 
-Processo do agente de conteúdo (andar de Marketing). Estilo aprovado em 11/12/2026.
+Processo do agente de conteúdo (andar de Marketing). Estilo aprovado em 11/12/2026; formato de histórias aprovado em 12/12/2026.
+
+## Linha editorial: histórias que prendem
+Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de leve, nunca como propaganda.
+
+| Dia | Tipo |
+| --- | --- |
+| Seg | Parábola de negócios |
+| Ter | Curiosidade de tecnologia/IA |
+| Qua | Estratégia clássica (livros de gestão, Maquiavel, etc.) |
+| Qui | História real de empresa (com fonte conferida) |
+| Sex | Problema do dia a dia resolvido com tecnologia |
+| Sáb | IA na prática |
+| Dom | Reflexão curta |
 
 ## Cada vídeo
-1. **Tema** útil para empreendedores (organização, gestão, tecnologia, automação ou serviços da Orquestra.cs). Não repetir temas de `historico.md` dos últimos 30 dias.
-2. **Roteiro** de 25 a 40 s: gancho na primeira frase, linguagem simples, chamada para ação no final ("Chama a gente no direct"). Escrever "Orquestra ponto cs" para a voz.
-3. **Cenas**: uma imagem por frase (6 a 8), vertical 9:16, paleta azul-marinho `#031323` e azul-claro `#8cccf2`, sem texto e sem logo na imagem.
-4. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração. Os tempos das palavras vêm no resultado da geração.
-5. **Montagem**: `python3 marketing/reels/montar.py <pasta>` (tela inteira, zoom leve, logo no topo, legenda em caixa-alta com a palavra falada em azul, tela final com a logo).
-6. **Conferir** antes de publicar: assistir quadros, comparar legenda com o roteiro, duração e formato 1080x1920.
-7. **Descrição do post**: curta, com chamada para ação e 6 a 10 hashtags.
-8. **Publicar** no horário definido e registrar em `historico.md` (data, tema, link). Se falhar, avisar o motivo e deixar o material pronto para revisão.
+1. **Tema** da grade do dia. Não repetir temas de `historico.md` dos últimos 30 dias.
+2. **Roteiro** de 35 a 50 s: gancho nos 3 primeiros segundos, história, virada, lição, chamada final ("Comenta aqui e segue pra mais histórias assim").
+   - A ponte para a empresa/tecnologia continua **dentro da metáfora da história**, no mesmo tom (ex.: "toda empresa tem a sua região onde ninguém usa sapato"). Não mudar de assunto de repente nem virar anúncio.
+   - Tom calmo, com ar de mistério. Escrever "Orquestra ponto cs" para a voz, quando citar.
+3. **Imagens**: 3 a 4 por vídeo, todas do **mesmo contexto e época da história** (mesmos personagens, mesmo lugar, mesma luz). Vertical 9:16, sem texto e sem logo.
+4. **Conferir cada imagem antes de usar**. Rejeitar e gerar de novo se houver erro em: tablet/celular/tela (lado errado, tela virada para fora), espelho/reflexo, botões e teclados, mãos e dedos, texto legível, rostos deformados, objetos flutuando.
+   - Evitar pedir telas e mãos em close quando der para contar a cena de outro jeito.
+5. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração. Os tempos das palavras vêm no resultado.
+6. **Montagem**: `python3 marketing/reels/montar.py <pasta>`. Um corte por frase, sempre com movimento (aproximação ou deslize suave via `zoom` e `pan`), luz oscilando de leve, granulação e vinheta para o clima de mistério.
+7. **Conferir** o vídeo: quadros de cada cena, legenda igual ao roteiro, 1080x1920, legenda não cobre a tela final.
+8. **Descrição do post**: curta, pergunta para comentário, 6 a 10 hashtags. Sem @ ou dado que não foi confirmado.
+9. **Publicar** no horário definido e registrar em `historico.md` (data, tema, link). Se falhar, avisar o motivo e deixar o material pronto para revisão.
 
 ## Regras
+- Parábola é contada como parábola ("conta-se que"). Fato real só com fonte conferida. Livro: recontar com palavras próprias e citar o autor.
 - Não inventar clientes, números, resultados, depoimentos ou informações da empresa.
 - Não gerar pessoa real identificável nem logo de terceiros.
 - Registrar a origem das imagens e da voz (ferramenta, modelo, data) em `historico.md`.

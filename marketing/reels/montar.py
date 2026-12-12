@@ -4,7 +4,7 @@ Uso: python3 montar.py <pasta>
 A pasta precisa ter:
   voz.mp3      narração
   palavras.json  [[palavra, inicio, fim], ...] (tempos da narração; "Orquestra ponto cs" vira "Orquestra.cs")
-  cenas.json   [{"img": "c1.png", "inicio": 0, "fim": 3.0, "zoom": [1.0, 1.06]}, ...]
+  cenas.json   [{"img": "c1.png", "inicio": 0, "fim": 3.0, "zoom": [1.0, 1.15], "pan": [0.5, 0.6, 0.5, 0.4]}, ...]
                imagens verticais (9:16); "crop": [x, y, w, h] opcional para reenquadrar
 Gera <pasta>/reel.mp4 (1080x1920, 30 fps, H.264 + AAC) com logo no topo,
 legenda em caixa-alta com a palavra falada em destaque e tela final com a logo.
@@ -42,11 +42,17 @@ def preparar_logo(p: Path):
 def cena(p: Path, i: int, c: dict) -> str:
     d = c["fim"] - c["inicio"]
     n = int(round(d * FPS))
-    z0, z1 = c.get("zoom", [1.0, 1.06])
+    z0, z1 = c.get("zoom", [1.0, 1.15])
+    # "pan": [x0, y0, x1, y1] de 0 a 1 (0,5 = centro); movimento com aceleração suave
+    x0, y0, x1, y1 = c.get("pan", [0.5, 0.5, 0.5, 0.5])
+    e = f"((1-cos(PI*on/{n}))/2)"
     crop = "crop={2}:{3}:{0}:{1},".format(*c["crop"]) if c.get("crop") else ""
     f = (f"[0]{crop}scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
-         f"zoompan=z='{z0}+({z1}-{z0})*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS},"
-         "eq=brightness=-0.06:contrast=1.05,vignette=PI/4[v];[v][1]overlay=(W-w)/2:120,format=yuv420p")
+         f"zoompan=z='{z0}+({z1}-{z0})*{e}':x='(iw-iw/zoom)*({x0}+({x1}-{x0})*{e})':"
+         f"y='(ih-ih/zoom)*({y0}+({y1}-{y0})*{e})':d={n}:s={W}x{H}:fps={FPS},"
+         # clima de mistério: luz oscilando de leve, granulação de filme e vinheta forte
+         "eq=brightness='-0.08+0.018*sin(2*PI*t*0.6)':contrast=1.08:saturation=0.9:eval=frame,"
+         "noise=alls=9:allf=t+u,vignette=PI/3.4[v];[v][1]overlay=(W-w)/2:120,format=yuv420p")
     out = f"_c{i}.mp4"
     run("-loop", "1", "-t", str(d), "-i", str(p / c["img"]), "-i", str(p / "_logo.png"),
         "-filter_complex", f, "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-t", str(d), str(p / out))
