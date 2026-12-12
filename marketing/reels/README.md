@@ -1,0 +1,47 @@
+# Reels diários da Orquestra.cs
+
+Processo do agente de conteúdo (andar de Marketing). Estilo aprovado em 11/12/2026; formato de histórias aprovado em 12/12/2026.
+
+## Linha editorial: histórias que prendem
+Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de leve, nunca como propaganda.
+
+| Dia | Tipo |
+| --- | --- |
+| Seg | Parábola de negócios |
+| Ter | Curiosidade de tecnologia/IA |
+| Qua | Estratégia clássica (livros de gestão, Maquiavel, etc.) |
+| Qui | História real de empresa (com fonte conferida) |
+| Sex | Problema do dia a dia resolvido com tecnologia |
+| Sáb | IA na prática |
+| Dom | Reflexão curta |
+
+## Criatividade (guia, não regra)
+- **Variar o tom**: sérios, engraçados, bem-humorados, absurdos/exagerados. Não repetir o mesmo tom a semana toda.
+- **1ª imagem = isca**: algo impactante ou estranho que faz parar de rolar (ex.: um mamute dentro de um carro, um gênio saindo de uma planilha).
+- **2ª imagem = mistério**: deixa uma pergunta no ar.
+- **Final com virada (plot twist)** em alguns vídeos: a história leva para um lado e surpreende no fim. Ex.: rapaz acha uma lâmpada, esfrega, sai o gênio… e o "desejo" era só parar de perder pedido no WhatsApp.
+- Humor com tecnologia é bem-vindo, mas a história precisa ter sentido e coerência do começo ao fim.
+- **Variar os problemas**: não falar só de planilha. Banco de ideias: backup que nunca foi feito, senha fraca e golpe por e-mail falso, computador travando na hora H, site fora do ar, sistema que não conversa com o outro, cliente esperando resposta no WhatsApp, relatório feito à mão, estoque que não bate, dado espalhado em mil lugares, retrabalho, atendimento sem histórico, equipe sem acesso fora do escritório.
+- Só apresentar como solução da Orquestra.cs o que a empresa realmente oferece.
+- A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
+- Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
+
+## Cada vídeo
+1. **Tema** da grade do dia. Não repetir temas de `historico.md` dos últimos 30 dias.
+2. **Roteiro** de 35 a 50 s: gancho nos 3 primeiros segundos, história, virada, lição, chamada final ("Comenta aqui e segue pra mais histórias assim").
+   - A ponte para a empresa/tecnologia continua **dentro da metáfora da história**, no mesmo tom (ex.: "toda empresa tem a sua região onde ninguém usa sapato"). Não mudar de assunto de repente nem virar anúncio.
+   - Tom calmo, com ar de mistério. Escrever "Orquestra ponto cs" para a voz, quando citar.
+3. **Imagens**: no mínimo 4 por vídeo (2 deixam o vídeo cansativo), todas do **mesmo contexto e época da história** (mesmos personagens, mesmo lugar, mesma luz). Vertical 9:16, sem texto e sem logo.
+4. **Conferir cada imagem antes de usar**. Rejeitar e gerar de novo se houver erro em: tablet/celular/tela (lado errado, tela virada para fora), espelho/reflexo, botões e teclados, mãos e dedos, texto legível, rostos deformados, objetos flutuando.
+   - Evitar pedir telas e mãos em close quando der para contar a cena de outro jeito.
+5. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração. Os tempos das palavras vêm no resultado.
+6. **Montagem**: `python3 marketing/reels/montar.py <pasta>`. Um corte por frase, sempre com movimento (aproximação ou deslize suave via `zoom` e `pan`), luz oscilando de leve, granulação e vinheta para o clima de mistério.
+7. **Conferir** o vídeo: quadros de cada cena, legenda igual ao roteiro, 1080x1920, legenda não cobre a tela final.
+8. **Descrição do post**: curta, pergunta para comentário, 6 a 10 hashtags. Sem @ ou dado que não foi confirmado.
+9. **Publicar** no horário definido e registrar em `historico.md` (data, tema, link). Se falhar, avisar o motivo e deixar o material pronto para revisão.
+
+## Regras
+- Parábola é contada como parábola ("conta-se que"). Fato real só com fonte conferida. Livro: recontar com palavras próprias e citar o autor.
+- Não inventar clientes, números, resultados, depoimentos ou informações da empresa.
+- Não gerar pessoa real identificável nem logo de terceiros.
+- Registrar a origem das imagens e da voz (ferramenta, modelo, data) em `historico.md`.
