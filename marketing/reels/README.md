@@ -15,6 +15,14 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 | Sáb | IA na prática |
 | Dom | Reflexão curta |
 
+## Criatividade (guia, não regra)
+- **Variar o tom**: sérios, engraçados, bem-humorados, absurdos/exagerados. Não repetir o mesmo tom a semana toda.
+- **1ª imagem = isca**: algo impactante ou estranho que faz parar de rolar (ex.: um mamute dentro de um carro, um gênio saindo de uma planilha).
+- **2ª imagem = mistério**: deixa uma pergunta no ar.
+- **Final com virada (plot twist)** em alguns vídeos: a história leva para um lado e surpreende no fim. Ex.: rapaz acha uma lâmpada, esfrega, sai o gênio… e o "desejo" era só parar de perder pedido no WhatsApp.
+- A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
+- Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
+
 ## Cada vídeo
 1. **Tema** da grade do dia. Não repetir temas de `historico.md` dos últimos 30 dias.
 2. **Roteiro** de 35 a 50 s: gancho nos 3 primeiros segundos, história, virada, lição, chamada final ("Comenta aqui e segue pra mais histórias assim").
