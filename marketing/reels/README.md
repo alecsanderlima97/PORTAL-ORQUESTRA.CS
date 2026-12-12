@@ -20,6 +20,9 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - **1ª imagem = isca**: algo impactante ou estranho que faz parar de rolar (ex.: um mamute dentro de um carro, um gênio saindo de uma planilha).
 - **2ª imagem = mistério**: deixa uma pergunta no ar.
 - **Final com virada (plot twist)** em alguns vídeos: a história leva para um lado e surpreende no fim. Ex.: rapaz acha uma lâmpada, esfrega, sai o gênio… e o "desejo" era só parar de perder pedido no WhatsApp.
+- Humor com tecnologia é bem-vindo, mas a história precisa ter sentido e coerência do começo ao fim.
+- **Variar os problemas**: não falar só de planilha. Banco de ideias: backup que nunca foi feito, senha fraca e golpe por e-mail falso, computador travando na hora H, site fora do ar, sistema que não conversa com o outro, cliente esperando resposta no WhatsApp, relatório feito à mão, estoque que não bate, dado espalhado em mil lugares, retrabalho, atendimento sem histórico, equipe sem acesso fora do escritório.
+- Só apresentar como solução da Orquestra.cs o que a empresa realmente oferece.
 - A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
@@ -28,7 +31,7 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 2. **Roteiro** de 35 a 50 s: gancho nos 3 primeiros segundos, história, virada, lição, chamada final ("Comenta aqui e segue pra mais histórias assim").
    - A ponte para a empresa/tecnologia continua **dentro da metáfora da história**, no mesmo tom (ex.: "toda empresa tem a sua região onde ninguém usa sapato"). Não mudar de assunto de repente nem virar anúncio.
    - Tom calmo, com ar de mistério. Escrever "Orquestra ponto cs" para a voz, quando citar.
-3. **Imagens**: 3 a 4 por vídeo, todas do **mesmo contexto e época da história** (mesmos personagens, mesmo lugar, mesma luz). Vertical 9:16, sem texto e sem logo.
+3. **Imagens**: no mínimo 4 por vídeo (2 deixam o vídeo cansativo), todas do **mesmo contexto e época da história** (mesmos personagens, mesmo lugar, mesma luz). Vertical 9:16, sem texto e sem logo.
 4. **Conferir cada imagem antes de usar**. Rejeitar e gerar de novo se houver erro em: tablet/celular/tela (lado errado, tela virada para fora), espelho/reflexo, botões e teclados, mãos e dedos, texto legível, rostos deformados, objetos flutuando.
    - Evitar pedir telas e mãos em close quando der para contar a cena de outro jeito.
 5. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração. Os tempos das palavras vêm no resultado.
