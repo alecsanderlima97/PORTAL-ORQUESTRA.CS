@@ -5,11 +5,12 @@ A pasta precisa ter:
   voz.mp3      narração
   palavras.json  [[palavra, inicio, fim], ...] (tempos da narração; "Orquestra ponto cs" vira "Orquestra.cs")
   cenas.json   [{"img": "c1.png", "inicio": 0, "fim": 3.0, "zoom": [1.0, 1.15], "pan": [0.5, 0.6, 0.5, 0.4]}, ...]
-               imagens verticais (9:16); "crop": [x, y, w, h] opcional para reenquadrar
+               imagens verticais (9:16); "crop": [x, y, w, h] opcional para reenquadrar;
+               "brasas": true liga fagulhas subindo e luz de fogo tremulando (cenas com fogueira)
 Gera <pasta>/reel.mp4 (1080x1920, 30 fps, H.264 + AAC) com logo no topo,
 legenda em caixa-alta com a palavra falada em destaque e tela final com a logo.
 """
-import json, subprocess, sys
+import json, math, random, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -39,6 +40,32 @@ def preparar_logo(p: Path):
     bg.save(p / "_fim.png")
 
 
+def brasas(p: Path, dur: float) -> Path:
+    """Camada de fagulhas (fundo preto, somada à cena com blend screen)."""
+    out = p / "_brasas.mp4"
+    if out.exists():
+        return out
+    rnd = random.Random(7)
+    pts = [[rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(60, 190), rnd.uniform(3, 8), rnd.uniform(0, 6.3)] for _ in range(55)]
+    n = int(dur * FPS) + 1
+    proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                             "-i", "-", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
+    for k in range(n):
+        t = k / FPS
+        fr = Image.new("RGB", (W, H))
+        d = ImageDraw.Draw(fr)
+        for x, y, v, r, ph in pts:
+            yy = (y - t * v) % H
+            xx = x + 18 * math.sin(t * 1.7 + ph)
+            a = 0.55 + 0.45 * math.sin(t * 7 + ph)  # pisca como brasa
+            d.ellipse([xx - r, yy - r, xx + r, yy + r], fill=(int(255 * a), int(150 * a), int(50 * a)))
+        fr = fr.filter(ImageFilter.GaussianBlur(1.6))
+        proc.stdin.write(fr.tobytes())
+    proc.stdin.close()
+    proc.wait()
+    return out
+
+
 def cena(p: Path, i: int, c: dict) -> str:
     d = c["fim"] - c["inicio"]
     n = int(round(d * FPS))
@@ -52,9 +79,16 @@ def cena(p: Path, i: int, c: dict) -> str:
          f"y='(ih-ih/zoom)*({y0}+({y1}-{y0})*{e})':d={n}:s={W}x{H}:fps={FPS},"
          # clima de mistério: luz oscilando de leve, granulação de filme e vinheta forte
          "eq=brightness='-0.08+0.018*sin(2*PI*t*0.6)':contrast=1.08:saturation=0.9:eval=frame,"
-         "noise=alls=9:allf=t+u,vignette=PI/3.4[v];[v][1]overlay=(W-w)/2:120,format=yuv420p")
+         "noise=alls=9:allf=t+u,vignette=PI/3.4")
+    extra = []
+    if c.get("brasas"):
+        # luz de fogo tremulando + fagulhas subindo
+        f += (",eq=brightness='0.025*sin(2*PI*t*1.4)+0.015*sin(2*PI*t*3.7)':eval=frame,format=gbrp[b];"
+              f"[2]trim=start={c['inicio']}:duration={d},setpts=PTS-STARTPTS,format=gbrp[e];[b][e]blend=all_mode=screen")
+        extra = ["-i", str(brasas(p, c["_total"]))]
+    f += "[v];[v][1]overlay=(W-w)/2:120,format=yuv420p"
     out = f"_c{i}.mp4"
-    run("-loop", "1", "-t", str(d), "-i", str(p / c["img"]), "-i", str(p / "_logo.png"),
+    run("-loop", "1", "-t", str(d), "-i", str(p / c["img"]), "-i", str(p / "_logo.png"), *extra,
         "-filter_complex", f, "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-t", str(d), str(p / out))
     return out
 
@@ -98,6 +132,9 @@ def main(pasta: str):
     p = Path(pasta).resolve()
     cenas = json.loads((p / "cenas.json").read_text())
     preparar_logo(p)
+    (p / "_brasas.mp4").unlink(missing_ok=True)
+    for c in cenas:
+        c["_total"] = cenas[-1]["fim"] + 1
     partes = [cena(p, i, c) for i, c in enumerate(cenas)]
     inicio_fim = cenas[-1]["fim"]
     n = int(FIM * FPS)
