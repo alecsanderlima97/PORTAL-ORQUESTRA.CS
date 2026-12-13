@@ -24,6 +24,7 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - **Variar os problemas**: não falar só de planilha. Banco de ideias: backup que nunca foi feito, senha fraca e golpe por e-mail falso, computador travando na hora H, site fora do ar, sistema que não conversa com o outro, cliente esperando resposta no WhatsApp, relatório feito à mão, estoque que não bate, dado espalhado em mil lugares, retrabalho, atendimento sem histórico, equipe sem acesso fora do escritório.
 - Só apresentar como solução da Orquestra.cs o que a empresa realmente oferece.
 - A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
+- **Final em forma de charge**: depois da chamada, fechar com uma piada curta, uma sátira (pode ser crítica e ácida) sobre o problema real das empresas. Ex.: "criei um grupo no WhatsApp com a obra inteira… três mil pessoas, quinze mil áudios, a torre ainda no térreo". Nunca terminar seco na logo.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
 ## Estilo conforme a história
@@ -32,6 +33,7 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 ## Referências aprovadas
 
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
+- `aprovados/torre-de-babel/`: modelo de épico com charge ácida no final (duas vozes do Google: narrador seco e operário ingênuo).
 
 ## Personagem falando (técnica de animação limitada)
 `python3 marketing/reels/falar.py <pasta>` — imagem parada com a boca mexendo no ritmo da voz (fechada, meio aberta, aberta), luz oscilando, partículas e zoom lento. Pasta com `voz.mp3`, `palavras.json` e `fala.json` (`img`, `crop` [x, y, w, h] e `boca` [x, y, largura] no recorte). Antes, apagar a boca original da imagem (inpaint com OpenCV) para não sobrar o risco quando a boca abre. A boca desenhada combina com ilustração; para foto realista, gerar duas versões da mesma imagem (boca fechada e aberta) e alternar.
@@ -42,7 +44,12 @@ Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por f
 | Etapa | 1ª opção | Alternativas |
 | --- | --- | --- |
 | Imagens | ElevenLabs (automático) | Google Flow, ChatGPT (modo manual), Gemini/AI Studio e OpenAI (automático quando houver chave no ambiente) |
-| Voz | ElevenLabs (automático) | Google AI Studio (Gemini TTS) e Lovo (automático quando houver chave no ambiente) |
+| Voz | ElevenLabs (automático) | Google AI Studio, Gemini TTS (automático: chave já no ambiente; modelo `gemini-3.8-flash-tts`, narrador "Charon", personagem animado "Puck"), Lovo |
+| Tempo das palavras (legenda) | Vem no resultado da ElevenLabs | `palavras_vosk.py` (Vosk, gratuito, roda local) para qualquer outra voz |
+
+**Gemini TTS, cuidados**: não escrever instrução de estilo no meio do texto (a voz lê em voz alta); para duas vozes, cada trecho vai num `part` com `speechMetadata.speaker`. O áudio volta em WAV 24 kHz.
+
+**Vosk**: `python3 marketing/reels/palavras_vosk.py voz.mp3 texto.txt palavras.json <pasta-do-modelo>`. Modelo `vosk-model-small-pt-0.3` (alphacephei.com, Apache-2.0). O pacote `vosk` importa `srt` só para exportar .srt; se o `srt` não instalar, um arquivo `srt.py` vazio ao lado do script resolve.
 
 **Modo manual** (Flow e ChatGPT não têm integração direta): o agente entrega os prompts prontos, numerados; a pessoa gera as imagens no app, envia na conversa, e o agente confere erros e monta o vídeo.
 
@@ -54,7 +61,7 @@ Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por f
 3. **Imagens**: no mínimo 4 por vídeo (2 deixam o vídeo cansativo), todas do **mesmo contexto e época da história** (mesmos personagens, mesmo lugar, mesma luz). Vertical 9:16, sem texto e sem logo.
 4. **Conferir cada imagem antes de usar**. Rejeitar e gerar de novo se houver erro em: tablet/celular/tela (lado errado, tela virada para fora), espelho/reflexo, botões e teclados, mãos e dedos, texto legível, rostos deformados, objetos flutuando.
    - Evitar pedir telas e mãos em close quando der para contar a cena de outro jeito.
-5. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração. Os tempos das palavras vêm no resultado.
+5. **Voz**: ElevenLabs `eleven_v4`, voz "Davi" (`hlq7K86mwNAjLpvQ9uMz`), 1 geração; os tempos das palavras vêm no resultado. Sem crédito: Gemini TTS + `palavras_vosk.py`. Nunca estimar os tempos das palavras pelas pausas (a legenda escorrega).
 6. **Montagem**: `python3 marketing/reels/montar.py <pasta>`. Um corte por frase, sempre com movimento (aproximação ou deslize suave via `zoom` e `pan`), luz oscilando de leve, granulação e vinheta para o clima de mistério.
 7. **Conferir** o vídeo: quadros de cada cena, legenda igual ao roteiro, 1080x1920, legenda não cobre a tela final.
 8. **Descrição do post**: curta, pergunta para comentário, 6 a 10 hashtags. Sem @ ou dado que não foi confirmado.
