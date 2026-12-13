@@ -3,7 +3,8 @@
 Uso: python3 sfx.py <pasta>   -> grava <pasta>/sfx/<nome>.wav (44,1 kHz, mono)
 Sons: whoosh (passagem rápida), impacto (pancada grave), pop (ícone surgindo),
 carimbo (batida seca), scratch (disco arranhado, virada), glitch (falha digital),
-badum (ba-dum-tss da piada), ding (acerto).
+badum (ba-dum-tss da piada), ding (acerto), tique (relógio), rangido (metal rangendo),
+clanc (mecanismo travando).
 """
 import sys, wave
 from pathlib import Path
@@ -90,6 +91,24 @@ def ding():
     return env(np.sin(2 * np.pi * 1320 * tt) + 0.4 * np.sin(2 * np.pi * 2640 * tt), 0.002, 0.3) * 0.45
 
 
+def tique():
+    tt = t(0.12)
+    return env(passa_banda(ruido(0.12), 3800, 3200, 4), 0.0005, 0.012) * 0.5 + env(np.sin(2 * np.pi * 2100 * tt), 0.0005, 0.01) * 0.25
+
+
+def rangido():
+    tt = t(0.9); f = 520 + 160 * np.sin(2 * np.pi * 2.3 * tt) + 60 * np.sin(2 * np.pi * 7 * tt)
+    x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 9 * tt)))
+    x = passa_banda(x + ruido(0.9) * 0.2, 900, 1400, 6)
+    return env(x, 0.05, 0.5) * 0.55
+
+
+def clanc():
+    tt = t(1.2)
+    metal = sum(np.sin(2 * np.pi * f * tt) * a for f, a in [(310, 1), (743, .6), (1190, .4), (1873, .25)])
+    return env(metal, 0.001, 0.25) * 0.35 + impacto()[: len(tt)] * 0.7 if len(impacto()) >= len(tt) else env(metal, 0.001, 0.25) * 0.35
+
+
 def gravar(p, nome, x):
     x = np.clip(x, -1, 1)
     with wave.open(str(p / f"{nome}.wav"), "wb") as w:
@@ -99,6 +118,6 @@ def gravar(p, nome, x):
 
 if __name__ == "__main__":
     p = Path(sys.argv[1]) / "sfx"; p.mkdir(parents=True, exist_ok=True)
-    for f in [whoosh, impacto, pop, carimbo, scratch, glitch, badum, ding]:
+    for f in [whoosh, impacto, pop, carimbo, scratch, glitch, badum, ding, tique, rangido, clanc]:
         gravar(p, f.__name__, f())
     print(p)

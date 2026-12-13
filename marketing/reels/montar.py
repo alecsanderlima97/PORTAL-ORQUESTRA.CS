@@ -14,7 +14,9 @@ A pasta precisa ter:
                {"mg": "mg",                      PNGs do animar.js por cima do vídeo
                 "audio": [["sfx/whoosh.wav", 5.1, 0.6], ...],  sons extras [arquivo, início, volume]
                 "tremor": [[4.0, 0.6, 18], ...], tremida de câmera [início, duração, pixels]
-                "fim": 2.5, "fim_transicao": "fadeblack"}
+                "fim": 2.5, "fim_transicao": "fadeblack",
+                "base": "fundo.mp4", "base_fim": 55.0}   vídeo de fundo pronto (ex.: cena feita em código);
+                com "base", o cenas.json pode ser [] e a tela final entra em base_fim
 Gera <pasta>/reel.mp4 (1080x1920, 30 fps, H.264 + AAC) com logo no topo,
 legenda em caixa-alta com a palavra falada em destaque e tela final com a logo.
 """
@@ -141,6 +143,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def avancado(p: Path, cenas: list, ex: dict):
     """Transições entre cenas, glitch, tremor, sons extras e animações (extras.json)."""
     fim_d = ex.get("fim", FIM)
+    if ex.get("base"):
+        cenas = [{"img": None, "inicio": 0, "fim": ex["base_fim"], "_arquivo": ex["base"]}]
     inicio_fim = cenas[-1]["fim"]
     cenas = cenas + [{"img": "_fim.png", "inicio": inicio_fim, "fim": inicio_fim + fim_d, "zoom": [1.0, 1.05],
                       "clima": "leve", "saturacao": 1.0,
@@ -151,7 +155,7 @@ def avancado(p: Path, cenas: list, ex: dict):
         tr = c.get("transicao", {}).get("dur", 0) if i else 0
         prox = cenas[i + 1].get("transicao", {}).get("dur", 0) if i + 1 < len(cenas) else 0
         c["_antes"], c["_depois"] = tr / 2, prox / 2
-    partes = [cena(p, i, c, logo=False) for i, c in enumerate(cenas)]
+    partes = [c["_arquivo"] if c.get("_arquivo") else cena(p, i, c, logo=False) for i, c in enumerate(cenas)]
     ins, f, ult, efeitos = [], [], "[0:v]", []
     for i, x in enumerate(partes):
         ins += ["-i", str(p / x)]
