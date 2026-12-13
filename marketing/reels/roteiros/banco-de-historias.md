@@ -10,7 +10,7 @@ Sementes enviadas pela equipe (dez/2026) + toque criativo do agente: isca na 1ª
 | --- | --- | --- | --- |
 | 1 | A ponte de madeira | organização | livre |
 | 2 | A loja de duas portas | gestão | livre |
-| 3 | O maestro e os músicos | integração | livre |
+| 3 | O maestro e os músicos | integração | usada (13/12/2026, aprovados/maestro) |
 | 4 | O balde furado | financeiro | livre |
 | 5 | O mapa desatualizado | tecnologia | livre |
 | 6 | O cliente que voltou | atendimento | livre |

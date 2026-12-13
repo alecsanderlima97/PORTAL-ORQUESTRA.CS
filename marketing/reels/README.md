@@ -25,6 +25,7 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - Só apresentar como solução da Orquestra.cs o que a empresa realmente oferece.
 - A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
 - **Final em forma de charge**: depois da chamada, fechar com uma piada curta, uma sátira (pode ser crítica e ácida) sobre o problema real das empresas. Ex.: "criei um grupo no WhatsApp com a obra inteira… três mil pessoas, quinze mil áudios, a torre ainda no térreo". Nunca terminar seco na logo.
+- **Limites da sátira**: rir da situação, nunca de uma pessoa ou grupo. Só arquétipos genéricos ("o gerente", "o TI", "o concorrente"), sem empresa, marca, pessoa real ou cliente identificável. Nada sobre gênero, raça, religião, origem, deficiência, idade ou classe. Sem acusar concorrente nem dizer que um setor ou profissão é incompetente; a piada é com o processo bagunçado. Na dúvida, deixa a charge mais leve.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
 ## Estilo conforme a história
@@ -38,6 +39,7 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
 - `aprovados/torre-de-babel/`: modelo de épico com charge ácida no final (duas vozes do Google: narrador seco e operário ingênuo).
 - `aprovados/mamute/`: modelo de humor absurdo com animação por código, transições, glitch na virada e sons gerados; configs prontas para copiar.
+- `aprovados/maestro/`: melhor modelo até agora (13/12/2026): 3D com Three.js em primeira pessoa, quarta parede (vídeo "pausa", maestro fala com a câmera, toque no vidro), ondas que se alinham no compasso e trilha toda gerada por código; `cena3d.js` é o motor 3D reaproveitável.
 - `aprovados/engrenagem/`: modelo 100% em código (canvas, sem imagem de IA): engrenagens animadas, câmera, tique-taque sincronizado e charge; `cena.js` serve de base para novos reels sem custo de imagem.
 
 ## Animação por código (sem custo)
