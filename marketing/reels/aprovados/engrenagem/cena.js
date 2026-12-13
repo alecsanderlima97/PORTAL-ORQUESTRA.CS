@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const out = process.argv[2];
 const T0 = +(process.argv[3] || 0), T1 = +(process.argv[4] || 55.3);
-const ICDIR = '/tmp/claude-0/s/697411691370/scratchpad/mg/package/icons';
+const ICDIR = process.env.LUCIDE_DIR || 'node_modules/lucide-static/icons';
 const icones = {};
 for (const n of ['headset', 'package', 'wallet', 'truck']) icones[n] = fs.readFileSync(path.join(ICDIR, n + '.svg'), 'utf8');
 fs.mkdirSync(out, { recursive: true });
