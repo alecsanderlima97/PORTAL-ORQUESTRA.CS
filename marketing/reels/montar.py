@@ -7,6 +7,14 @@ A pasta precisa ter:
   cenas.json   [{"img": "c1.png", "inicio": 0, "fim": 3.0, "zoom": [1.0, 1.15], "pan": [0.5, 0.6, 0.5, 0.4]}, ...]
                imagens verticais (9:16); "crop": [x, y, w, h] opcional para reenquadrar;
                "brasas": true liga fagulhas subindo e luz de fogo tremulando (cenas com fogueira)
+               "clima": "leve" (menos escuro, para humor); "saturacao": 0.2 (quase cinza)
+               "transicao": {"tipo": "slideleft", "dur": 0.4, "borrar": true, "glitch": true} entrada da cena
+               (tipos do xfade do ffmpeg: slideleft, circleopen, zoomin, fadewhite, pixelize, hblur...)
+  extras.json  opcional; liga a montagem avançada:
+               {"mg": "mg",                      PNGs do animar.js por cima do vídeo
+                "audio": [["sfx/whoosh.wav", 5.1, 0.6], ...],  sons extras [arquivo, início, volume]
+                "tremor": [[4.0, 0.6, 18], ...], tremida de câmera [início, duração, pixels]
+                "fim": 2.5, "fim_transicao": "fadeblack"}
 Gera <pasta>/reel.mp4 (1080x1920, 30 fps, H.264 + AAC) com logo no topo,
 legenda em caixa-alta com a palavra falada em destaque e tela final com a logo.
 """
@@ -66,8 +74,8 @@ def brasas(p: Path, dur: float) -> Path:
     return out
 
 
-def cena(p: Path, i: int, c: dict) -> str:
-    d = c["fim"] - c["inicio"]
+def cena(p: Path, i: int, c: dict, logo: bool = True) -> str:
+    d = c["fim"] - c["inicio"] + c.get("_antes", 0) + c.get("_depois", 0)
     n = int(round(d * FPS))
     z0, z1 = c.get("zoom", [1.0, 1.15])
     # "pan": [x0, y0, x1, y1] de 0 a 1 (0,5 = centro); movimento com aceleração suave
@@ -78,15 +86,17 @@ def cena(p: Path, i: int, c: dict) -> str:
          f"zoompan=z='{z0}+({z1}-{z0})*{e}':x='(iw-iw/zoom)*({x0}+({x1}-{x0})*{e})':"
          f"y='(ih-ih/zoom)*({y0}+({y1}-{y0})*{e})':d={n}:s={W}x{H}:fps={FPS},"
          # clima de mistério: luz oscilando de leve, granulação de filme e vinheta forte
-         "eq=brightness='-0.08+0.018*sin(2*PI*t*0.6)':contrast=1.08:saturation=0.9:eval=frame,"
-         "noise=alls=9:allf=t+u,vignette=PI/3.4")
+         + ("eq=brightness='-0.02+0.012*sin(2*PI*t*0.6)':contrast=1.06:saturation={s}:eval=frame,"
+            "noise=alls=7:allf=t+u,vignette=PI/4.5" if c.get("clima") == "leve" else
+            "eq=brightness='-0.08+0.018*sin(2*PI*t*0.6)':contrast=1.08:saturation={s}:eval=frame,"
+            "noise=alls=9:allf=t+u,vignette=PI/3.4").format(s=c.get("saturacao", 0.9)))
     extra = []
     if c.get("brasas"):
         # luz de fogo tremulando + fagulhas subindo
         f += (",eq=brightness='0.025*sin(2*PI*t*1.4)+0.015*sin(2*PI*t*3.7)':eval=frame,format=gbrp[b];"
               f"[2]trim=start={c['inicio']}:duration={d},setpts=PTS-STARTPTS,format=gbrp[e];[b][e]blend=all_mode=screen")
         extra = ["-i", str(brasas(p, c["_total"]))]
-    f += "[v];[v][1]overlay=(W-w)/2:120,format=yuv420p"
+    f += "[v];[v][1]overlay=(W-w)/2:120,format=yuv420p" if logo else ",format=yuv420p"
     out = f"_c{i}.mp4"
     run("-loop", "1", "-t", str(d), "-i", str(p / c["img"]), "-i", str(p / "_logo.png"), *extra,
         "-filter_complex", f, "-r", str(FPS), "-c:v", "libx264", "-crf", "18", "-t", str(d), str(p / out))
@@ -128,9 +138,71 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(ev) + "\n")
 
 
+def avancado(p: Path, cenas: list, ex: dict):
+    """Transições entre cenas, glitch, tremor, sons extras e animações (extras.json)."""
+    fim_d = ex.get("fim", FIM)
+    inicio_fim = cenas[-1]["fim"]
+    cenas = cenas + [{"img": "_fim.png", "inicio": inicio_fim, "fim": inicio_fim + fim_d, "zoom": [1.0, 1.05],
+                      "clima": "leve", "saturacao": 1.0,
+                      "transicao": {"tipo": ex.get("fim_transicao", "fadeblack"), "dur": 0.6}}]
+    total = inicio_fim + fim_d
+    for i, c in enumerate(cenas):
+        c["_total"] = total + 1
+        tr = c.get("transicao", {}).get("dur", 0) if i else 0
+        prox = cenas[i + 1].get("transicao", {}).get("dur", 0) if i + 1 < len(cenas) else 0
+        c["_antes"], c["_depois"] = tr / 2, prox / 2
+    partes = [cena(p, i, c, logo=False) for i, c in enumerate(cenas)]
+    ins, f, ult, efeitos = [], [], "[0:v]", []
+    for i, x in enumerate(partes):
+        ins += ["-i", str(p / x)]
+    for i, c in enumerate(cenas[1:], 1):
+        tr = c.get("transicao", {"tipo": "fade", "dur": 0.001})
+        off = c["inicio"] - tr["dur"] / 2
+        f.append(f"{ult}[{i}:v]xfade=transition={tr['tipo']}:duration={tr['dur']}:offset={off:.3f}[x{i}]")
+        ult = f"[x{i}]"
+        a, b = c["inicio"] - tr["dur"] / 2 - 0.05, c["inicio"] + tr["dur"] / 2 + 0.05
+        if tr.get("borrar"):
+            efeitos.append(f"avgblur=sizeX=70:sizeY=1:enable='between(t,{a:.2f},{b:.2f})'")
+        if tr.get("glitch"):
+            a, b = c["inicio"] - 0.2, c["inicio"] + 0.35
+            efeitos.append(f"rgbashift=rh=28:bh=-28:gv=10:enable='between(t,{a:.2f},{b:.2f})'")
+            efeitos.append(f"noise=alls=45:allf=t:enable='between(t,{a:.2f},{b:.2f})'")
+    # tremor de câmera: amplia 6% e desloca o recorte com oscilação que decai
+    jx = "+".join(f"{A}*exp(-(t-{t0})*5)*sin(t*73)*between(t,{t0},{t0 + d})" for t0, d, A in ex.get("tremor", [])) or "0"
+    jy = "+".join(f"{A}*0.7*exp(-(t-{t0})*5)*sin(t*59+1)*between(t,{t0},{t0 + d})" for t0, d, A in ex.get("tremor", [])) or "0"
+    efeitos.append(f"scale=1144:2034,crop={W}:{H}:x='32+({jx})':y='57+({jy})'")
+    f.append(f"{ult}{','.join(efeitos)}[cam]")
+    n = len(partes)
+    ins += ["-i", str(p / "_logo.png")]
+    f.append(f"[cam][{n}:v]overlay=(W-w)/2:120:enable='lt(t,{inicio_fim})'[lg]")
+    ult = "[lg]"
+    if ex.get("mg"):
+        ins += ["-framerate", str(FPS), "-i", str(p / ex["mg"] / "f%05d.png")]
+        f.append(f"{ult}[{n + 1}:v]overlay=0:0:eof_action=pass[mg]")
+        ult = "[mg]"
+    legendas(p, total)
+    f.append(f"{ult}ass={p / '_legendas.ass'}:fontsdir={FONTES},format=yuv420p[v]")
+    # áudio: voz + sons extras posicionados no tempo
+    k0 = len([x for x in ins if x == "-i"])
+    ins += ["-i", str(p / "voz.mp3")]
+    sons = ex.get("audio", [])
+    mix = [f"[{k0}:a]aresample=44100,aformat=channel_layouts=stereo[a0]"]
+    for j, (arq, t0, vol) in enumerate(sons, 1):
+        ins += ["-i", str(p / arq)]
+        mix.append(f"[{k0 + j}:a]aresample=44100,aformat=channel_layouts=stereo,volume={vol},adelay={int(t0 * 1000)}:all=1[a{j}]")
+    mix.append("".join(f"[a{j}]" for j in range(len(sons) + 1)) + f"amix=inputs={len(sons) + 1}:normalize=0:duration=longest,apad,atrim=0:{total:.2f},alimiter=limit=0.95[a]")
+    run(*ins, "-filter_complex", ";".join(f + mix), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-t", f"{total:.2f}", "-movflags", "+faststart", str(p / "reel.mp4"))
+    print(p / "reel.mp4")
+
+
 def main(pasta: str):
     p = Path(pasta).resolve()
     cenas = json.loads((p / "cenas.json").read_text())
+    if (p / "extras.json").exists():
+        preparar_logo(p)
+        (p / "_brasas.mp4").unlink(missing_ok=True)
+        return avancado(p, cenas, json.loads((p / "extras.json").read_text()))
     preparar_logo(p)
     (p / "_brasas.mp4").unlink(missing_ok=True)
     for c in cenas:

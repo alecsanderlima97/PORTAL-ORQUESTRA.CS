@@ -35,6 +35,13 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
 - `aprovados/torre-de-babel/`: modelo de épico com charge ácida no final (duas vozes do Google: narrador seco e operário ingênuo).
 
+## Animação por código (sem custo)
+Para não ficar só em imagem parada: o que é falado aparece desenhado na tela, no tempo exato da palavra (tempos do `palavras.json`).
+- `node marketing/reels/animar.js animacoes.json mg/`: ícones (lucide-static, ISC) desenhados em traço e textos tipo carimbo. Efeitos: `balancar` (despertador tocando), `girar` (engrenagem), `esmagar` (prazo amassado), `sumir` (arquivo que some), `tremer`, `pulsar`. Ex.: "casa" vira uma casa desenhada.
+- `python3 marketing/reels/sfx.py <pasta>`: sons gerados por código (whoosh, impacto, pop, carimbo, disco arranhado, glitch, ba-dum-tss, ding). Sem banco de sons, sem licença de terceiros.
+- `montar.py` com `extras.json`: transições entre cenas (slide com borrão de movimento, círculo abrindo, zoom, flash branco), glitch na virada, tremor de câmera nos impactos, sons extras posicionados e a camada `mg` por cima. Modelo de uso: `aprovados/` (quando aprovado) ou o reel do mamute.
+- Coerência: cada efeito precisa ter motivo na história (impacto no "mamute", glitch na virada, círculo abrindo na casa). Efeito sem motivo cansa.
+
 ## Personagem falando (técnica de animação limitada)
 `python3 marketing/reels/falar.py <pasta>` — imagem parada com a boca mexendo no ritmo da voz (fechada, meio aberta, aberta), luz oscilando, partículas e zoom lento. Pasta com `voz.mp3`, `palavras.json` e `fala.json` (`img`, `crop` [x, y, w, h] e `boca` [x, y, largura] no recorte). Antes, apagar a boca original da imagem (inpaint com OpenCV) para não sobrar o risco quando a boca abre. A boca desenhada combina com ilustração; para foto realista, gerar duas versões da mesma imagem (boca fechada e aberta) e alternar.
 
@@ -46,6 +53,7 @@ Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por f
 | Imagens | ElevenLabs (automático) | Google Flow, ChatGPT (modo manual), Gemini/AI Studio e OpenAI (automático quando houver chave no ambiente) |
 | Voz | ElevenLabs (automático) | Google AI Studio, Gemini TTS (automático: chave já no ambiente; modelo `gemini-3.8-flash-tts`, narrador "Charon", personagem animado "Puck"), Lovo |
 | Tempo das palavras (legenda) | Vem no resultado da ElevenLabs | `palavras_vosk.py` (Vosk, gratuito, roda local) para qualquer outra voz |
+| Imagens (alternativa) | Figma `generate_image` (créditos de IA do plano; limite diário) | Gemini API de imagem só no plano pago (cota grátis = 0) |
 
 **Gemini TTS, cuidados**: não escrever instrução de estilo no meio do texto (a voz lê em voz alta); para duas vozes, cada trecho vai num `part` com `speechMetadata.speaker`. O áudio volta em WAV 24 kHz.
 
