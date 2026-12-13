@@ -26,6 +26,16 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
+## Ferramentas (sempre ter alternativa)
+Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por falta de ferramenta.
+
+| Etapa | 1ª opção | Alternativas |
+| --- | --- | --- |
+| Imagens | ElevenLabs (automático) | Google Flow, ChatGPT (modo manual), Gemini/AI Studio e OpenAI (automático quando houver chave no ambiente) |
+| Voz | ElevenLabs (automático) | Google AI Studio (Gemini TTS) e Lovo (automático quando houver chave no ambiente) |
+
+**Modo manual** (Flow e ChatGPT não têm integração direta): o agente entrega os prompts prontos, numerados; a pessoa gera as imagens no app, envia na conversa, e o agente confere erros e monta o vídeo.
+
 ## Cada vídeo
 1. **Tema** da grade do dia. Não repetir temas de `historico.md` dos últimos 30 dias.
 2. **Roteiro** de 35 a 50 s: gancho nos 3 primeiros segundos, história, virada, lição, chamada final ("Comenta aqui e segue pra mais histórias assim").
