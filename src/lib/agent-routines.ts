@@ -9,10 +9,11 @@ import { getControlSnapshot } from "@/lib/control-center";
 import { getFirebaseAdminDb } from "@/lib/firebase-admin";
 import { deployedProjects } from "@/lib/portal-data";
 import { listAllTickets } from "@/lib/tickets";
+import { INBOX_LABEL, countUnreadInbox, gmailConfigured, type InboxCategory } from "@/lib/gmail-inbox";
 import type { ControlSnapshot } from "@/lib/platform-types";
 
 /**
- * Rotinas reais dos agentes da sede (Ivo, Kai, Clara, Bento, Gil, Otto, Davi, Ana, Rui, Max, Eva e Lis).
+ * Rotinas reais dos agentes da sede (Ivo, Kai, Clara, Bento, Gil, Otto, Davi, Ana, Ema, Rui, Max, Eva e Lis).
  * Só leem dados e registram o resultado:
  * nenhuma rotina envia mensagem, cobra ou bloqueia acesso.
  */
@@ -309,6 +310,19 @@ function lisSummary(snapshot: ControlSnapshot, others: AgentRunResult[]): AgentR
   };
 }
 
+/** Ema: conta os e-mails não lidos por categoria (só leitura, sem gravar assunto ou remetente). Só roda com o Gmail configurado. */
+async function emaInbox(): Promise<AgentRunResult> {
+  const inbox = await countUnreadInbox();
+  const order: InboxCategory[] = ["suporte", "cobranca", "comercial", "outros"];
+  return {
+    agent: "Ema",
+    task: "Contar e classificar os e-mails não lidos",
+    status: inbox.counts.suporte + inbox.counts.cobranca > 0 ? "atencao" : "ok",
+    summary: inbox.total ? `${inbox.total}${inbox.more ? "+" : ""} e-mail(s) não lido(s) em 7 dias · ${inbox.counts.suporte} de suporte · ${inbox.counts.cobranca} de cobrança` : "Caixa de entrada sem e-mails não lidos nos últimos 7 dias",
+    items: order.filter((k) => inbox.counts[k] > 0).map((k) => ({ label: INBOX_LABEL[k], detail: `${inbox.counts[k]} não lido(s)`, tone: k === "suporte" || k === "cobranca" ? "atencao" : "ok" })),
+  };
+}
+
 /** Ana: chamados abertos pelos clientes que estão esperando resposta da equipe. Só conta, não responde. */
 async function anaTickets(): Promise<AgentRunResult> {
   const tickets = await listAllTickets(200);
@@ -338,6 +352,7 @@ export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: 
     ["Otto", async () => ottoPayments(snapshot)],
     ["Davi", async () => daviPortfolio(snapshot)],
     ["Ana", anaTickets],
+    ...(gmailConfigured() ? ([["Ema", emaInbox]] as Array<[string, () => Promise<AgentRunResult>]>) : []),
     ["Rui", async () => ruiIdle(snapshot)],
     ["Max", async () => maxPipeline(snapshot)],
     ["Eva", async () => evaTasks(snapshot)],
