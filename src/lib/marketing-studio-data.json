@@ -2,6 +2,21 @@
   "atualizadoEm": "2026-12-13",
   "aprovados": [
     {
+      "slug": "dragao",
+      "titulo": "O dragão dos recibos",
+      "data": "13/12/2026",
+      "duracao": "55",
+      "resumo": "Reel em 3D (Three.js) com visão em primeira pessoa, humor sobre burocracia. 55 s.",
+      "legenda": "Toda empresa tem um dragão. 🐉 Feito de recibo, nota fiscal e boleto vencido. E quando ruge, cospe multa.",
+      "origem": [
+        "Imagens: OpenAI gpt-image-2 (escritório, dragão, impressora, guarda-chuva, mão com pasta, lagartixa, gaveta com ovo), 13/12/2026, todas aprovadas na primeira geração. Recorte de fundo com rembg (MIT, ",
+        "3D: Three.js (MIT). Ícones: lucide-static (ISC). Trilha e efeitos: gerados por código (trilha.py, sfx_dragao.py, sfx.py).",
+        "Voz: Gemini TTS gemini-3.8-flash-tts, narrador Charon, funcionário Puck. Tempos: Vosk.",
+        "Roteiro original (banco de histórias, semente 25). Na charge, \"gaveta do RH\" virou \"arquivo morto\" para a piada ficar com a bagunça, não com um setor."
+      ],
+      "temVideo": true
+    },
+    {
       "slug": "engrenagem",
       "titulo": "A pequena engrenagem",
       "data": "13/12/2026",
@@ -215,7 +230,7 @@
       "n": 25,
       "titulo": "O dragão dos recibos",
       "tema": "burocracia (humor)",
-      "status": "livre"
+      "status": "usada"
     },
     {
       "n": 26,

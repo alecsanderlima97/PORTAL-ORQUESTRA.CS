@@ -1,0 +1,8 @@
+{"dur": 54.9, "elementos": [
+ {"tipo": "texto", "texto": "MULTA!", "t": 11.71, "ate": 13.0, "x": 540, "y": 520, "tam": 120, "cor": "#ff5a4f", "efeito": "carimbo", "rot": -8},
+ {"tipo": "texto", "texto": "ARMA SECRETA", "t": 19.55, "ate": 21.2, "x": 540, "y": 560, "tam": 84, "cor": "#ffd23f", "efeito": "carimbo", "rot": -4},
+ {"tipo": "icone", "icone": "file-check", "t": 37.94, "ate": 41.9, "x": 270, "y": 640, "cor": "#8cccf2", "efeito": "pulsar", "tam": 0.7},
+ {"tipo": "icone", "icone": "receipt", "t": 38.98, "ate": 41.9, "x": 540, "y": 640, "cor": "#8cccf2", "efeito": "pulsar", "tam": 0.7},
+ {"tipo": "icone", "icone": "calendar-check", "t": 40.34, "ate": 41.9, "x": 810, "y": 640, "cor": "#8cccf2", "efeito": "pulsar", "tam": 0.7},
+ {"tipo": "icone", "icone": "message-circle-more", "t": 42.06, "ate": 45.3, "x": 540, "y": 560, "efeito": "pulsar"}
+]}
