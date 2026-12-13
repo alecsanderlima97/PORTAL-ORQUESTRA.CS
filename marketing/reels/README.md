@@ -37,6 +37,7 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
 - `aprovados/torre-de-babel/`: modelo de épico com charge ácida no final (duas vozes do Google: narrador seco e operário ingênuo).
+- `aprovados/mamute/`: modelo de humor absurdo com animação por código, transições, glitch na virada e sons gerados; configs prontas para copiar.
 
 ## Animação por código (sem custo)
 Para não ficar só em imagem parada: o que é falado aparece desenhado na tela, no tempo exato da palavra (tempos do `palavras.json`).
@@ -56,7 +57,7 @@ Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por f
 | Imagens | ElevenLabs (automático) | Google Flow, ChatGPT (modo manual), Gemini/AI Studio e OpenAI (automático quando houver chave no ambiente) |
 | Voz | ElevenLabs (automático) | Google AI Studio, Gemini TTS (automático: chave já no ambiente; modelo `gemini-3.8-flash-tts`, narrador "Charon", personagem animado "Puck"), Lovo |
 | Tempo das palavras (legenda) | Vem no resultado da ElevenLabs | `palavras_vosk.py` (Vosk, gratuito, roda local) para qualquer outra voz |
-| Imagens (alternativa) | Figma `generate_image` (créditos de IA do plano; limite diário) | Gemini API de imagem só no plano pago (cota grátis = 0) |
+| Imagens (alternativa) | OpenAI `gpt-image-2` (chave no ambiente; edição com imagem de referência mantém o personagem; tamanho múltiplo de 16, ex. 1088x1920) | Figma `generate_image` (créditos de IA do plano; limite diário); Gemini API de imagem só no plano pago |
 
 **Gemini TTS, cuidados**: não escrever instrução de estilo no meio do texto (a voz lê em voz alta); para duas vozes, cada trecho vai num `part` com `speechMetadata.speaker`. O áudio volta em WAV 24 kHz.
 
