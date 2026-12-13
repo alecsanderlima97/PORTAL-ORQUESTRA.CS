@@ -33,9 +33,13 @@ for i in range(n):
 
 S = 4  # desenha com sobra e reduz (borda suave)
 def boca(fr, k):
-    if k == 0:
-        return fr
     fr = fr.copy()
+    if k == 0:  # boca fechada desenhada por nós (a original foi apagada da imagem)
+        lay = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).line([((mx - mw*0.36) * S, my * S), ((mx + mw*0.36) * S, my * S)], fill=(25, 10, 8, 255), width=int(2.4 * S))
+        lay = lay.resize((cw, ch), Image.LANCZOS)
+        fr.paste(lay, (0, 0), lay)
+        return fr
     h = mw * (0.2 if k == 1 else 0.36)
     lay = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
