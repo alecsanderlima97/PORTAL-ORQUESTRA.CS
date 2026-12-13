@@ -11,7 +11,8 @@ import { deployedProjects } from "@/lib/portal-data";
 import type { ControlSnapshot } from "@/lib/platform-types";
 
 /**
- * Rotinas reais dos agentes da sede. Só leem dados e registram o resultado:
+ * Rotinas reais dos agentes da sede (Ivo, Kai, Clara, Bento, Gil, Otto, Davi, Rui, Max, Eva e Lis).
+ * Só leem dados e registram o resultado:
  * nenhuma rotina envia mensagem, cobra ou bloqueia acesso.
  */
 export type AgentRunStatus = "ok" | "atencao" | "erro";
@@ -184,6 +185,129 @@ async function gilAccess(snapshot: ControlSnapshot): Promise<AgentRunResult> {
   };
 }
 
+const OPEN_CHARGE = new Set(["agendada", "aberta", "pendente", "em_processamento"]);
+const LATE_CHARGE = new Set(["vencida", "em_tolerancia", "bloqueada", "falha_pagamento"]);
+const CLOSED_OPP = new Set(["ganha", "ganho", "perdida", "perdido"]);
+const ageDays = (iso: string | null | undefined) => (iso ? Math.floor((Date.now() - Date.parse(iso)) / DAY) : Infinity);
+
+/** Otto: confere os pagamentos confirmados e o que está parado em processamento. */
+function ottoPayments(snapshot: ControlSnapshot): AgentRunResult {
+  const paid = snapshot.charges
+    .filter((charge) => charge.status === "paga" && charge.paidAt && ageDays(charge.paidAt) <= 7)
+    .sort((a, b) => (b.paidAt ?? "").localeCompare(a.paidAt ?? ""));
+  const paidNoDate = snapshot.charges.filter((charge) => charge.status === "paga" && !charge.paidAt);
+  const stuck = snapshot.charges.filter((charge) => charge.status === "em_processamento" && charge.dueDate && daysFrom(charge.dueDate) < -3);
+  const total = paid.reduce((sum, charge) => sum + charge.amount, 0);
+  return {
+    agent: "Otto",
+    task: "Conferir pagamentos confirmados e cobranças paradas em processamento",
+    status: stuck.length || paidNoDate.length ? "atencao" : "ok",
+    summary: `${paid.length} pagamento(s) em 7 dias · ${money(total)}${stuck.length ? ` · ${stuck.length} parado(s) em processamento` : ""}`,
+    items: [
+      ...stuck.slice(0, 5).map((charge) => ({ label: companyName(snapshot, charge.tenantId), detail: `${money(charge.amount)} em processamento desde ${charge.dueDate}`, tone: "atencao" as const })),
+      ...paidNoDate.slice(0, 3).map((charge) => ({ label: companyName(snapshot, charge.tenantId), detail: `${money(charge.amount)} marcada como paga sem data de pagamento`, tone: "atencao" as const })),
+      ...paid.slice(0, 8).map((charge) => ({ label: companyName(snapshot, charge.tenantId), detail: `pagou ${money(charge.amount)} em ${(charge.paidAt as string).slice(8, 10)}/${(charge.paidAt as string).slice(5, 7)}`, tone: "ok" as const })),
+    ],
+  };
+}
+
+/** Davi: confere a carteira (contratos e sistemas ativos de cada cliente). */
+function daviPortfolio(snapshot: ControlSnapshot): AgentRunResult {
+  const active = snapshot.companies.filter((company) => company.contractStatus === "ativo");
+  const withoutService = active.filter((company) => !snapshot.services.some((service) => service.tenantId === company.id && service.subscriptionStatus === "ativo"));
+  const orphan = snapshot.services.filter((service) => service.subscriptionStatus === "ativo" && !snapshot.companies.some((company) => company.id === service.tenantId));
+  return {
+    agent: "Davi",
+    task: "Conferir contratos e sistemas ativos de cada cliente",
+    status: withoutService.length || orphan.length ? "atencao" : "ok",
+    summary: `${active.length} cliente(s) ativo(s)${withoutService.length ? ` · ${withoutService.length} sem sistema ativo` : ""}${orphan.length ? ` · ${orphan.length} sistema(s) sem cliente` : ""}`,
+    items: [
+      ...withoutService.slice(0, 6).map((company) => ({ label: company.tradeName || company.legalName, detail: "contrato ativo sem sistema ativo", tone: "atencao" as const })),
+      ...orphan.slice(0, 4).map((service) => ({ label: service.name, detail: "sistema ativo sem cliente vinculado", tone: "atencao" as const })),
+      ...active.slice(0, 8).map((company) => ({
+        label: company.tradeName || company.legalName,
+        detail: `${snapshot.services.filter((service) => service.tenantId === company.id && service.subscriptionStatus === "ativo").length} sistema(s) ativo(s)`,
+        tone: "ok" as const,
+      })),
+    ],
+  };
+}
+
+/** Rui: separa os clientes com sistema parado há mais de 14 dias para contato (nada é enviado). */
+function ruiIdle(snapshot: ControlSnapshot): AgentRunResult {
+  const idle = snapshot.services
+    .filter((service) => service.subscriptionStatus === "ativo" && ageDays(service.usageSummary?.lastActivityAt) > 14)
+    .sort((a, b) => ageDays(b.usageSummary?.lastActivityAt) - ageDays(a.usageSummary?.lastActivityAt));
+  return {
+    agent: "Rui",
+    task: "Separar clientes com sistema parado para contato",
+    status: idle.length ? "atencao" : "ok",
+    summary: idle.length ? `${idle.length} cliente(s) para contato` : "Nenhum cliente parado",
+    items: idle.slice(0, 12).map((service) => {
+      const days = ageDays(service.usageSummary?.lastActivityAt);
+      return { label: companyName(snapshot, service.tenantId), detail: `${service.name} · ${Number.isFinite(days) ? `sem uso há ${days} dia(s)` : "nunca usado"}`, tone: Number.isFinite(days) && days < 30 ? "atencao" as const : "alerta" as const };
+    }),
+  };
+}
+
+/** Max: acompanha o funil (oportunidades abertas e valor potencial). */
+function maxPipeline(snapshot: ControlSnapshot): AgentRunResult {
+  const open = snapshot.opportunities.filter((opp) => !CLOSED_OPP.has(opp.commercialStatus));
+  const noTask = open.filter((opp) => !opp.nextTaskAt);
+  const monthly = open.reduce((sum, opp) => sum + opp.potentialMonthlyFee, 0);
+  const byStatus = new Map<string, number>();
+  for (const opp of open) byStatus.set(opp.commercialStatus, (byStatus.get(opp.commercialStatus) ?? 0) + 1);
+  return {
+    agent: "Max",
+    task: "Acompanhar o funil de oportunidades",
+    status: noTask.length ? "atencao" : "ok",
+    summary: `${open.length} oportunidade(s) aberta(s) · ${money(monthly)}/mês potencial${noTask.length ? ` · ${noTask.length} sem próxima tarefa` : ""}`,
+    items: [
+      ...[...byStatus.entries()].map(([status, count]) => ({ label: status, detail: `${count} oportunidade(s)`, tone: "ok" as const })),
+      ...noTask.slice(0, 6).map((opp) => ({ label: opp.companyName, detail: "sem próxima tarefa marcada", tone: "atencao" as const })),
+    ],
+  };
+}
+
+/** Eva: lista tarefas comerciais atrasadas e as dos próximos 7 dias. */
+function evaTasks(snapshot: ControlSnapshot): AgentRunResult {
+  const open = snapshot.opportunities.filter((opp) => !CLOSED_OPP.has(opp.commercialStatus) && opp.nextTaskAt);
+  const late = open.filter((opp) => daysFrom(opp.nextTaskAt as string) < 0).sort((a, b) => (a.nextTaskAt ?? "").localeCompare(b.nextTaskAt ?? ""));
+  const soon = open.filter((opp) => { const d = daysFrom(opp.nextTaskAt as string); return d >= 0 && d <= 7; }).sort((a, b) => (a.nextTaskAt ?? "").localeCompare(b.nextTaskAt ?? ""));
+  return {
+    agent: "Eva",
+    task: "Priorizar tarefas comerciais atrasadas e da semana",
+    status: late.length ? "erro" : soon.length ? "atencao" : "ok",
+    summary: late.length || soon.length ? `${late.length} atrasada(s) · ${soon.length} nos próximos 7 dias` : "Sem tarefas pendentes",
+    items: [
+      ...late.slice(0, 6).map((opp) => ({ label: opp.companyName, detail: `${opp.commercialStatus} · atrasada há ${Math.abs(daysFrom(opp.nextTaskAt as string))} dia(s)`, tone: "alerta" as const })),
+      ...soon.slice(0, 6).map((opp) => { const d = daysFrom(opp.nextTaskAt as string); return { label: opp.companyName, detail: `${opp.commercialStatus} · ${d === 0 ? "hoje" : `em ${d} dia(s)`}`, tone: d <= 1 ? "atencao" as const : "ok" as const }; }),
+    ],
+  };
+}
+
+/** Lis: resumo do dia a partir do resultado de todos os outros agentes. */
+function lisSummary(snapshot: ControlSnapshot, others: AgentRunResult[]): AgentRunResult {
+  const today = todayKey();
+  const paidToday = snapshot.charges.filter((charge) => charge.status === "paga" && charge.paidAt?.slice(0, 10) === today);
+  const dueToday = snapshot.charges.filter((charge) => OPEN_CHARGE.has(charge.status) && charge.dueDate?.slice(0, 10) === today);
+  const late = snapshot.charges.filter((charge) => LATE_CHARGE.has(charge.status));
+  const online = snapshot.services.reduce((sum, service) => sum + (service.usageSummary?.onlineUsers ?? 0), 0);
+  const problems = others.filter((run) => run.status !== "ok");
+  const order = { erro: 0, atencao: 1, ok: 2 } as const;
+  return {
+    agent: "Lis",
+    task: "Montar o resumo do dia com o que cada agente encontrou",
+    status: others.some((run) => run.status === "erro") ? "erro" : problems.length ? "atencao" : "ok",
+    summary: `${paidToday.length} pagamento(s) hoje · ${dueToday.length} vence(m) hoje · ${late.length} em atraso · ${online} online · ${problems.length} ponto(s) de atenção`,
+    items: [...others].sort((a, b) => order[a.status] - order[b.status]).map((run) => ({
+      label: run.agent,
+      detail: run.summary,
+      tone: run.status === "erro" ? "alerta" as const : run.status === "atencao" ? "atencao" as const : "ok" as const,
+    })),
+  };
+}
+
 export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: string | null) {
   const snapshot = await getControlSnapshot();
   const runs: Array<{ result: AgentRunResult; durationMs: number }> = [];
@@ -194,6 +318,11 @@ export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: 
     ["Clara", async () => claraDue(snapshot)],
     ["Bento", async () => bentoOverdue(snapshot)],
     ["Gil", () => gilAccess(snapshot)],
+    ["Otto", async () => ottoPayments(snapshot)],
+    ["Davi", async () => daviPortfolio(snapshot)],
+    ["Rui", async () => ruiIdle(snapshot)],
+    ["Max", async () => maxPipeline(snapshot)],
+    ["Eva", async () => evaTasks(snapshot)],
   ];
   for (const [name, routine] of routines) {
     const started = Date.now();
@@ -205,6 +334,14 @@ export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: 
     }
     runs.push({ result, durationMs: Date.now() - started });
   }
+  const lisStarted = Date.now();
+  let lis: AgentRunResult;
+  try {
+    lis = lisSummary(snapshot, runs.map((run) => run.result));
+  } catch {
+    lis = { agent: "Lis", task: "Resumo do dia", status: "erro", summary: "A rotina falhou nesta execução", items: [] };
+  }
+  runs.push({ result: lis, durationMs: Date.now() - lisStarted });
 
   const db = getFirebaseAdminDb();
   const batch = db.batch();
