@@ -1,0 +1,207 @@
+[
+ {
+  "img": "m1.jpg",
+  "inicio": 0,
+  "fim": 5.25,
+  "zoom": [
+   1.18,
+   1.0
+  ],
+  "pan": [
+   0.5,
+   0.55,
+   0.5,
+   0.5
+  ],
+  "clima": "leve",
+  "saturacao": 1.0
+ },
+ {
+  "img": "m2.jpg",
+  "inicio": 5.25,
+  "fim": 9.3,
+  "zoom": [
+   1.0,
+   1.14
+  ],
+  "pan": [
+   0.3,
+   0.5,
+   0.45,
+   0.45
+  ],
+  "clima": "leve",
+  "transicao": {
+   "tipo": "slideleft",
+   "dur": 0.35,
+   "borrar": true
+  }
+ },
+ {
+  "img": "m3.jpg",
+  "inicio": 9.3,
+  "fim": 15.5,
+  "zoom": [
+   1.25,
+   1.1
+  ],
+  "pan": [
+   0.5,
+   0.3,
+   0.5,
+   0.5
+  ],
+  "clima": "leve",
+  "transicao": {
+   "tipo": "zoomin",
+   "dur": 0.4
+  }
+ },
+ {
+  "img": "m3.jpg",
+  "inicio": 15.5,
+  "fim": 20.65,
+  "zoom": [
+   1.1,
+   1.3
+  ],
+  "pan": [
+   0.3,
+   0.6,
+   0.7,
+   0.6
+  ],
+  "clima": "leve",
+  "transicao": {
+   "tipo": "hblur",
+   "dur": 0.35
+  }
+ },
+ {
+  "img": "m5.jpg",
+  "inicio": 20.65,
+  "fim": 24.3,
+  "zoom": [
+   1.3,
+   1.0
+  ],
+  "pan": [
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "clima": "leve",
+  "transicao": {
+   "tipo": "slideup",
+   "dur": 0.35,
+   "borrar": true
+  }
+ },
+ {
+  "img": "m2.jpg",
+  "inicio": 24.3,
+  "fim": 28.0,
+  "zoom": [
+   1.5,
+   1.75
+  ],
+  "pan": [
+   0.35,
+   0.42,
+   0.38,
+   0.42
+  ],
+  "saturacao": 0.15,
+  "transicao": {
+   "tipo": "fadegrays",
+   "dur": 0.3,
+   "glitch": true
+  }
+ },
+ {
+  "img": "m4a.jpg",
+  "inicio": 28.0,
+  "fim": 29.75,
+  "zoom": [
+   1.0,
+   1.12
+  ],
+  "pan": [
+   0.5,
+   0.4,
+   0.55,
+   0.35
+  ],
+  "clima": "leve",
+  "saturacao": 1.05,
+  "transicao": {
+   "tipo": "circleopen",
+   "dur": 0.6
+  }
+ },
+ {
+  "img": "m4b.jpg",
+  "inicio": 29.75,
+  "fim": 33.45,
+  "zoom": [
+   1.15,
+   1.0
+  ],
+  "pan": [
+   0.6,
+   0.6,
+   0.5,
+   0.55
+  ],
+  "clima": "leve",
+  "saturacao": 1.08,
+  "transicao": {
+   "tipo": "slideleft",
+   "dur": 0.35,
+   "borrar": true
+  }
+ },
+ {
+  "img": "m4a.jpg",
+  "inicio": 33.45,
+  "fim": 40.4,
+  "zoom": [
+   1.25,
+   1.0
+  ],
+  "pan": [
+   0.45,
+   0.45,
+   0.5,
+   0.5
+  ],
+  "clima": "leve",
+  "saturacao": 1.05,
+  "transicao": {
+   "tipo": "fadewhite",
+   "dur": 0.4
+  }
+ },
+ {
+  "img": "m6.jpg",
+  "inicio": 40.4,
+  "fim": 51.0,
+  "zoom": [
+   1.0,
+   1.2
+  ],
+  "pan": [
+   0.5,
+   0.5,
+   0.5,
+   0.4
+  ],
+  "clima": "leve",
+  "transicao": {
+   "tipo": "slideright",
+   "dur": 0.35,
+   "borrar": true
+  }
+ }
+]

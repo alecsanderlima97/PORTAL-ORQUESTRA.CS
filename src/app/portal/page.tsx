@@ -108,8 +108,8 @@ function PortalSidebar() {
   return (
     <aside className="h-fit rounded-lg border border-zinc-200 bg-white p-3 shadow-sm">
       {items.map(([label, Icon], index) => (
-        label === "Plano e vencimento" ? (
-          <Link href="/portal/pagamentos" key={label} className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-50">
+        label === "Plano e vencimento" || label === "Suporte" ? (
+          <Link href={label === "Suporte" ? "/portal/suporte" : "/portal/pagamentos"} key={label} className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-50">
             <Icon className="size-4" />
             {label}
           </Link>
@@ -257,7 +257,7 @@ function PortalOverview({ snapshot, userName, userEmail }: { snapshot: TenantSna
                 <div className="flex items-center gap-2"><UserRound className="size-5 text-emerald-700" /><h2 className="font-semibold">Meu perfil</h2></div>
                 <dl className="mt-4 space-y-3 text-sm"><div><dt className="text-zinc-500">Nome</dt><dd className="mt-1 font-medium">{userName}</dd></div><div><dt className="text-zinc-500">Empresa</dt><dd className="mt-1 font-medium">{company.tradeName ?? company.legalName}</dd></div><div><dt className="text-zinc-500">E-mail</dt><dd className="mt-1 break-all font-medium">{userEmail}</dd></div></dl>
               </div>
-              <a href="mailto:orquestracs@gmail.com" className="flex h-10 w-full items-center justify-center rounded-md border border-zinc-200 text-sm font-semibold hover:bg-white">Solicitar suporte</a>
+              <Link href="/portal/suporte" className="flex h-10 w-full items-center justify-center rounded-md border border-zinc-200 text-sm font-semibold hover:bg-white">Abrir chamado</Link>
             </div>
           </div>
         </section>

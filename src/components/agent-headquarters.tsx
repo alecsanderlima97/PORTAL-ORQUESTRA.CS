@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, CloudRain, LocateFixed, Minus, Plus, ScanSearch } from "lucide-react";
 import styles from "./agent-headquarters.module.css";
@@ -19,10 +20,8 @@ type Agent = { name: string; role: string; task: string; mode: "pc" | "phone" | 
 type Dept = { name: string; summary: string; color: string; agents: Agent[] };
 
 const DEPTS: Dept[] = [
-  { name: "Recepção e formação", summary: "Agentes novos aprendem os processos antes de assumir um setor.", color: "#9fb2c8", agents: [
+  { name: "Recepção", summary: "Atende o rádio da sede, registra pedidos e confere os acessos.", color: "#9fb2c8", agents: [
     { name: "Bia", role: "Recepção", task: "Recebe pedidos e encaminha ao setor certo", mode: "pc", status: "Pedido recebido" },
-    { name: "Leo", role: "Em formação", task: "Aprende o fluxo de cobrança", mode: "pc", status: "Lição concluída" },
-    { name: "Mia", role: "Em formação", task: "Aprende o atendimento", mode: "phone", status: "Simulando ligação" },
     { name: "Gil", role: "Portaria", task: "Confere quem entrou em cada sistema, no Portal e nos sites", mode: "walk", status: "Acessos conferidos" },
   ] },
   { name: "Relacionamento", summary: "Acompanha cada cliente, responde dúvidas e cuida da satisfação.", color: "#5fae84", agents: [
@@ -46,10 +45,15 @@ const DEPTS: Dept[] = [
     { name: "Sol", role: "Propostas", task: "Monta propostas e orçamentos", mode: "pc", status: "Proposta em revisão" },
     { name: "Iara", role: "Processos", task: "Desenha fluxos de trabalho", mode: "meeting", status: "Fluxo desenhado" },
   ] },
-  { name: "Marketing e Instagram", summary: "Planeja, cria e agenda as publicações da marca.", color: "#c98aa4", agents: [
-    { name: "Nina", role: "Notícias", task: "Resume as notícias do setor", mode: "pc", status: "Resumo do dia" },
-    { name: "Lara", role: "Instagram", task: "Cria posts e legendas", mode: "pc", status: "Post em rascunho" },
-    { name: "Zeca", role: "Agenda", task: "Programa publicações", mode: "walk", status: "Agenda revisada" },
+  { name: "Marketing e Instagram", summary: "Estúdio de conteúdo: direção, roteiro, imagens, voz, edição e publicação dos reels.", color: "#c98aa4", agents: [
+    { name: "Rafa", role: "Direção", task: "Escolhe a história e revisa cada etapa", mode: "meeting", status: "Briefing pronto" },
+    { name: "Nina", role: "Roteiro", task: "Escreve a narração e a charge", mode: "pc", status: "Roteiro em revisão" },
+    { name: "Bel", role: "Design e animação", task: "Cena 3D, canvas e animações", mode: "meeting", status: "Cena renderizada" },
+    { name: "Caio", role: "Imagens", task: "Gera e recorta imagens com custo aprovado", mode: "pc", status: "Imagem conferida" },
+    { name: "Dante", role: "Narração", task: "Grava vozes e mede o tempo das palavras", mode: "phone", status: "Voz gravada" },
+    { name: "Lara", role: "Apresentação", task: "Personagens que falam com quem assiste", mode: "phone", status: "Chamada pronta" },
+    { name: "Beto", role: "Edição", task: "Monta, legenda e finaliza o reel", mode: "meeting", status: "Reel montado" },
+    { name: "Zeca", role: "Publicação", task: "Legenda, hashtags e agenda", mode: "walk", status: "Aguardando aprovação" },
   ] },
   { name: "Design e criação", summary: "Cria imagens, vídeos e telas na marca de cada cliente, sempre com o custo aprovado antes.", color: "#d08a5c", agents: [
     { name: "Íris", role: "Direção de arte", task: "Define cores, fontes e estilo de cada marca", mode: "meeting", status: "Guia de marca revisado" },
@@ -62,6 +66,8 @@ const DEPTS: Dept[] = [
     { name: "Eva", role: "Qualificação", task: "Avalia e prioriza leads", mode: "phone", status: "Lead avaliado" },
   ] },
 ];
+
+const MARKETING_FLOOR = 5;
 
 /* Área de cada andar na imagem da cidade (em % de 1280×720). Índice 0 = térreo. */
 const BUILDING = { left: 34.4, width: 32 };
@@ -143,12 +149,13 @@ const GOLD: Look = { kind: "protocol", metal: "brass" };
 const SILVER: Look = { kind: "protocol", metal: "silver" };
 const UTIL: Look = { kind: "utility" };
 const LOOKS: Record<string, Look> = {
-  Bia: H("long", "#e8bb92", "#8a4a22"), Leo: H("short", "#c68e64", "#1f1410", true), Mia: H("bun", "#8d5a3b", "#1f1410"), Gil: UTIL,
+  Bia: H("long", "#e8bb92", "#8a4a22"), Gil: UTIL,
   Davi: H("curly", "#7a4a2e", "#1a110c"), Ana: H("long", "#e8bb92", "#3b2a1e"), Rui: GOLD, Ema: H("long", "#f0c8a0", "#d9b15a"),
   Clara: H("long", "#e8bb92", "#5a3a22"), Otto: H("short", "#c68e64", "#2a1a12", true), Bento: GOLD,
   Kai: SILVER, Ivo: UTIL, Lis: H("bun", "#e8bb92", "#7a2f22"),
   Teo: H("short", "#f0c8a0", "#5a3a22"), Sol: H("curly", "#8d5a3b", "#1f1410"), Iara: H("long", "#c68e64", "#1f1410"),
   Nina: H("bun", "#8d5a3b", "#1f1410"), Lara: H("long", "#f0c8a0", "#3b2a1e"), Zeca: UTIL,
+  Rafa: H("short", "#c68e64", "#2a1a12", true), Bel: H("curly", "#e8bb92", "#7a2f22"), Caio: H("short", "#8d5a3b", "#1f1410"), Dante: SILVER, Beto: H("short", "#f0c8a0", "#5a3a22", true),
   "Íris": H("bun", "#e8bb92", "#c0743a"), Duda: H("long", "#c68e64", "#2a1a12"), Vini: H("short", "#8d5a3b", "#1f1410", true), Gabi: SILVER,
   Max: GOLD, Eva: H("long", "#8d5a3b", "#1f1410"),
 };
@@ -816,6 +823,7 @@ export function AgentHeadquarters({ report, live }: { report?: HeadquartersRepor
               <h2>{dept.name}</h2>
               <p className={styles.sub}>{floorLabel(selected)} · {dept.summary}</p>
               {report?.floors[selected] ? <FloorReportView data={report.floors[selected]} /> : null}
+              {selected === MARKETING_FLOOR ? <Link href="/central-admin/sede/marketing" className={styles.studioLink}>Abrir o estúdio: bancadas, pedidos e rádio</Link> : null}
               <h3 className={styles.sectionTitle}>Agentes</h3>
               {dept.agents.map((agent) => (
                 <div className={styles.agent} key={agent.name}>

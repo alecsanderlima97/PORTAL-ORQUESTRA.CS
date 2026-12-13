@@ -418,3 +418,18 @@
 .toneAlert { border-left-color: #b4463f !important; }
 .toneAlert i { background: #b4463f; }
 .toneNeutral i { background: #8a97a3; }
+
+.studioLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 8px 0 4px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #10243c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.studioLink:hover { background: #173044; }
+.studioLink:focus-visible { outline: 2px solid #8cccf2; outline-offset: 2px; }

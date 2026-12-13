@@ -112,5 +112,20 @@ service cloud.firestore {
       allow read: if activeProfile();
       allow create, update, delete: if false;
     }
+
+    // Pedidos do estúdio de marketing: lidos e gravados só pelo servidor (Admin SDK).
+    match /marketingPedidos/{orderId} {
+      allow read, write: if false;
+    }
+
+    // Pedidos dos andares da sede: só o servidor.
+    match /sedePedidos/{orderId} {
+      allow read, write: if false;
+    }
+
+    // Chamados de suporte: o servidor confere a empresa da sessão antes de ler ou gravar.
+    match /chamados/{ticketId} {
+      allow read, write: if false;
+    }
   }
 }

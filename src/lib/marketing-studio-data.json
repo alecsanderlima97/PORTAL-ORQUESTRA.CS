@@ -1,0 +1,242 @@
+{
+  "atualizadoEm": "2026-12-13",
+  "aprovados": [
+    {
+      "slug": "dragao",
+      "titulo": "O dragão dos recibos",
+      "data": "13/12/2026",
+      "duracao": "55",
+      "resumo": "Reel em 3D (Three.js) com visão em primeira pessoa, humor sobre burocracia. 55 s.",
+      "legenda": "Toda empresa tem um dragão. 🐉 Feito de recibo, nota fiscal e boleto vencido. E quando ruge, cospe multa.",
+      "origem": [
+        "Imagens: OpenAI gpt-image-2 (escritório, dragão, impressora, guarda-chuva, mão com pasta, lagartixa, gaveta com ovo), 13/12/2026, todas aprovadas na primeira geração. Recorte de fundo com rembg (MIT, ",
+        "3D: Three.js (MIT). Ícones: lucide-static (ISC). Trilha e efeitos: gerados por código (trilha.py, sfx_dragao.py, sfx.py).",
+        "Voz: Gemini TTS gemini-3.8-flash-tts, narrador Charon, funcionário Puck. Tempos: Vosk.",
+        "Roteiro original (banco de histórias, semente 25). Na charge, \"gaveta do RH\" virou \"arquivo morto\" para a piada ficar com a bagunça, não com um setor."
+      ],
+      "temVideo": true
+    },
+    {
+      "slug": "engrenagem",
+      "titulo": "A pequena engrenagem",
+      "data": "13/12/2026",
+      "duracao": "57,6",
+      "resumo": "Modelo de reel 100% em código: nenhuma imagem de IA, custo de imagem zero. Parábola, 57,6 s.",
+      "legenda": "Num relógio, não existe peça pequena. Na sua empresa também não. ⚙️ Atendimento, estoque, caixa, entrega: quando uma etapa para, tudo para.",
+      "origem": [
+        "Imagens: todas desenhadas por código (cena.js, canvas), 13/12/2026. Sem imagem de IA nem de banco.",
+        "Voz: Gemini TTS gemini-3.8-flash-tts, narrador Charon, gerente Puck. Tempos das palavras: Vosk (palavras_vosk.py).",
+        "Ícones: lucide-static (ISC). Sons: gerados por código (sfx.py: tique, rangido, clanc, carimbo etc.). Roteiro original (banco de histórias, semente 12)."
+      ],
+      "temVideo": true
+    },
+    {
+      "slug": "hugo-das-cavernas",
+      "titulo": "Hugo das Cavernas",
+      "data": "13/12/2026",
+      "duracao": "63",
+      "resumo": "Aprovado pelo dono em 13/12/2026 (\"ficou ótimo\"). Use como modelo de ritmo, tom e acabamento.",
+      "legenda": "Na tribo do Hugo, fazer fogo era trabalho de família. Irmão Ugo esfregava pedra. Primo Ugo esfregava pedra. O dia inteiro. 🔥 Até que apareceu uma coisa estranha na caverna…",
+      "origem": [],
+      "temVideo": true
+    },
+    {
+      "slug": "maestro",
+      "titulo": "O maestro",
+      "data": "13/12/2026",
+      "duracao": "59",
+      "resumo": "Reel em 3D (Three.js) com visão em primeira pessoa e quebra da quarta parede. 59 s.",
+      "legenda": "Parabéns: você é o maestro. 🎻 O problema? Cada setor tá tocando uma música diferente, e a plateia (seus clientes) já tá olhando o relógio.",
+      "origem": [
+        "Imagens: OpenAI gpt-image-2 (palco, plateia, quatro músicos, TI, maestro, mão), 13/12/2026. Três refeitas: TI com gente demais na cena; tuba e TI com o mesmo rosto do violinista. Recorte de fundo com ",
+        "3D: Three.js (MIT). Ícones: lucide-static (ISC). Trilha e efeitos: gerados por código (trilha.py, sfx.py).",
+        "Voz: Gemini TTS gemini-3.8-flash-tts, narrador Charon, maestro Algenib, TI Puck. Tempos: Vosk.",
+        "Roteiro original (banco de histórias, semente 3)."
+      ],
+      "temVideo": true
+    },
+    {
+      "slug": "mamute",
+      "titulo": "O mamute no carro",
+      "data": "13/12/2026",
+      "duracao": "53,6",
+      "resumo": "Modelo de reel com animação por código, transições e sons gerados. Humor absurdo, 53,6 s.",
+      "legenda": "Todo dia o Marcos leva o mamute pro trabalho. Ninguém estranha. O nome dele é Retrabalho: digita o mesmo pedido duas vezes, confere o que já foi conferido, some com o arquivo na hora H… e senta em cim",
+      "origem": [
+        "m1, m2: Figma generate_image (gemini-3.1-flash-image), 13/12/2026. Placa e logos de outras marcas no fundo do m1 borradas.",
+        "m3, m4a, m4b, m5, m6: OpenAI gpt-image-2 (edição com m1/m2 de referência para manter personagem), 13/12/2026. m4a refeita uma vez (anatomia). Texto embaralhado no chão do m6 borrado.",
+        "Voz: Gemini TTS gemini-3.8-flash-tts, narrador Charon, vizinho Puck. Tempos das palavras: Vosk (palavras_vosk.py).",
+        "Ícones: lucide-static (ISC). Sons: gerados por código (sfx.py). Roteiro original."
+      ],
+      "temVideo": true
+    },
+    {
+      "slug": "torre-de-babel",
+      "titulo": "Torre de Babel",
+      "data": "13/12/2026",
+      "duracao": "55",
+      "resumo": "Aprovado pelo dono em 13/12/2026 (\"ficou ótimo\"). Modelo de épico com charge ácida no final.",
+      "legenda": "A obra mais ambiciosa da história parou por um motivo simples: ninguém se entendia. 🏛️ Milhares de anos depois, muita empresa vive a mesma torre. Vendas numa língua, estoque em outra, financeiro em o",
+      "origem": [],
+      "temVideo": true
+    }
+  ],
+  "sementes": [
+    {
+      "n": 1,
+      "titulo": "A ponte de madeira",
+      "tema": "organização",
+      "status": "livre"
+    },
+    {
+      "n": 2,
+      "titulo": "A loja de duas portas",
+      "tema": "gestão",
+      "status": "livre"
+    },
+    {
+      "n": 3,
+      "titulo": "O maestro e os músicos",
+      "tema": "integração",
+      "status": "usada"
+    },
+    {
+      "n": 4,
+      "titulo": "O balde furado",
+      "tema": "financeiro",
+      "status": "livre"
+    },
+    {
+      "n": 5,
+      "titulo": "O mapa desatualizado",
+      "tema": "tecnologia",
+      "status": "livre"
+    },
+    {
+      "n": 6,
+      "titulo": "O cliente que voltou",
+      "tema": "atendimento",
+      "status": "livre"
+    },
+    {
+      "n": 7,
+      "titulo": "O relógio de areia",
+      "tema": "automação",
+      "status": "livre"
+    },
+    {
+      "n": 8,
+      "titulo": "A raposa e as uvas (empresa)",
+      "tema": "decisões",
+      "status": "livre"
+    },
+    {
+      "n": 9,
+      "titulo": "O bilhete perdido",
+      "tema": "ordem de serviço",
+      "status": "livre"
+    },
+    {
+      "n": 10,
+      "titulo": "O fantasma do estoque",
+      "tema": "estoque (mistério/humor)",
+      "status": "livre"
+    },
+    {
+      "n": 11,
+      "titulo": "O negócio que cresceu por fora",
+      "tema": "sátira",
+      "status": "livre"
+    },
+    {
+      "n": 12,
+      "titulo": "A pequena engrenagem",
+      "tema": "equipe",
+      "status": "usada"
+    },
+    {
+      "n": 13,
+      "titulo": "O cego e o elefante",
+      "tema": "visão do todo",
+      "status": "livre"
+    },
+    {
+      "n": 14,
+      "titulo": "O aprendiz de arqueiro",
+      "tema": "indicadores",
+      "status": "livre"
+    },
+    {
+      "n": 15,
+      "titulo": "A ponte que ninguém cuidava",
+      "tema": "manutenção preventiva",
+      "status": "livre"
+    },
+    {
+      "n": 16,
+      "titulo": "O mercador e os três livros-caixa",
+      "tema": "financeiro",
+      "status": "livre"
+    },
+    {
+      "n": 17,
+      "titulo": "A aldeia dos sinos",
+      "tema": "notificações e prioridade",
+      "status": "livre"
+    },
+    {
+      "n": 18,
+      "titulo": "A caravana sem mapa",
+      "tema": "processo e metas",
+      "status": "livre"
+    },
+    {
+      "n": 19,
+      "titulo": "O relojoeiro e a peça escondida",
+      "tema": "bastidores (variação da 12)",
+      "status": "livre"
+    },
+    {
+      "n": 20,
+      "titulo": "O pescador e a rede",
+      "tema": "preparação",
+      "status": "livre"
+    },
+    {
+      "n": 21,
+      "titulo": "A biblioteca sem catálogo",
+      "tema": "dados organizados",
+      "status": "livre"
+    },
+    {
+      "n": 22,
+      "titulo": "A cidade que apagava incêndios",
+      "tema": "causa raiz",
+      "status": "livre"
+    },
+    {
+      "n": 23,
+      "titulo": "A balança desregulada",
+      "tema": "dado incorreto",
+      "status": "livre"
+    },
+    {
+      "n": 24,
+      "titulo": "A porta que abria para dentro",
+      "tema": "rever o processo",
+      "status": "livre"
+    },
+    {
+      "n": 25,
+      "titulo": "O dragão dos recibos",
+      "tema": "burocracia (humor)",
+      "status": "usada"
+    },
+    {
+      "n": 26,
+      "titulo": "O jardineiro",
+      "tema": "cliente a cliente",
+      "status": "livre"
+    }
+  ]
+}
