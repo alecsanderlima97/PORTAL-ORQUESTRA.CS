@@ -117,5 +117,10 @@ service cloud.firestore {
     match /marketingPedidos/{orderId} {
       allow read, write: if false;
     }
+
+    // Pedidos dos andares da sede: só o servidor.
+    match /sedePedidos/{orderId} {
+      allow read, write: if false;
+    }
   }
 }

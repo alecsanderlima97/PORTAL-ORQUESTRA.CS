@@ -20,10 +20,8 @@ type Agent = { name: string; role: string; task: string; mode: "pc" | "phone" | 
 type Dept = { name: string; summary: string; color: string; agents: Agent[] };
 
 const DEPTS: Dept[] = [
-  { name: "Recepção e formação", summary: "Agentes novos aprendem os processos antes de assumir um setor.", color: "#9fb2c8", agents: [
+  { name: "Recepção", summary: "Atende o rádio da sede, registra pedidos e confere os acessos.", color: "#9fb2c8", agents: [
     { name: "Bia", role: "Recepção", task: "Recebe pedidos e encaminha ao setor certo", mode: "pc", status: "Pedido recebido" },
-    { name: "Leo", role: "Em formação", task: "Aprende o fluxo de cobrança", mode: "pc", status: "Lição concluída" },
-    { name: "Mia", role: "Em formação", task: "Aprende o atendimento", mode: "phone", status: "Simulando ligação" },
     { name: "Gil", role: "Portaria", task: "Confere quem entrou em cada sistema, no Portal e nos sites", mode: "walk", status: "Acessos conferidos" },
   ] },
   { name: "Relacionamento", summary: "Acompanha cada cliente, responde dúvidas e cuida da satisfação.", color: "#5fae84", agents: [
@@ -151,7 +149,7 @@ const GOLD: Look = { kind: "protocol", metal: "brass" };
 const SILVER: Look = { kind: "protocol", metal: "silver" };
 const UTIL: Look = { kind: "utility" };
 const LOOKS: Record<string, Look> = {
-  Bia: H("long", "#e8bb92", "#8a4a22"), Leo: H("short", "#c68e64", "#1f1410", true), Mia: H("bun", "#8d5a3b", "#1f1410"), Gil: UTIL,
+  Bia: H("long", "#e8bb92", "#8a4a22"), Gil: UTIL,
   Davi: H("curly", "#7a4a2e", "#1a110c"), Ana: H("long", "#e8bb92", "#3b2a1e"), Rui: GOLD, Ema: H("long", "#f0c8a0", "#d9b15a"),
   Clara: H("long", "#e8bb92", "#5a3a22"), Otto: H("short", "#c68e64", "#2a1a12", true), Bento: GOLD,
   Kai: SILVER, Ivo: UTIL, Lis: H("bun", "#e8bb92", "#7a2f22"),
