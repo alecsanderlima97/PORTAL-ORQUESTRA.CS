@@ -19,7 +19,7 @@ Sementes enviadas pela equipe (dez/2026) + toque criativo do agente: isca na 1ª
 | 9 | O bilhete perdido | ordem de serviço | livre |
 | 10 | O fantasma do estoque | estoque (mistério/humor) | livre |
 | 11 | O negócio que cresceu por fora | sátira | livre |
-| 12 | A pequena engrenagem | equipe | livre |
+| 12 | A pequena engrenagem | equipe | usada (13/12/2026, aprovados/engrenagem) |
 
 ---
 

@@ -38,6 +38,7 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
 - `aprovados/torre-de-babel/`: modelo de épico com charge ácida no final (duas vozes do Google: narrador seco e operário ingênuo).
 - `aprovados/mamute/`: modelo de humor absurdo com animação por código, transições, glitch na virada e sons gerados; configs prontas para copiar.
+- `aprovados/engrenagem/`: modelo 100% em código (canvas, sem imagem de IA): engrenagens animadas, câmera, tique-taque sincronizado e charge; `cena.js` serve de base para novos reels sem custo de imagem.
 
 ## Animação por código (sem custo)
 Para não ficar só em imagem parada: o que é falado aparece desenhado na tela, no tempo exato da palavra (tempos do `palavras.json`).
