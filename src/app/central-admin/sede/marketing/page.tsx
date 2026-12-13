@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ControlHeading, ControlShell } from "@/components/control-center";
 import { MarketingStudio } from "@/components/marketing-studio";
+import { instagramConfigured } from "@/lib/instagram";
 import { listMarketingOrders } from "@/lib/marketing-orders";
 import { requirePlatformAdmin } from "@/lib/session";
 
@@ -23,7 +24,7 @@ export default async function MarketingStudioPage() {
           description="Cada bancada com a sua parte da esteira de reels. Fale pelo rádio, faça pedidos e aprove ou recuse."
           action={<Link href="/central-admin/sede" className="inline-flex h-10 items-center rounded-md border border-[#cfd8e1] px-4 text-sm font-semibold text-[#10243c] hover:bg-[#eef2f6]">Voltar à sede</Link>}
         />
-        <MarketingStudio initialOrders={result.orders} loadError={result.loadError} />
+        <MarketingStudio initialOrders={result.orders} loadError={result.loadError} igReady={instagramConfigured()} />
       </div>
     </ControlShell>
   );

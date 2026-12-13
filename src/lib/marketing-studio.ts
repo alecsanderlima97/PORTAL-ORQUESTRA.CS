@@ -50,7 +50,7 @@ export const ORDER_KIND_LABEL: Record<OrderKind, string> = { reel: "Reel complet
 export type OrderStatus = "aguardando_aprovacao" | "na_fila" | "recusado" | "em_execucao" | "concluido";
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   aguardando_aprovacao: "Aguardando sua aprovação",
-  na_fila: "Aprovado · na fila, aguardando execução",
+  na_fila: "Aprovado · na fila, aguardando a sessão de produção",
   recusado: "Recusado",
   em_execucao: "Em execução",
   concluido: "Concluído",
@@ -69,6 +69,11 @@ export type MarketingOrder = {
   createdAt: string | null;
   createdBy: string;
   history: { at: string; by: string; action: string; note?: string }[];
+  /** Fase 2: progresso informado pela sessão de produção (0 a 100) e link da entrega. */
+  progress: number;
+  deliverableUrl: string | null;
+  /** Fase 3: publicação no Instagram (só depois do clique do administrador). */
+  publish: { status: "nao_publicado" | "processando" | "publicado" | "erro"; mediaId: string | null; at: string | null; error: string | null };
 };
 
 export function stationById(id: string) {

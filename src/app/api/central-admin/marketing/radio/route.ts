@@ -3,6 +3,7 @@ import { adminFromRequest } from "@/lib/admin-request";
 import { cleanText, createMarketingOrder, listMarketingOrders } from "@/lib/marketing-orders";
 import { ORDER_KINDS, ORDER_STATUS_LABEL, STATIONS, STUDIO_DATA, stationById, type MarketingOrder, type OrderKind, type StationId } from "@/lib/marketing-studio";
 import { clientIp, consumeRateLimit } from "@/lib/rate-limit";
+import { instagramConfigured } from "@/lib/instagram";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,7 @@ function contexto(orders: MarketingOrder[]) {
   const pedidos = orders.slice(0, 15).map((o) => `#${o.id.slice(0, 6)} "${o.title}" → ${o.station}, ${ORDER_STATUS_LABEL[o.status]}`).join("\n") || "nenhum";
   const aprovados = STUDIO_DATA.aprovados.map((a) => `${a.titulo} (${a.data ?? "sem data"})`).join("; ");
   const livres = STUDIO_DATA.sementes.filter((s) => s.status === "livre").slice(0, 10).map((s) => s.titulo).join("; ");
-  return `Bancadas:\n${bancadas}\n\nPedidos recentes:\n${pedidos}\n\nReels aprovados: ${aprovados}\nPróximas histórias livres: ${livres}\nPublicação automática no Instagram: ainda não ligada. Execução automática dos pedidos: ainda não ligada (pedido aprovado fica na fila).`;
+  return `Bancadas:\n${bancadas}\n\nPedidos recentes:\n${pedidos}\n\nReels aprovados: ${aprovados}\nPróximas histórias livres: ${livres}\nPublicação no Instagram: ${instagramConfigured() ? "configurada, só com o clique do dono" : "não configurada"}. Execução: feita pela sessão de produção, que informa o andamento (pedido aprovado fica na fila até ela começar).`;
 }
 
 async function interpretarIA(texto: string, orders: MarketingOrder[]): Promise<Intent | null> {

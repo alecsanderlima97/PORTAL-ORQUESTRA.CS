@@ -272,7 +272,69 @@ function Aprovacoes({ orders, onDone }: { orders: MarketingOrder[]; onDone: () =
   );
 }
 
-export function MarketingStudio({ initialOrders, loadError }: { initialOrders: MarketingOrder[]; loadError: boolean }) {
+function Entregas({ orders, igReady, onDone }: { orders: MarketingOrder[]; igReady: boolean; onDone: () => void }) {
+  const lista = orders.filter((o) => o.status === "na_fila" || o.status === "em_execucao" || o.status === "concluido").slice(0, 12);
+  const [legenda, setLegenda] = useState<Record<string, string>>({});
+  const [confirmar, setConfirmar] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<Record<string, { ok: boolean; text: string }>>({});
+  async function publicar(o: MarketingOrder) {
+    setBusy(o.id);
+    try {
+      const r = await post<{ message: string }>(`/api/central-admin/marketing/pedidos/${o.id}/publicar`, { caption: legenda[o.id] ?? "", confirm: true });
+      setMsg((m) => ({ ...m, [o.id]: { ok: true, text: r.message } })); setConfirmar(null); onDone();
+    } catch (e) { setMsg((m) => ({ ...m, [o.id]: { ok: false, text: e instanceof Error ? e.message : "Falha ao publicar." } })); } finally { setBusy(null); }
+  }
+  return (
+    <section aria-label="Execução e entregas" className="rounded-[14px] border border-[#d9e0e8] bg-white p-4 md:p-5">
+      <h2 className="text-[15px] font-semibold text-[#17212b]">Execução e entregas</h2>
+      <p className="mt-0.5 text-xs text-[#7a8792]">O andamento vem da sessão de produção (worker autenticado). Publicar no Instagram só acontece com o seu clique{igReady ? "." : "; a publicação ainda não está configurada no servidor."}</p>
+      {lista.length === 0 ? <p className="mt-3 text-sm text-[#5d6b77]">Nenhum pedido aprovado ainda.</p> : null}
+      <ul className="mt-3 space-y-3">
+        {lista.map((o) => (
+          <li key={o.id} className="rounded-lg border border-[#e3e8ee] p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
+              <span className="min-w-0 break-words text-sm font-medium text-[#17212b]">{o.title}</span>
+            </div>
+            {o.status !== "na_fila" ? (
+              <div className="mt-2">
+                <div className="h-2 overflow-hidden rounded-full bg-[#e9eef3]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={o.progress} aria-label={`Andamento de ${o.title}`}>
+                  <div className="h-full bg-[#3e8a5f]" style={{ width: `${o.progress}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-[#5d6b77]">{o.progress}% informado pela produção</p>
+              </div>
+            ) : null}
+            {o.deliverableUrl ? <a href={o.deliverableUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block break-all text-xs font-medium text-[#2f5d8a] underline">Abrir entrega</a> : null}
+            {o.publish.status === "publicado" ? <p className="mt-1 text-xs font-semibold text-[#2c6a47]">Publicado no Instagram {when(o.publish.at)}</p> : null}
+            {o.publish.status === "erro" && o.publish.error ? <p className="mt-1 text-xs text-[#8a2f28]">Última tentativa: {o.publish.error}</p> : null}
+            {o.status === "concluido" && o.deliverableUrl && o.publish.status !== "publicado" && igReady ? (
+              <div className="mt-2 space-y-2">
+                <label className="block text-xs font-medium text-[#3a4855]">Legenda do post
+                  <textarea maxLength={2200} rows={3} value={legenda[o.id] ?? ""} onChange={(e) => setLegenda((l) => ({ ...l, [o.id]: e.target.value }))} className="mt-1 w-full rounded-md border border-[#cfd8e1] px-2 py-1.5 text-sm" />
+                </label>
+                {o.publish.status === "processando" ? <p className="text-xs text-[#7a5410]">O Instagram está processando. Publicar de novo conclui com a legenda já enviada.</p> : null}
+                {confirmar === o.id ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy === o.id} onClick={() => publicar(o)} className="inline-flex h-9 items-center gap-1 rounded-md bg-[#b4463f] px-3 text-xs font-semibold text-white disabled:opacity-50">
+                      {busy === o.id ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}Confirmar: publicar agora
+                    </button>
+                    <button type="button" onClick={() => setConfirmar(null)} className="inline-flex h-9 items-center rounded-md border border-[#cfd8e1] px-3 text-xs">Cancelar</button>
+                  </div>
+                ) : (
+                  <button type="button" disabled={(legenda[o.id] ?? "").trim().length < 3 && o.publish.status !== "processando"} onClick={() => setConfirmar(o.id)} className="inline-flex h-9 items-center rounded-md bg-[#17324d] px-3 text-xs font-semibold text-white disabled:opacity-50">Publicar no Instagram</button>
+                )}
+              </div>
+            ) : null}
+            {msg[o.id] ? <p role={msg[o.id].ok ? "status" : "alert"} className={`mt-1 text-xs ${msg[o.id].ok ? "text-[#2c6a47]" : "text-[#8a2f28]"}`}>{msg[o.id].text}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function MarketingStudio({ initialOrders, loadError, igReady }: { initialOrders: MarketingOrder[]; loadError: boolean; igReady: boolean }) {
   const [orders, setOrders] = useState(initialOrders);
   const [open, setOpen] = useState<StationId | null>(null);
   const [erro, setErro] = useState(loadError);
@@ -313,8 +375,10 @@ export function MarketingStudio({ initialOrders, loadError }: { initialOrders: M
             );
           })}
         </ol>
-        <p className="mt-3 text-xs text-[#7a8792]">Pedido aprovado entra na fila. A execução automática (fase 2) e a publicação no Instagram (fase 3) ainda não estão ligadas: hoje quem executa é a sessão de produção, e a tela não finge progresso.</p>
+        <p className="mt-3 text-xs text-[#7a8792]">Pedido aprovado entra na fila. Quem executa é a sessão de produção, que informa o andamento por um canal autenticado; a tela só mostra o que ela informou.</p>
       </section>
+
+      <Entregas orders={orders} igReady={igReady} onDone={recarregar} />
 
       <section aria-label="Bancadas">
         <h2 className="mb-2 text-[15px] font-semibold text-[#17212b]">Bancadas</h2>
