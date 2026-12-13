@@ -122,5 +122,10 @@ service cloud.firestore {
     match /sedePedidos/{orderId} {
       allow read, write: if false;
     }
+
+    // Chamados de suporte: o servidor confere a empresa da sessão antes de ler ou gravar.
+    match /chamados/{ticketId} {
+      allow read, write: if false;
+    }
   }
 }

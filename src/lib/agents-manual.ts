@@ -13,7 +13,7 @@ export const AGENTS_MANUAL: ManualAgent[] = [
   { name: "Bia", floor: "Recepção", role: "Recepção", kind: "real", does: "Atende o rádio da sede: responde com o último resultado das rotinas e registra pedidos no andar certo.", source: "Rádio da sede (IA da OpenAI se houver chave; regras por palavra-chave sem ela)" },
   { name: "Gil", floor: "Recepção", role: "Portaria", kind: "real", does: "Confere quem entrou em cada sistema, no Portal e nos sites.", source: "Registros de acesso do Portal" },
   { name: "Davi", floor: "Relacionamento", role: "Carteira de clientes", kind: "real", does: "Aponta clientes ativos sem sistema ativo e sistemas ativos sem cliente.", source: "Cadastro de empresas e serviços" },
-  { name: "Ana", floor: "Relacionamento", role: "Suporte", kind: "sob_demanda", does: "Responde clientes. Canal de chamados no portal em construção.", source: "Contato direto" },
+  { name: "Ana", floor: "Relacionamento", role: "Suporte", kind: "real", does: "Recebe os chamados abertos pelos clientes no portal e separa os que estão sem resposta.", source: "Chamados do Portal" },
   { name: "Rui", floor: "Relacionamento", role: "Pós-venda", kind: "real", does: "Separa clientes com sistema sem uso há mais de 14 dias para contato.", source: "Uso registrado de cada sistema" },
   { name: "Ema", floor: "Relacionamento", role: "E-mails", kind: "depende_config", does: "Lê (somente leitura) a caixa de entrada e conta mensagens não lidas por assunto. Não guarda o conteúdo.", source: "Gmail, quando as credenciais forem configuradas no servidor" },
   { name: "Clara", floor: "Financeiro", role: "Cobrança", kind: "real", does: "Separa as mensalidades que vencem em até 5 dias.", source: "Cobranças registradas" },

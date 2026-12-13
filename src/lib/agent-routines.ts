@@ -8,10 +8,11 @@ import { getSiteVisits } from "@/lib/site-visits";
 import { getControlSnapshot } from "@/lib/control-center";
 import { getFirebaseAdminDb } from "@/lib/firebase-admin";
 import { deployedProjects } from "@/lib/portal-data";
+import { listAllTickets } from "@/lib/tickets";
 import type { ControlSnapshot } from "@/lib/platform-types";
 
 /**
- * Rotinas reais dos agentes da sede (Ivo, Kai, Clara, Bento, Gil, Otto, Davi, Rui, Max, Eva e Lis).
+ * Rotinas reais dos agentes da sede (Ivo, Kai, Clara, Bento, Gil, Otto, Davi, Ana, Rui, Max, Eva e Lis).
  * Só leem dados e registram o resultado:
  * nenhuma rotina envia mensagem, cobra ou bloqueia acesso.
  */
@@ -308,6 +309,22 @@ function lisSummary(snapshot: ControlSnapshot, others: AgentRunResult[]): AgentR
   };
 }
 
+/** Ana: chamados abertos pelos clientes que estão esperando resposta da equipe. Só conta, não responde. */
+async function anaTickets(): Promise<AgentRunResult> {
+  const tickets = await listAllTickets(200);
+  const waiting = tickets.filter((t) => t.status === "aberto" && t.lastFrom === "cliente");
+  const hours = (iso: string | null) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 3_600_000) : 0);
+  const late = waiting.filter((t) => hours(t.updatedAt) >= 24);
+  const answered = tickets.filter((t) => t.status === "respondido").length;
+  return {
+    agent: "Ana",
+    task: "Separar chamados dos clientes sem resposta",
+    status: late.length ? "atencao" : "ok",
+    summary: tickets.length ? `${waiting.length} chamado(s) aguardando a equipe${late.length ? `, ${late.length} há mais de 24 h` : ""} · ${answered} respondido(s)` : "Nenhum chamado aberto pelos clientes",
+    items: waiting.slice(0, 10).map((t) => ({ label: t.companyName || "Empresa", detail: `${t.subject} · há ${hours(t.updatedAt)} h`, tone: hours(t.updatedAt) >= 24 ? "alerta" : "atencao" })),
+  };
+}
+
 export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: string | null) {
   const snapshot = await getControlSnapshot();
   const runs: Array<{ result: AgentRunResult; durationMs: number }> = [];
@@ -320,6 +337,7 @@ export async function runAgentRoutines(trigger: "cron" | "manual", actorUserId: 
     ["Gil", () => gilAccess(snapshot)],
     ["Otto", async () => ottoPayments(snapshot)],
     ["Davi", async () => daviPortfolio(snapshot)],
+    ["Ana", anaTickets],
     ["Rui", async () => ruiIdle(snapshot)],
     ["Max", async () => maxPipeline(snapshot)],
     ["Eva", async () => evaTasks(snapshot)],

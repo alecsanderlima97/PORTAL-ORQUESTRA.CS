@@ -23,7 +23,7 @@ export default async function AgentHeadquartersPage() {
   return (
     <ControlShell activePath="/central-admin/sede">
       <div className="space-y-5">
-        <ControlHeading eyebrow="Agentes" title="Sede dos agentes" description="Um andar por departamento. Clique em um andar para ver o relatório e os agentes trabalhando." action={<div className="flex flex-wrap gap-2"><Link href="/central-admin/sede/manual" className="inline-flex h-10 items-center rounded-md border border-[#cfd8e1] bg-white px-3 text-sm font-medium text-[#17324d]">Manual dos agentes</Link><RunAgentsButton /></div>} />
+        <ControlHeading eyebrow="Agentes" title="Sede dos agentes" description="Um andar por departamento. Clique em um andar para ver o relatório e os agentes trabalhando." action={<div className="flex flex-wrap gap-2"><Link href="/central-admin/sede/chamados" className="inline-flex h-10 items-center rounded-md border border-[#cfd8e1] bg-white px-3 text-sm font-medium text-[#17324d]">Chamados</Link><Link href="/central-admin/sede/manual" className="inline-flex h-10 items-center rounded-md border border-[#cfd8e1] bg-white px-3 text-sm font-medium text-[#17324d]">Manual dos agentes</Link><RunAgentsButton /></div>} />
         <MorningBriefing report={report} />
         <SedeDesk initialOrders={hq.orders} loadError={hq.loadError} />
         <AgentHeadquarters report={report} live={live} />
