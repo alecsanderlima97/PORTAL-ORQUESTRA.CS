@@ -26,6 +26,12 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - A Orquestra.cs pode ser a surpresa do final, de forma leve e bem-humorada, sem virar anúncio.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
+## Estilo conforme a história
+O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror, mistério com clima de mistério, jogo em formato de jogo, parábola oriental com cenário oriental, humor com traço leve. Imagem, roteiro e voz precisam conversar.
+
+## Personagem falando (técnica de animação limitada)
+`python3 marketing/reels/falar.py <pasta>` — imagem parada com a boca mexendo no ritmo da voz (fechada, meio aberta, aberta), luz oscilando, partículas e zoom lento. Pasta com `voz.mp3`, `palavras.json` e `fala.json` (`img`, `crop` [x, y, w, h] e `boca` [x, y, largura] no recorte). A boca desenhada combina com ilustração; para foto realista, gerar duas versões da mesma imagem (boca fechada e aberta) e alternar.
+
 ## Ferramentas (sempre ter alternativa)
 Se uma acabar os créditos, passar para a próxima. Nunca ficar sem vídeo por falta de ferramenta.
 
