@@ -30,6 +30,9 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 ## Estilo conforme a história
 O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror, mistério com clima de mistério, jogo em formato de jogo, parábola oriental com cenário oriental, humor com traço leve. Imagem, roteiro e voz precisam conversar.
 
+## Banco de histórias
+`roteiros/banco-de-historias.md`: sementes de roteiro com toque criativo (isca, virada, animação e charge). Ao usar uma, marcar como usada.
+
 ## Referências aprovadas
 
 - `aprovados/hugo-das-cavernas/`: modelo de ritmo e acabamento (personagem abre e fecha, narrador no meio, piada depois da chamada, fagulhas em todas as cenas, tela final curta com movimento).
