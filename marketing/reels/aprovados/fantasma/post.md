@@ -5,6 +5,6 @@ O detetive ficou de tocaia, puxou o lençol do fantasma… e era o dono, de pija
 
 Nem todo mistério precisa de detetive. Às vezes, precisa de registro no momento certo.
 
-Qual é o fantasma da sua empresa? O estoque da sua empresa bate com o sistema? Conta aqui nos comentários.
+Qual é o fantasma da sua empresa? Conta aqui nos comentários.
 
 #controledeestoque #gestaoempresarial #pequenasempresas #empreendedorismo #processos #organizacao #varejo #humorcorporativo
