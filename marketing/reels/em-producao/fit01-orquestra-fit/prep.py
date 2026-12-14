@@ -14,7 +14,9 @@ for k, txt in F:
     tx = txt.split(); a = [norm(x) for x in tx]; b = [norm(w["word"]) for w in ws]
     res = [None] * len(tx)
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag in ("equal", "replace") and j2 > j1:
+        if tag == "equal":
+            for q in range(i2 - i1): res[i1 + q] = [tx[i1 + q], ws[j1 + q]["start"], ws[j1 + q]["end"]]
+        elif tag == "replace" and j2 > j1:
             t0, t1 = ws[j1]["start"], ws[j2 - 1]["end"]; n = i2 - i1
             for q in range(n): res[i1 + q] = [tx[i1 + q], t0 + (t1 - t0) * q / n, t0 + (t1 - t0) * (q + 1) / n]
     for i in range(len(res)):
