@@ -1,4 +1,4 @@
-# PC-01: O mapa do gabinete (em produção)
+# PC-01: O mapa do gabinete
 
 Piloto da série "Por dentro do PC" (roteiro em `roteiros/series-tecnicas.md`). 3D em código, estilo jogo: o gabinete abre, as peças explodem e encaixam, um cursor clica em cada peça e ela vem para a frente com uma ficha ("PEÇA DESCOBERTA x/6"). No fim, menu "Escolha o próximo nível".
 
@@ -6,7 +6,7 @@ Piloto da série "Por dentro do PC" (roteiro em `roteiros/series-tecnicas.md`). 
 - Voz: Gemini TTS `gemini-3.8-flash-tts`, narrador Charon, 14/12/2026, uma chamada (`req.json`). Cortada por fala e conferida com transcrição (whisper-1).
 - Trilha (`trilha.py`) e efeitos (`sfx.py`) gerados por código. Sem imagem de IA.
 - Duração: 42,8 s com a tela final. 1080x1920.
-- Status: aguardando aprovação. Não publicado.
+- Status: aprovado em 14/12/2026. Não publicado.
 
 ## Como remontar
 1. Pasta de trabalho com `node_modules/three` (0.147), `falas.txt`, `voz/` (t_*.wav e w_*.json) e `R/`.
