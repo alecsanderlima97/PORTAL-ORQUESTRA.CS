@@ -1,4 +1,6 @@
-# AUTO-01: Por dentro do Orquestra Auto Detail (em produção)
+# AUTO-01: Por dentro do Orquestra Auto Detail (em observação)
+
+> Status 14/12/2026: em observação. Vídeo e telas ok, mas a voz não foi aprovada (onyx sonolenta, echo também não ficou boa). Refazer só a voz quando houver crédito de TTS; o resto do pipeline é reaproveitado.
 
 Quarto episódio da série "Por dentro dos sistemas", no estilo jogo 3D. Do celular sai um item 3D por módulo: borrifador e boina de polimento; folha de orçamento com balão do WhatsApp; calendário; carro; prancheta da ordem de serviço; sino; frascos e moedas. Cada item vem com a ficha "MÓDULO n/7". No fim aparece o menu "Escolha o próximo sistema".
 
