@@ -1,4 +1,4 @@
-# BLEND-01: Por dentro do Orquestra Blend (em produção)
+# BLEND-01: Por dentro do Orquestra Blend
 
 Segundo episódio da série "Por dentro dos sistemas", no estilo jogo 3D: celular no centro; a cada módulo sai um item 3D da tela (garrafa com dosador, mesa com comanda, campainha de pedido, copão em camadas, moedas com nota de compra, roleta de prêmios, TV) e aparece a ficha "MÓDULO n/7". No fim, menu "Escolha o próximo sistema".
 
@@ -18,7 +18,7 @@ As telas do celular e da TV são ilustrações simplificadas, sem dados de clien
 - Voz: Gemini TTS `gemini-3.8-flash-tts`, narrador Charon, 14/12/2026 (`req.json`). Cortada por fala (`split.py`) e conferida com transcrição (whisper-1).
 - Trilha (`trilha.py`) e efeitos (`sfx.py`) gerados por código.
 - Duração: 52,7 s com a tela final. 1080x1920. −15,3 LUFS.
-- Status: aguardando aprovação. Não publicado.
+- Status: aprovado em 14/12/2026. Não publicado.
 
 ## Como remontar
 1. Pasta de trabalho com `node_modules/three` (0.147), `falas.txt`, `voz/` (t_*.wav e w_*.json) e `R/`.
