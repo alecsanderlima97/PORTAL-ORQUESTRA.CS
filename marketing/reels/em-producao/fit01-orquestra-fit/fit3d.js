@@ -306,11 +306,11 @@ window.render=(t)=>{
   // menu final: escolha o próximo sistema
   if(t>o.n9-.2){ const a=cl((t-o.n9+.2)/.4); X.save(); X.globalAlpha=a; X.textAlign='center';
     X.font='800 46px Inter, sans-serif'; X.fillStyle=NEON; X.fillText('ESCOLHA O PRÓXIMO SISTEMA',W/2,372);
-    const ops=['ORQUESTRA ONE','ORQUESTRA HUB','FACE ID','AUTO DETAIL','BLEND','TRANSGESTÃO'];
-    const sel=Math.floor(Math.max(0,t-o.n9-.3)/.55)%6;
-    ops.forEach((s,i)=>{ const cx=W/2+((i%3)-1)*318, cy=420+Math.floor(i/3)*112; const ap=eob((t-o.n9-i*.07)/.35); X.save(); X.translate(cx,cy+48); X.scale(ap,ap);
+    const ops=['ORQUESTRA ONE','ORQUESTRA HUB','FACE ID','AUTO DETAIL','ORQUESTRA BLEND','ORQUESTRA STUDIO','TRANSGESTÃO'];
+    const sel=Math.floor(Math.max(0,t-o.n9-.3)/.55)%ops.length;
+    ops.forEach((s,i)=>{ const row=Math.floor(i/3), nr=row<2?3:ops.length-6; const cx=W/2+((i%3)-(nr-1)/2)*318, cy=420+row*112; const ap=eob((t-o.n9-i*.07)/.35); X.save(); X.translate(cx,cy+48); X.scale(ap,ap);
       X.fillStyle=i===sel?'rgba(242,233,78,.25)':'rgba(12,13,14,.88)'; rr(-146,-46,292,92,18); X.fill(); X.strokeStyle=i===sel?'#fff':NEON; X.lineWidth=i===sel?5:3; X.stroke();
-      X.font='700 30px Inter, sans-serif'; X.fillStyle='#fff'; X.fillText(s,0,11); X.restore(); });
+      X.font=(s.length>14?'700 27px':'700 30px')+' Inter, sans-serif'; X.fillStyle='#fff'; X.fillText(s,0,11); X.restore(); });
     X.restore(); }
   cursor(t);
   const vg=X.createRadialGradient(W/2,H*.45,H*.28,W/2,H*.5,H*.82); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)'); X.fillStyle=vg; X.fillRect(0,0,W,H);
