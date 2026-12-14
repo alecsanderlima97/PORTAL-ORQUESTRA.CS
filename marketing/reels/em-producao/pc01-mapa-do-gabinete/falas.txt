@@ -1,0 +1,8 @@
+n1	Você usa todo dia, mas já viu o que tem aqui dentro?
+n2	Esta é a placa-mãe. Tudo se conecta nela.
+n3	O processador é o cérebro: ele faz as contas.
+n4	A memória RAM é a mesa de trabalho: guarda o que está aberto agora.
+n5	O SSD, ou o HD, é o armário: guarda tudo, mesmo com o computador desligado.
+n6	A placa de vídeo desenha a imagem que aparece na tela.
+n7	E a fonte transforma a energia da tomada no que cada peça precisa.
+n8	Qual peça você quer ver por dentro no próximo vídeo? Comenta aí e segue pra mais.
