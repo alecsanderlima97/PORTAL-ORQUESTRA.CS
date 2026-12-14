@@ -1,0 +1,9 @@
+n1	Como funciona um app de academia por dentro? Este é o Orquestra Fit.
+n2	Ele tem três áreas: gestão, professor e aluno. Cada um vê só o que é seu.
+n3	O professor monta a ficha: aquecimento, força por grupo muscular, cardio e finalização, com exercício em GIF.
+n4	O aluno abre o treino no celular, inicia cada exercício e registra a carga e as séries.
+n5	Na avaliação física ficam peso, gordura corporal e medidas, para acompanhar a evolução.
+n6	A agenda mostra as aulas, com reserva e, quando a turma enche, lista de espera.
+n7	A gestão cuida das mensalidades, das contas a pagar e do estoque, com venda no balcão.
+n8	E na recepção, um quiosque mostra o treino, e um QR code abre o app no celular.
+n9	Qual sistema você quer ver por dentro no próximo vídeo? Comenta aí e segue pra mais.
