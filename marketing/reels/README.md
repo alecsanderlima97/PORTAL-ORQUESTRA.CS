@@ -28,6 +28,15 @@ Objetivo: ganhar seguidores com histórias curtas. A Orquestra.cs aparece de lev
 - **Limites da sátira**: rir da situação, nunca de uma pessoa ou grupo. Só arquétipos genéricos ("o gerente", "o TI", "o concorrente"), sem empresa, marca, pessoa real ou cliente identificável. Nada sobre gênero, raça, religião, origem, deficiência, idade ou classe. Sem acusar concorrente nem dizer que um setor ou profissão é incompetente; a piada é com o processo bagunçado. Na dúvida, deixa a charge mais leve.
 - Formato padrão: imagens com movimento (barato). Vídeo gerado por IA só com custo aprovado antes, de preferência só na cena de abertura.
 
+## Padrão de qualidade (regra)
+Vale para todo vídeo com computação gráfica feita em código ou 3D. Se não atingir o padrão, não entrega.
+- **Personagens detalhados**: rosto (olhos, sobrancelha, boca), roupa, acessórios que combinem com a história. Nada de boneco de formas primitivas.
+- **Animação natural**: braços e pernas articulados nos ombros e quadris, peso no movimento, objetos presos na mão.
+- **Cenário com textura e luz**: nada de superfície lisa estourada (branco) ou escura demais.
+- **Coerência com o tema**: se a história passa por um lugar real (ex.: dentro da Terra), mostrar o que existe lá (camadas, materiais, cores).
+- **Texto nunca cobre rosto nem a ação principal**.
+- **Conferência antes de entregar**: grade de quadros de todas as cenas, duração e volume (LUFS) medidos.
+
 ## Estilo conforme a história
 O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror, mistério com clima de mistério, jogo em formato de jogo, parábola oriental com cenário oriental, humor com traço leve. Imagem, roteiro e voz precisam conversar.
 
