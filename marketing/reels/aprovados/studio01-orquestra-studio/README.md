@@ -1,4 +1,4 @@
-# STUDIO-01: Por dentro do Orquestra Studio (em produção)
+# STUDIO-01: Por dentro do Orquestra Studio
 
 Terceiro episódio da série "Por dentro dos sistemas", no estilo jogo 3D. Do celular sai um item 3D por módulo: esmalte, tesoura e pente; calendário; balão de mensagem; sino; prancheta de anamnese; potes e moedas; cadeira de salão. Cada item vem com a ficha "MÓDULO n/7". No fim aparece o menu "Escolha o próximo sistema".
 
@@ -18,7 +18,7 @@ Os nichos citados (cílios, sobrancelha, unhas, estética, barbearia) vêm da de
 - Voz: Gemini TTS `gemini-3.8-flash-tts`, narrador Charon, 14/12/2026 (`req.json`). O narrador pronuncia "Studio" como "estúdio". Cortada por fala (`split.py`) e conferida com transcrição (whisper-1 e gpt-4o-transcribe).
 - Trilha (`trilha.py`) e efeitos (`sfx.py`) gerados por código.
 - Duração: 66,6 s com a tela final. 1080x1920. −16,1 LUFS.
-- Status: aguardando aprovação. Não publicado.
+- Status: aprovado em 14/12/2026. Não publicado.
 
 ## Como remontar
 1. Pasta de trabalho com `node_modules/three` (0.147), `falas.txt`, `voz/` (t_*.wav e w_*.json) e `R/`.
