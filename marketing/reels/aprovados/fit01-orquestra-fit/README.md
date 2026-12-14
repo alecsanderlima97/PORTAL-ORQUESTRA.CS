@@ -1,4 +1,4 @@
-# FIT-01: Por dentro do Orquestra Fit (em produção)
+# FIT-01: Por dentro do Orquestra Fit
 
 Primeiro episódio da série "Por dentro dos sistemas" (sistemas reais da Orquestra.cs), no mesmo estilo de jogo 3D do PC-01: um celular no centro; a cada módulo sai um item 3D da tela (halter, cronômetro, balança, calendário, moedas, quiosque) e aparece a ficha "MÓDULO n/6". No fim, menu "Escolha o próximo sistema".
 
@@ -19,7 +19,7 @@ As telas do celular são ilustrações simplificadas das telas reais, sem dados 
 - Voz: Gemini TTS `gemini-3.8-flash-tts`, narrador Charon, 14/12/2026 (`req.json`; a fala da agenda foi regravada em `req_n6.json` porque "lota" saía pouco clara). Cortada por fala (`split.py`) e conferida com transcrição (whisper-1).
 - Trilha (`trilha.py`) e efeitos (`sfx.py`) gerados por código.
 - Duração: 60 s com a tela final. 1080x1920. −16 LUFS.
-- Status: aguardando aprovação. Não publicado.
+- Status: aprovado em 14/12/2026. Não publicado.
 
 ## Como remontar
 1. Pasta de trabalho com `node_modules/three` (0.147), `falas.txt`, `voz/` (t_*.wav e w_*.json) e `R/`.
