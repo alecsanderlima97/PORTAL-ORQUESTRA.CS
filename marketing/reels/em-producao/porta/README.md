@@ -20,3 +20,7 @@ Pasta de trabalho com `img/` (recortes `*_cut.png` via rembg isnet-general-use),
 - Voz: OpenAI `gpt-4o-mini-tts` (narrador onyx, dono ash), 14/12/2026. Tempos das palavras: OpenAI `whisper-1`, alinhados ao texto do roteiro.
 - Trilha e efeitos: gerados por código. Ícones: lucide-static (ISC).
 - Custo aproximado: imagens ≈ US$ 0,80 (16 gerações), voz e transcrição < US$ 0,05.
+
+## Voz (v2, 14/12/2026)
+
+Voz refeita com Gemini TTS (`gemini-3.8-flash-tts`, Google AI Studio, plano gratuito), uma chamada multi-voz: Narrador = Charon, Dono = Puck. Pedido em `gem/req.json`. O áudio foi cortado por fala e conferido com transcrição (whisper-1). Duração final: 55,2 s.
