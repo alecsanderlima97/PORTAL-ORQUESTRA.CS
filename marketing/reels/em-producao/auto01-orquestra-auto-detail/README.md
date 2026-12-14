@@ -15,9 +15,9 @@ As telas são ilustrações simplificadas, sem dados de clientes, sem valores e 
 
 ## Origem da mídia
 - 3D e telas: Three.js (MIT), tudo desenhado em código (`auto3d.js`). Sem imagem de IA. Cores verde-oliva do app.
-- Voz: OpenAI TTS `gpt-4o-mini-tts`, voz onyx, 14/12/2026 (`oreq.json`). Voz diferente dos outros episódios (cota do Gemini esgotada no dia). Cortada por fala (`split.py`) e conferida com transcrição whisper-1.
+- Voz: OpenAI TTS `gpt-4o-mini-tts`, voz echo com instrução de tom animado, 14/12/2026 (`oreq.json`). Troca da onyx (achada sonolenta). Cortada por fala (`split.py`) e conferida com transcrição whisper-1. Atenção: a transcrição ouve "Em estética" no início da fala 1 (o "T" de "Tem" sai fraco); refazer exige nova geração de voz.
 - Trilha (`trilha.py`) e efeitos (`sfx.py`) gerados por código.
-- Duração: 75,4 s com a tela final. 1080x1920. −15,3 LUFS.
+- Duração: 73,3 s com a tela final. 1080x1920. −15,2 LUFS.
 - Status: aguardando aprovação. Não publicado.
 
 ## Como remontar
