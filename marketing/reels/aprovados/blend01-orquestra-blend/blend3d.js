@@ -123,7 +123,7 @@ const tvC=document.createElement('canvas'); tvC.width=800; tvC.height=460; const
   const tela=new T.Mesh(new T.PlaneGeometry(TW,TH),new T.MeshBasicMaterial({map:tvT,toneMapped:false})); tela.position.z=.032; g.add(tela);
   g.add(at(box(.06,.55,.06,aco),0,-.62,-.04)); g.add(at(rbox(.6,.04,.3,.02,aco),0,-.9,-.04)); g.userData.s=1; }
 // ---------- tela do celular ----------
-function rr(x,y,w,h,r,ctx=X){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function rr(x,y,w,h,r,ctx=SX){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function txt(s,x,y,font,cor,al='left',ctx=SX){ ctx.font=font; ctx.fillStyle=cor; ctx.textAlign=al; ctx.fillText(s,x,y); ctx.textAlign='left'; }
 function chip(x,y,s,cor,fundo,ctx=SX){ ctx.font='800 19px Inter, sans-serif'; const w=ctx.measureText(s).width+26; ctx.fillStyle=fundo; rr(x,y,w,34,17,ctx); ctx.fill(); ctx.fillStyle=cor; ctx.fillText(s,x+13,y+24); return w; }
 function check(x,y,ok){ SX.save(); SX.strokeStyle=ok?LIME:LINE; SX.lineWidth=4; rr(x,y,34,34,9); SX.stroke(); if(ok){ SX.fillStyle=LIME; rr(x,y,34,34,9); SX.fill(); SX.strokeStyle='#17250f'; SX.lineWidth=5; SX.lineCap='round'; SX.beginPath(); SX.moveTo(x+8,y+18); SX.lineTo(x+15,y+25); SX.lineTo(x+27,y+10); SX.stroke(); } SX.restore(); }
@@ -244,10 +244,10 @@ const FICHAS=[ // [início, fim, nº, título, linha 1, linha 2]
  [o.n8+.3, o.n9-.4, 7, 'MODO TV', 'Cardápio e destaques na tela', 'Campanhas da casa']];
 function ficha(t){ for(const f of FICHAS){ if(t<f[0]||t>f[1]) continue;
   const a=jan(t,f[0],f[1],.35,.3), sx=mix(-80,0,eo((t-f[0])/.45)); const x=70+sx, y=300, w=W-140, h=250;
-  X.save(); X.globalAlpha=a; X.fillStyle='rgba(10,11,12,.88)'; rr(x,y,w,h,26); X.fill(); X.strokeStyle=AMB; X.lineWidth=4; X.stroke();
-  X.fillStyle=AMB; rr(x,y,14,h,7); X.fill();
+  X.save(); X.globalAlpha=a; X.fillStyle='rgba(10,11,12,.88)'; rr(x,y,w,h,26,X); X.fill(); X.strokeStyle=AMB; X.lineWidth=4; X.stroke();
+  X.fillStyle=AMB; rr(x,y,14,h,7,X); X.fill();
   X.font='700 34px Inter, sans-serif'; X.fillStyle=AMB; X.fillText('MÓDULO '+f[2]+'/7',x+46,y+56);
-  for(let i=0;i<7;i++){ X.fillStyle=i<f[2]?AMB:'rgba(232,168,58,.22)'; rr(x+w-40-(7-i)*36,y+34,27,14,5); X.fill(); }
+  for(let i=0;i<7;i++){ X.fillStyle=i<f[2]?AMB:'rgba(232,168,58,.22)'; rr(x+w-40-(7-i)*36,y+34,27,14,5,X); X.fill(); }
   X.font='800 62px Inter, sans-serif'; X.fillStyle='#fff'; X.fillText(f[3],x+46,y+128);
   X.font='600 38px Inter, sans-serif'; X.fillStyle=TXT; X.fillText(f[4],x+46,y+184);
   X.font='500 33px Inter, sans-serif'; X.fillStyle='rgba(225,220,205,.85)'; X.fillText(f[5],x+46,y+228);
@@ -295,7 +295,7 @@ window.render=(t)=>{
     const ops=['ORQUESTRA ONE','ORQUESTRA HUB','FACE ID','AUTO DETAIL','ORQUESTRA FIT','ORQUESTRA STUDIO','TRANSGESTÃO'];
     const sel=Math.floor(Math.max(0,t-o.n9-.3)/.55)%ops.length;
     ops.forEach((s,i)=>{ const row=Math.floor(i/3), nr=row<2?3:ops.length-6; const cx=W/2+((i%3)-(nr-1)/2)*318, cy=420+row*112; const ap=eob((t-o.n9-i*.07)/.35); X.save(); X.translate(cx,cy+48); X.scale(ap,ap);
-      X.fillStyle=i===sel?'rgba(232,168,58,.25)':'rgba(10,11,12,.88)'; rr(-146,-46,292,92,18); X.fill(); X.strokeStyle=i===sel?'#fff':AMB; X.lineWidth=i===sel?5:3; X.stroke();
+      X.fillStyle=i===sel?'rgba(232,168,58,.25)':'rgba(10,11,12,.88)'; rr(-146,-46,292,92,18,X); X.fill(); X.strokeStyle=i===sel?'#fff':AMB; X.lineWidth=i===sel?5:3; X.stroke();
       X.font=(s.length>14?'700 27px':'700 30px')+' Inter, sans-serif'; X.fillStyle='#fff'; X.fillText(s,0,11); X.restore(); });
     X.restore(); }
   cursor(t);
