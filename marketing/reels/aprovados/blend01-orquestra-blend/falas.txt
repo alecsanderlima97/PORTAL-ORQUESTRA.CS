@@ -1,0 +1,9 @@
+n1	Já pensou num sistema feito sob medida pra bar e tabacaria? Este é o Orquestra Blend.
+n2	No balcão, o PDV vende por unidade ou por dose, em mililitros, e o estoque baixa na hora.
+n3	Mesas e comandas ficam abertas na tela, e o caixa abre e fecha conferido.
+n4	O cliente pede pelo celular, e o pedido chega no painel: aceitar, preparar, pronto, entrega.
+n5	Cada drink tem ficha técnica: o sistema sabe quanto de cada insumo sai em cada venda.
+n6	No financeiro, as compras mostram o custo de cada dose comparado ao preço de venda.
+n7	E pra animar a noite: roleta de prêmios no app e sorteio ao vivo no telão, com QR code.
+n8	O modo TV mostra o cardápio, os destaques e as campanhas da casa.
+n9	Qual sistema você quer ver por dentro no próximo vídeo? Comenta aí e segue pra mais.
