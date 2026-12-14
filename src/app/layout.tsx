@@ -19,12 +19,21 @@ export const metadata: Metadata = {
     title: "Orquestra.cs | Tecnologia completa para sua operação",
     description:
       "Consultoria, infraestrutura, equipamentos, software, sites e automação para operações comerciais, corporativas e industriais.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Orquestra.cs: um portal para toda a sua operação.",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Orquestra.cs | Tecnologia completa para sua operação",
     description:
       "Consultoria, infraestrutura, equipamentos, software, sites e automação para operações comerciais, corporativas e industriais.",
+    images: ["/og-image.jpg"],
   },
   verification: {
     google: "FbVL3rdpZyPilU2AxvTO4kHnYDWInQtMLQNHdeLP28k",
