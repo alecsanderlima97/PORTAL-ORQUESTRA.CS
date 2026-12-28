@@ -144,7 +144,13 @@ export function inicia(raiz, fontes) {
     if (calmo) return;
     const den = s >= M.sis - 1;
     folhaP.classList.toggle("viva", den);
-    if (!den || s > M.sis + M.hsis) return;
+    if (!den) {
+      /* quem volta ao topo e desce de novo encontra a chegada do começo, não a última posição da roda */
+      luz = 0;
+      cab.tt = undefined;
+      return;
+    }
+    if (s > M.sis + M.hsis) return;
     const q = sat((s - M.sis) / (M.hsis - H)),
       bruto = sat((q - ENTRA) / PASSO) * (N - 1),
       fi = Math.floor(bruto),
@@ -165,7 +171,7 @@ export function inicia(raiz, fontes) {
     if (folhaP.ap !== ap) {
       folhaP.ap = ap;
       folhaP.style.setProperty("--ap", ap.toFixed(3));
-      lado.style.visibility = ap < 0.02 ? "hidden" : "visible";
+      lado.style.visibility = ap < 0.02 ? "hidden" : "inherit";
     }
     olho.a += (olho.x - olho.a) * (1 - Math.exp(-dt * 5));
     olho.b += (olho.y - olho.b) * (1 - Math.exp(-dt * 5));
@@ -173,7 +179,8 @@ export function inicia(raiz, fontes) {
     const cx = lerp(innerWidth / 2, cel ? innerWidth / 2 : innerWidth * 0.335, sobe),
       cy = lerp(H * (cel ? 0.575 : 0.525), cel ? ty + D / 2 : H * 0.5 + 32, sobe);
     astro.style.opacity = luz.toFixed(3);
-    astro.style.visibility = luz < 0.01 ? "hidden" : "visible";
+    /* "inherit" e não "visible": a roda some junto com a seção em quem sobe rápido ou pelo menu */
+    astro.style.visibility = luz < 0.01 ? "hidden" : "inherit";
     astro.style.transform = `translate3d(${(cx - D / 2).toFixed(1)}px,${(cy - D / 2).toFixed(1)}px,0) perspective(${D * 2.4}px) rotateX(${(lerp(77, 0, sobe) - olho.b * 9 * sobe).toFixed(2)}deg) rotateY(${(olho.a * 11 * sobe).toFixed(2)}deg) scale(${lerp(cel ? 0.8 : 0.9, 1, sobe).toFixed(4)})`;
     feixe.style.opacity = (luz * lerp(1, 0.55, sobe)).toFixed(3);
     feixe.style.transform = `translate3d(${(cx - D / 2).toFixed(1)}px,0,0)`;

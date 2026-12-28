@@ -1,4 +1,4 @@
-// Login desliga a animação, voltar religa, selo leva ao sistema, cartão abre, vira e salva o contato
+// Login desliga a animação, voltar religa, selo leva ao sistema, roda some ao subir, cartão abre, vira e salva o contato
 const { chromium } = require("playwright");
 const { SITE, ARGS } = require("./comum");
 
@@ -35,6 +35,14 @@ const { SITE, ARGS } = require("./comum");
   await p.click("#selos button[aria-label=Hub]");
   await p.waitForTimeout(5000);
   R.push((await p.textContent("#fichas li.on h3")) + " " + (await p.getAttribute("#fichas li.on a", "href")));
+  /* subir de uma vez não pode deixar a roda nem a ficha por cima da abertura */
+  const roda = await p.evaluate(async () => {
+    scrollTo({ top: 0, behavior: "instant" });
+    await new Promise((r) => setTimeout(r, 800));
+    return [".astro", ".lado"].map((q) => getComputedStyle(document.querySelector(q)).visibility).join();
+  });
+  R.push("roda e ficha no topo: " + roda);
+  if (roda !== "hidden,hidden") E.push("roda visível na abertura");
   await p.evaluate(() => document.querySelector("#orcamento").scrollIntoView());
   await p.waitForTimeout(1500);
   await p.click("#orcamento .convite");
