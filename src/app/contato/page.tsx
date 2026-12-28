@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ContactCard from "@/components/contact-card";
+import { SiteContato } from "@/components/site/contato";
 
 export const metadata: Metadata = {
   title: "Alecsander Lima | Orquestra.CS",
@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactCard />;
+  return <SiteContato />;
 }
