@@ -76,8 +76,8 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
         <a className="marca" href="#inicio" aria-label="Orquestra.cs, início"><Marca /></a>
         <nav id="menu-site" aria-label="Principal" onClick={() => setMenu(false)}>
           {secoes.map((secao) => <a key={secao.href} href={secao.href}>{secao.nome}</a>)}
-          <a className="so-menu" href="#orcamento">Contato</a>
-          <Link href="/contato">Cartão virtual</Link>
+          <a className="so-menu" href="#orcamento">Orçamento</a>
+          <Link href="/contato">Contato</Link>
           <Link className="so-menu" href="/login">Área do cliente</Link>
         </nav>
         {TRILHA_LIBERADA ? <button id="som" type="button" aria-pressed="false">Ligar som</button> : null}
@@ -126,7 +126,6 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
             <div className="astro">
               <div className="disco">
                 <canvas id="roda" aria-hidden="true" />
-                <canvas id="gravado" aria-hidden="true" />
                 <div className="espelho" aria-hidden="true">
                   {sistemas.map((sistema) => (
                     <div key={sistema.nome} className="v">
@@ -160,7 +159,7 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
                   </li>
                 ))}
               </ul>
-              <p className="dica">Já usa um dos sistemas? Toque no selo dele.</p>
+              <p className="dica">Já usa um dos sistemas? Toque no ícone dele.</p>
             </div>
           </div>
         </section>
@@ -199,8 +198,8 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
               <canvas className="cristal grande" />
               <span className="peca"><Image src="/cracha-verso-v2.webp" alt="" width={629} height={975} unoptimized /></span>
             </span>
-            <span className="abre">Abrir o cartão virtual <ArrowRight size={20} aria-hidden="true" /></span>
-            <span className="nota">Da Terra às galáxias, até o nosso contato.</span>
+            <span className="abre">Ver nossos contatos <ArrowRight size={20} aria-hidden="true" /></span>
+            <span className="nota">WhatsApp, e-mail e Instagram, no fim de uma viagem pelas galáxias.</span>
           </Link>
           <div className="surge">
             <h2>Uma operação mais clara começa com uma boa conversa.</h2>
