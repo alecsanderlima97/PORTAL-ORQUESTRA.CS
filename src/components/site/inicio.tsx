@@ -107,6 +107,8 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
               <h2>Um portal para toda a sua operação.</h2>
               <p>Tecnologia em sintonia com o jeito que a sua empresa trabalha.</p>
             </div>
+            {/* o título dos sistemas já aparece na travessia; o de verdade está logo abaixo, na seção */}
+            <div className="cab ante" aria-hidden="true"><p>Dez sistemas. Qual é o seu?</p></div>
           </div>
         </section>
 

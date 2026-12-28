@@ -60,12 +60,16 @@ export function inicia(raiz, fontes) {
     casa.style.transform = `translate3d(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px,0) scale(${(r.w / M.casa).toFixed(5)})`;
   }
   const folhaP = $(".pauta"),
-    cab = $(".cab"),
+    cab = $(".pauta .cab"),
     astro = $(".astro"),
     feixe = $(".feixe"),
     roda = $("#roda"),
     grav = $("#gravado"),
     lado = $(".lado");
+  /* fração da rolagem em que o primeiro sistema fica de frente, e quanto dura a volta completa */
+  const ENTRA = 0.085,
+    PASSO = 0.875;
+  let luz = 0;
   let atual = -1,
     visto = -1,
     D = 500,
@@ -278,13 +282,18 @@ export function inicia(raiz, fontes) {
     folhaP.classList.toggle("viva", den);
     if (!den || s > M.sis + M.hsis) return;
     const q = sat((s - M.sis) / (M.hsis - H)),
-      bruto = sat((q - 0.125) / 0.835) * (N - 1),
+      bruto = sat((q - ENTRA) / PASSO) * (N - 1),
       fi = Math.floor(bruto),
       pos = fi + ss(0.25, 0.75, bruto - fi),
-      tt = ss(0.002, 0.014, q) * (1 - ss(0.044, 0.06, q)),
-      luz = ss(0.03, 0.06, q),
-      sobe = ss(0.055, 0.115, q),
-      ap = ss(0.1, 0.122, q);
+      titulo = 1 - ss(0.026, 0.05, q),
+      acende = ss(0, 0.018, q),
+      sobe = ss(0.028, 0.074, q),
+      ap = ss(0.062, 0.08, q);
+    /* título e luz acompanham o tempo, não só o dedo: rolagem rápida não faz nada piscar */
+    const suave = 1 - Math.exp(-dt * 8),
+      perto = (v, a) => (Math.abs(a - v) < 0.002 ? a : v + (a - v) * suave),
+      tt = perto(cab.tt ?? 1, titulo);
+    luz = perto(luz, acende);
     if (cab.tt !== tt) {
       cab.tt = tt;
       cab.style.setProperty("--tt", tt.toFixed(3));
@@ -327,7 +336,7 @@ export function inicia(raiz, fontes) {
   }
   const vai = (i, m = "smooth") => {
     const e = $("#solucoes");
-    scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * (0.125 + (0.835 * i) / (N - 1)), behavior: m });
+    scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * (ENTRA + (PASSO * i) / (N - 1)), behavior: m });
   };
   selos.forEach((b, i) => (b.onclick = () => vai(i)));
   /* os atalhos caem direto no astrolábio montado */
@@ -1144,7 +1153,7 @@ export function inicia(raiz, fontes) {
       R.render(sc, cam);
       /* o brilho entra com o anel: papel branco não deve brilhar */
       const vidro = ss(0.62, 0.78, p);
-      if (!nivel.leve()) filme.aplica(vidro * (1 - ss(0.86, 0.97, p)));
+      if (!nivel.leve()) filme.aplica(vidro * (1 - ss(0.85, 0.93, p)));
     };
   }
   let redim = () => {};
@@ -1162,6 +1171,7 @@ export function inicia(raiz, fontes) {
   }
   const falas = [$(".f0"), $(".f1"), $(".f2")],
     veu = $(".veu"),
+    ante = $(".ante"),
     topo = $("#topo");
   const mostra = (e, o, y) => {
     const v = o.toFixed(3);
@@ -1174,7 +1184,8 @@ export function inicia(raiz, fontes) {
   let p = 0,
     ant = 0,
     ini = performance.now();
-  const alvo = () => (calmo ? 0 : sat(scrollY / (M.hini - innerHeight)));
+  /* a travessia do portal termina em 0.94: a cena acaba ali, sem sobra de rolagem no salão vazio */
+  const alvo = () => (calmo ? 0 : sat(scrollY / (M.hini - innerHeight)) * 0.94);
   function mede2() {
     cel = innerWidth < 900;
     D = Math.round(cel ? Math.min(innerWidth * 0.92, innerHeight * 0.5) : Math.min(innerHeight * 0.86 - 20, innerWidth * 0.5));
@@ -1241,6 +1252,8 @@ export function inicia(raiz, fontes) {
       mostra(falas[1], f1, (1 - ss(0.25, 0.31, p)) * 30);
       mostra(falas[2], f2, (1 - ss(0.69, 0.735, p)) * 30);
       mostra(veu, 1 - ss(0.8, 0.87, p), 0);
+      const chegando = ss(0.855, 0.905, p).toFixed(3);
+      if (ante.tt !== chegando) ante.style.setProperty("--tt", (ante.tt = chegando));
     }
     if (no) render3d(p, t);
     pauta(dt);
