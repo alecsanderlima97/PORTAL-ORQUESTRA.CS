@@ -1,0 +1,54 @@
+// Login desliga a animação, voltar religa, selo leva ao sistema, cartão abre, vira e salva o contato
+const { chromium } = require("playwright");
+const { SITE, ARGS } = require("./comum");
+
+(async () => {
+  const b = await chromium.launch({ args: ARGS });
+  const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
+  const E = [];
+  p.on("pageerror", (e) => E.push(e.message));
+  p.on("console", (m) => /context|hydrat/i.test(m.text()) && E.push(m.text().slice(0, 200)));
+  await p.addInitScript(() => {
+    window.__r = 0;
+    const o = requestAnimationFrame;
+    window.requestAnimationFrame = (f) => {
+      window.__r++;
+      return o(f);
+    };
+  });
+  const pr = () => p.waitForSelector("[data-pronto]", { state: "attached", timeout: 40000 }),
+    R = [];
+  await p.goto(SITE);
+  await pr();
+  await p.click("header .cliente");
+  await p.waitForURL("**/login");
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => (window.__r = 0));
+  await p.waitForTimeout(1500);
+  R.push("login, quadros por 1,5s: " + (await p.evaluate(() => window.__r)) + " faixa: " + (await p.locator("#faixa").count()));
+  await p.goBack();
+  await pr();
+  await p.waitForTimeout(1500);
+  R.push("voltou: " + (await p.evaluate(() => !!document.querySelector(".cristal.pronto"))));
+  await p.click('nav a[href="#solucoes"]');
+  await p.waitForTimeout(1500);
+  await p.click("#selos button[aria-label=Hub]");
+  await p.waitForTimeout(5000);
+  R.push((await p.textContent("#fichas li.on h3")) + " " + (await p.getAttribute("#fichas li.on a", "href")));
+  await p.evaluate(() => document.querySelector("#orcamento").scrollIntoView());
+  await p.waitForTimeout(1500);
+  await p.click("#orcamento .convite");
+  await p.waitForURL("**/contato");
+  await pr();
+  await p.click(".ir");
+  await p.waitForTimeout(2500);
+  await p.click("#virar");
+  await p.waitForTimeout(1200);
+  R.push("verso: " + (await p.getAttribute(".giro", "data-verso")));
+  await p.click("#virar");
+  await p.waitForTimeout(1200);
+  const [d] = await Promise.all([p.waitForEvent("download"), p.click("text=Salvar contato")]);
+  R.push("vcf: " + d.suggestedFilename() + " verso apos salvar: " + (await p.getAttribute(".giro", "data-verso")));
+  console.log(R.join("\n"), E.length ? E : "sem erros");
+  await b.close();
+})();
