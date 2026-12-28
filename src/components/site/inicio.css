@@ -509,7 +509,7 @@ html:has(.site-inicio) {
   opacity: 1;
 }
 .site-inicio .cristal.grande {
-  width: min(100%, 540px);
+  width: min(100%, 540px, 52vh);
   aspect-ratio: 1;
   justify-self: center;
   filter: none;
@@ -554,6 +554,96 @@ html:has(.site-inicio) {
   font-weight: 500;
   color: #cfeaff;
   margin-top: 14px;
+}
+/* o cartão virtual, pendurado no anel: a peça inteira é o link */
+.site-inicio .convite {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: #fff;
+  text-decoration: none;
+}
+.site-inicio .vitrine {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  perspective: 1100px;
+}
+.site-inicio .vitrine > * {
+  grid-area: 1/1;
+}
+.site-inicio .peca {
+  position: relative;
+  width: min(54%, 290px);
+  aspect-ratio: 629/975;
+  overflow: hidden;
+  border-radius: 6%/3.9%;
+  box-shadow:
+    0 0 0 1px #aae1ff73,
+    0 0 46px #5ab4ff59,
+    0 20px 40px #0009;
+  animation: balanco 9s ease-in-out infinite alternate;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-inicio .peca img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.site-inicio .peca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #fff0 40%, #ffffff4d 50%, #fff0 60%);
+  animation: reflexo 9s ease-in-out infinite alternate;
+}
+.site-inicio .abre {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 17px 30px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--noite);
+  font-weight: 600;
+  font-size: 20px;
+  box-shadow: 0 0 44px #5ab4ff80;
+}
+.site-inicio .abre svg {
+  transition: translate 0.3s;
+}
+.site-inicio .nota {
+  margin-top: 14px;
+  max-width: 22em;
+  font-size: 17px;
+  color: #cfeaff;
+}
+.site-inicio .convite:hover .peca,
+.site-inicio .convite:focus-visible .peca {
+  scale: 1.05;
+}
+.site-inicio .convite:hover .abre svg,
+.site-inicio .convite:focus-visible .abre svg {
+  translate: 6px 0;
+}
+@keyframes balanco {
+  from {
+    transform: rotateY(-24deg) rotateZ(-2deg);
+  }
+  to {
+    transform: rotateY(24deg) rotateZ(2deg);
+  }
+}
+@keyframes reflexo {
+  from {
+    translate: -70% 0;
+  }
+  to {
+    translate: 70% 0;
+  }
 }
 .site-inicio .quadro {
   position: relative;
@@ -623,8 +713,13 @@ html:has(.site-inicio) {
 }
 @media (prefers-reduced-motion: reduce) {
   .site-inicio .ante,
-  .site-inicio .quadro::after {
+  .site-inicio .quadro::after,
+  .site-inicio .peca::after {
     display: none;
+  }
+  .site-inicio .peca {
+    animation: none;
+    transition: none;
   }
   .site-inicio .cab h2 {
     transform: none;
@@ -1081,8 +1176,19 @@ html:has(.site-inicio) {
   }
 }
 
-/* no celular, o botão de som vira ícone; o texto continua para leitor de tela */
-@media (max-width: 900px) {
+/* tela média: tudo em uma linha */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .site-inicio header,
+  .site-inicio nav {
+    gap: 18px;
+  }
+  .site-inicio header {
+    white-space: nowrap;
+  }
+}
+
+/* no celular e na tela média, o botão de som vira ícone; o texto continua para leitor de tela */
+@media (max-width: 1100px) {
   .site-inicio #som {
     display: grid;
     place-items: center;

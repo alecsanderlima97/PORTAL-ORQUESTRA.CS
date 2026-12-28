@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { digitalContact } from "@/lib/contact-data";
 import { mao, texto, titulo } from "./fontes";
@@ -77,6 +77,7 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
         <nav id="menu-site" aria-label="Principal" onClick={() => setMenu(false)}>
           {secoes.map((secao) => <a key={secao.href} href={secao.href}>{secao.nome}</a>)}
           <a className="so-menu" href="#orcamento">Contato</a>
+          <Link href="/contato">Cartão virtual</Link>
           <Link className="so-menu" href="/login">Área do cliente</Link>
         </nav>
         {TRILHA_LIBERADA ? <button id="som" type="button" aria-pressed="false">Ligar som</button> : null}
@@ -193,13 +194,19 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
 
         <section id="orcamento">
           <Image data-fundo className="atras" src="/site/escritorio.webp" alt="" fill sizes="100vw" unoptimized />
-          <canvas className="cristal grande" aria-hidden="true" />
+          <Link className="convite" href="/contato">
+            <span className="vitrine" aria-hidden="true">
+              <canvas className="cristal grande" />
+              <span className="peca"><Image src="/cracha-verso-v2.webp" alt="" width={629} height={975} unoptimized /></span>
+            </span>
+            <span className="abre">Abrir o cartão virtual <ArrowRight size={20} aria-hidden="true" /></span>
+            <span className="nota">Da Terra às galáxias, até o nosso contato.</span>
+          </Link>
           <div className="surge">
             <h2>Uma operação mais clara começa com uma boa conversa.</h2>
-            <p>Conte o que sua empresa precisa. Quem responde é Alecsander Lima, da Orquestra.cs.</p>
+            <p>Conte o que sua empresa precisa. Nosso suporte reúne agentes digitais e pessoas, trabalhando juntos.</p>
             <p className="acoes">
               <a className="bt" href={orcamento} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
-              <Link className="lk" href="/contato">Viajar até o cartão de contato</Link>
             </p>
             <p className="tel">{digitalContact.phoneDisplay} · <a href={`mailto:${digitalContact.email}?subject=Suporte Orquestra.cs`}>E-mail do suporte</a></p>
           </div>
