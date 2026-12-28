@@ -118,7 +118,8 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
             <div className="casa" aria-hidden="true">
               <picture>
                 <source media="(max-width:900px)" srcSet="/site/sala-m.webp" />
-                <img className="fundo" src="/site/sala-g.webp" alt="" decoding="async" />
+                {/* sync: a sala aparece de uma vez ao sair do 3D; com async havia um quadro escuro */}
+                <img className="fundo" src="/site/sala-g.webp" alt="" decoding="sync" />
               </picture>
             </div>
             <div className="cab"><h2 id="ts">Dez sistemas. Qual é o seu?</h2></div>
