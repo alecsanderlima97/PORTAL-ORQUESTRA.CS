@@ -1,0 +1,4 @@
+t/
+*.png
+*.ttf
+__pycache__/

@@ -5,9 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Scripts Node (CommonJS) da esteira de reels: rodam com `node`, fora do app.
+  // Scripts Node (CommonJS) da esteira de reels e dos testes do site: rodam com `node`, fora do app.
   {
-    files: ["marketing/reels/**/*.js"],
+    files: ["marketing/reels/**/*.js", "docs/base-visual/**/*.js"],
     languageOptions: { sourceType: "commonjs" },
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
