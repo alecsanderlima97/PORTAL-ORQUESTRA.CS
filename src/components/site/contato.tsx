@@ -106,7 +106,7 @@ export function SiteContato() {
         </section>
       </main>
       <footer>
-        <p>Imagens do espaço: Terra de dia, NASA; luzes, nuvens e Lua, <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>); galáxia NGC 1232, ESO (CC BY 4.0), com ajustes; campo profundo, NASA e ESA, telescópio Hubble. O anel de galáxias é uma montagem da Orquestra.cs.</p>
+        <p>Imagens do espaço: Terra de dia, NASA; luzes, nuvens e Lua, <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>); galáxia NGC 1232, ESO (CC BY 4.0), com ajustes; campo profundo, NASA e ESA, telescópio Hubble. O anel de galáxias é uma montagem da Orquestra.cs. Música: “Dark Fantasy Music”, de Lux-aeterna, via Pixabay, com ajustes.</p>
         <Link href="/">Voltar ao site</Link>
       </footer>
     </div>

@@ -1,5 +1,5 @@
 // Musica de fundo: entra no primeiro gesto da pessoa e respeita quem desligou. Com mais de uma faixa, aparece o botao de trocar.
-export const PROGRAMA = { lux: ["Lux Aeterna", "dark fantasy"] };
+export const PROGRAMA = { lux: ["Dark Fantasy Music", "Lux-aeterna"] };
 export function musica(b, ordem, sinal) {
   if (!b) return { ligado: () => false, forca() {} };
   let ligado = false,
