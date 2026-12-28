@@ -48,7 +48,7 @@ export function inicia(raiz, fontes) {
   /* enquadramento da sala: a mesma conta serve para o portal 3D e para a página, por isso a passagem não tem emenda */
   function enquadra(c, z) {
     const Lw = innerWidth,
-      H = innerHeight,
+      H = alta,
       m = Lw < 900,
       w = Math.max(Lw * 1.3, H * (m ? 1.96 : 2.02)) * z,
       h = w * 0.5625;
@@ -66,6 +66,15 @@ export function inicia(raiz, fontes) {
     roda = $("#roda"),
     grav = $("#gravado"),
     lado = $(".lado");
+  /* no celular a barra do navegador some e volta: a cena usa sempre a tela cheia (alta) e o conteúdo cabe na menor (baixa) */
+  let alta = innerHeight,
+    baixa = innerHeight;
+  const altura = () => {
+    alta = folhaP.clientHeight || innerHeight;
+    baixa = Math.min(alta, cab.clientHeight || alta);
+  };
+  altura();
+  ouve("resize", altura);
   /* fração da rolagem em que o primeiro sistema fica de frente, e quanto dura a volta completa */
   const ENTRA = 0.085,
     PASSO = 0.875;
@@ -275,7 +284,7 @@ export function inicia(raiz, fontes) {
     }
   }
   function pauta(dt) {
-    const H = innerHeight,
+    const H = alta,
       s = scrollY;
     if (calmo) return;
     const den = s >= M.sis - 1;
@@ -336,7 +345,7 @@ export function inicia(raiz, fontes) {
   }
   const vai = (i, m = "smooth") => {
     const e = $("#solucoes");
-    scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * (ENTRA + (PASSO * i) / (N - 1)), behavior: m });
+    scrollTo({ top: e.offsetTop + (e.offsetHeight - alta) * (ENTRA + (PASSO * i) / (N - 1)), behavior: m });
   };
   selos.forEach((b, i) => (b.onclick = () => vai(i)));
   /* os atalhos caem direto no astrolábio montado */
@@ -1136,11 +1145,11 @@ export function inicia(raiz, fontes) {
           z = lerp(0.6, 1, ss(0, 1, c)),
           a = enquadra(0.5, 1),
           sx = (v3.x * 0.5 + 0.5) * innerWidth,
-          sy = (0.5 - v3.y * 0.5) * innerHeight,
+          sy = (0.5 - v3.y * 0.5) * alta,
           ox = lerp(sx, innerWidth / 2, ss(0.55, 1, c)),
-          oy = lerp(sy, innerHeight / 2, ss(0.55, 1, c));
+          oy = lerp(sy, alta / 2, ss(0.55, 1, c));
         u.px.value.set(w, h);
-        u.r.value.set((ox + (a.x - innerWidth / 2) * z) * k, (oy + (a.y - innerHeight / 2) * z) * k, a.w * z * k, a.h * z * k);
+        u.r.value.set((ox + (a.x - innerWidth / 2) * z) * k, (oy + (a.y - alta / 2) * z) * k, a.w * z * k, a.h * z * k);
         u.op.value = ss(0.745, 0.8, p);
         u.cl.value = ss(0.3, 0.8, c);
       }
@@ -1185,11 +1194,11 @@ export function inicia(raiz, fontes) {
     ant = 0,
     ini = performance.now();
   /* a travessia do portal termina em 0.94: a cena acaba ali, sem sobra de rolagem no salão vazio */
-  const alvo = () => (calmo ? 0 : sat(scrollY / (M.hini - innerHeight)) * 0.94);
+  const alvo = () => (calmo ? 0 : sat(scrollY / M.sis) * 0.94);
   function mede2() {
     cel = innerWidth < 900;
-    D = Math.round(cel ? Math.min(innerWidth * 0.92, innerHeight * 0.5) : Math.min(innerHeight * 0.86 - 20, innerWidth * 0.5));
-    ty = Math.max(74, Math.round((innerHeight - D - 290) * 0.42));
+    D = Math.round(cel ? Math.min(innerWidth * 0.92, baixa * 0.5) : Math.min(baixa * 0.86 - 20, innerWidth * 0.5));
+    ty = Math.max(74, Math.round((baixa - D - 290) * 0.42));
     folhaP.style.setProperty("--D", D + "px");
     folhaP.style.setProperty("--ty", ty + "px");
     larg = nomes.map((n) => n.offsetWidth);
