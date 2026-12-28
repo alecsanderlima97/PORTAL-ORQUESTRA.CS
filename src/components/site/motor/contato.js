@@ -1,6 +1,8 @@
 // Página de contato: da Terra ao universo e de volta até o cartão digital.
 // Recebe a marcação pronta do React (contato.tsx) e só anima. Devolve a função que desliga tudo ao sair da página.
 import * as T from "three";
+import { cinema } from "./cinema.js";
+import { ritmo } from "./ritmo.js";
 import { anel as cristal, descarta, vivos } from "./cristal.js";
 import { musica } from "./musica.js";
 export function inicia(raiz) {
@@ -159,8 +161,8 @@ export function inicia(raiz) {
   raiz.querySelectorAll('a[href="#cartao"]').forEach((a) => (a.onclick = aoCartao));
   /* ---------- céu ---------- */
   let render = () => {},
-    fator = 1,
     redim = () => {};
+  const nivel = ritmo({ base: () => (cel ? 1.7 : 1.75), muda: () => redim() });
   async function ceu() {
     const cv = $("#ceu"),
       R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
@@ -182,7 +184,7 @@ export function inicia(raiz) {
         tex(`/site/ceu/dia-${mv}.webp`, 8),
         tex("/site/ceu/noite-g.webp", 8, T.RedFormat),
         tex(`/site/ceu/nuvens-${mv}.webp`, 8, T.RedFormat),
-        tex("/site/ceu/lua.webp"),
+        tex("/site/ceu/lua-v2.webp", 8),
         tex("/site/ceu/galaxia.webp"),
         tex("/site/ceu/atlas.webp"),
         tex(`/site/ceu/fundo-${mv}.webp`),
@@ -192,6 +194,7 @@ export function inicia(raiz) {
       est = await fetch("/site/ceu/estrelas.json").then((r) => r.json());
     if (sinal.aborted) return;
     faxina.push(() => descarta(R, sc, cv));
+    hall.wrapS = hall.wrapT = T.MirroredRepeatWrapping;
     const U = { sol: { value: new T.Vector3(0, 0, 1) }, px: { value: new T.Vector2(1, 1) } },
       VS =
         "varying vec3 vN,vW;varying vec2 vU;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}";
@@ -213,8 +216,8 @@ export function inicia(raiz) {
         vertexShader: VS,
         fragmentShader: `uniform sampler2D dia,noite,nuv;uniform vec3 sol;uniform vec2 tn;uniform float vn;varying vec3 vN,vW;varying vec2 vU;
 float cubo(vec2 u){u=u*tn-.5;vec2 f=fract(u);u-=f;vec2 g=1.-f,w0=g*g*g/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,p=u-.5+w1/a,q=u+1.5+w3/b;return (texture2D(noite,vec2(p.x,p.y)/tn).r*a.x+texture2D(noite,vec2(q.x,p.y)/tn).r*b.x)*a.y+(texture2D(noite,vec2(p.x,q.y)/tn).r*a.x+texture2D(noite,vec2(q.x,q.y)/tn).r*b.x)*b.y;}
-void main(){vec3 N=normalize(vN),V=normalize(-vW);float l=dot(N,sol),nv=max(dot(N,V),0.);vec3 d=pow(texture2D(dia,vU).rgb,vec3(2.2));float mar=smoothstep(.0,.05,d.b-d.r*1.05);d=mix(d*1.15,d*.75+vec3(.0,.006,.022),mar);
-vec2 cu=vU+vec2(vn,0.);float c=smoothstep(.12,.95,texture2D(nuv,cu).r),sb=smoothstep(.15,.95,texture2D(nuv,cu+vec2(.0012,.0009)).r),luz=pow(clamp(l*1.08+.06,0.,1.),.85);vec3 k=d*luz*2.1*(1.-sb*.35),H=normalize(sol+V);float nh=max(dot(N,H),0.);k+=mar*(1.-c)*vec3(1.,.93,.8)*(pow(nh,90.)*.9+pow(nh,14.)*.07)*smoothstep(0.,.2,l);
+void main(){vec3 N=normalize(vN),V=normalize(-vW);float l=dot(N,sol),nv=max(dot(N,V),0.);vec3 d=pow(texture2D(dia,vU,-.5).rgb,vec3(2.2));float mar=smoothstep(.0,.05,d.b-d.r*1.05);d=mix(d*1.15,d*.75+vec3(.0,.006,.022),mar);
+vec2 cu=vU+vec2(vn,0.);float cb=texture2D(nuv,cu).r,cf=texture2D(nuv,cu*vec2(9.,7.)+.37).r*.6+texture2D(nuv,cu*vec2(23.,17.)+.11).r*.4,c=smoothstep(.12,.95,cb+(cf-.32)*.42*smoothstep(.04,.4,cb)*(1.-cb*.5)),sb=smoothstep(.15,.95,texture2D(nuv,cu+vec2(.0012,.0009)).r),luz=pow(clamp(l*1.08+.06,0.,1.),.85);vec3 k=d*luz*2.1*(1.-sb*.35),H=normalize(sol+V);float nh=max(dot(N,H),0.);k+=mar*(1.-c)*vec3(1.,.93,.8)*(pow(nh,90.)*.9+pow(nh,14.)*.07)*smoothstep(0.,.2,l);
 k=mix(k,vec3(.93,.96,1.)*luz*1.35,c*.88);float cr=(l-.035)/.085;k+=vec3(.9,.32,.09)*exp(-cr*cr)*.10*(.4+c);
 float cd=cubo(vU);vec3 n=mix(vec3(1.,.55,.20),vec3(1.,.86,.62),smoothstep(.1,.7,cd))*pow(cd,1.35)*3.6,ds=pow(texture2D(dia,vU,3.).rgb,vec3(2.2));float ng=1.-smoothstep(-.16,.06,l);k+=n*ng*(1.-c*.72)+vec3(.010,.018,.034)*ng*(.35+c*1.1+ds*3.);
 k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35);gl_FragColor=vec4(pow(k,vec3(1./2.2)),1.);}`,
@@ -235,13 +238,20 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
     ar.renderOrder = 6;
     sc.add(ar);
     const mLua = new T.Mesh(
-      new T.SphereGeometry(0.27, 64, 40),
+      new T.SphereGeometry(0.27, 96, 64),
       mat({
         transparent: true,
         uniforms: { ...U, t: { value: lua } },
-        vertexShader: VS,
-        fragmentShader:
-          "uniform sampler2D t;uniform vec3 sol;varying vec3 vN,vW;varying vec2 vU;void main(){float l=max(dot(normalize(vN),sol),0.);vec3 k=pow(texture2D(t,vU).rgb,vec3(2.2))*pow(l,.75)*2.2+.0015;gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}",
+        vertexShader:
+          "varying vec3 vN,vE;varying vec2 vU;void main(){vU=uv;vN=normalize(mat3(modelMatrix)*normal);vE=mat3(modelMatrix)*vec3(normal.z,0.,-normal.x);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        /* relevo: a variação de luz da foto inclina a superfície; as crateras ganham sombra perto do terminador */
+        fragmentShader: `uniform sampler2D t;uniform vec3 sol;varying vec3 vN,vE;varying vec2 vU;
+float al(vec2 u){return dot(texture2D(t,u).rgb,vec3(.3,.6,.1))*.6+dot(texture2D(t,u,1.5).rgb,vec3(.3,.6,.1))*.4;}
+void main(){vec3 N=normalize(vN),E=normalize(vE),O=cross(N,E);vec2 e=vec2(1./2048.,1./1024.);float h=al(vU);
+vec2 g=vec2(al(vU+vec2(e.x,0.))-al(vU-vec2(e.x,0.)),al(vU+vec2(0.,e.y))-al(vU-vec2(0.,e.y)));
+float l0=dot(N,sol);vec3 n=normalize(N-(E*g.x+O*g.y)*2.6);float l=max(dot(n,sol),0.)*smoothstep(-.05,.10,l0);
+vec3 a=pow(texture2D(t,vU,-.4).rgb,vec3(2.2));vec3 k=a*pow(l,.8)*2.5+a*vec3(.0022,.0032,.005);
+gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       }),
     );
     mLua.renderOrder = 7;
@@ -442,8 +452,8 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
       },
     );
     passa.renderOrder = 8;
-    const el = cristal({ luz: 1.15 }),
-      halo = cristal({ luz: 0.95 });
+    const el = cristal({ luz: 1.15, cena: hall }),
+      halo = cristal({ luz: 0.95, cena: hall });
     for (const x of [el, halo]) {
       x.userData.m.renderOrder = 9;
       x.userData.m.frustumCulled = false;
@@ -457,7 +467,7 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
     function mede() {
       const w = cv.clientWidth,
         h = cv.clientHeight,
-        d = Math.min(devicePixelRatio, cel ? 1.7 : 1.75) * fator;
+        d = nivel.densidade();
       R.setPixelRatio(d);
       R.setSize(w, h, false);
       asp = w / h;
@@ -471,6 +481,8 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
     ouve("resize", mede);
     mede();
     redim = mede;
+    const filme = cinema(R, { brilho: 0.24, limiar: 0.74 });
+    faxina.push(() => filme.fim());
     await R.compileAsync(sc, cam).catch(() => {});
     tx.forEach((t) => R.initTexture(t));
     const k = { x: 0, y: 0, a: 0, b: 0 };
@@ -650,6 +662,7 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
         halo.rotation.set(-0.12 + Math.sin(t * 0.37) * 0.12, Math.sin(t * 0.29) * 0.22, 0);
       }
       R.render(sc, cam);
+      if (!nivel.leve()) filme.aplica(1 - ss(0.9, 0.97, p));
     };
   }
   /* ---------- laço ---------- */
@@ -659,9 +672,7 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
   ouve("load", mede2);
   mede2();
   const gira = vivos(calmo, raiz, sinal);
-  let lento = 16,
-    conta = 0,
-    parado = 0;
+  let parado = 0;
   function quadro(n) {
     const bruto = n - ant,
       dt = Math.min(0.05, Math.max(0.001, bruto / 1000)),
@@ -671,14 +682,7 @@ k+=vec3(.16,.42,1.)*pow(1.-nv,2.6)*smoothstep(-.22,.55,l)*1.05;k=1.-exp(-k*1.35)
     p += (a - p) * (1 - Math.exp(-Math.min(0.14, Math.max(0.001, bruto / 1000)) * 7));
     if (Math.abs(a - p) < 0.00004) p = a;
     const na = scrollY < M + innerHeight;
-    if (na && !calmo && bruto < 400) {
-      lento = lento * 0.95 + bruto * 0.05;
-      if (++conta > 50 && lento > 25 && fator > 0.5) {
-        fator = Math.max(0.5, fator * 0.8);
-        conta = 0;
-        redim();
-      }
-    }
+    if (na && !calmo && raiz.dataset.pronto) nivel.quadro(bruto);
     textos();
     if (na && !parado) {
       render(calmo ? 2 : t, dt);

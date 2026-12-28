@@ -1,6 +1,8 @@
 // Página inicial em rolagem: ópera, papéis soltos, anel da marca, passagem do portal e astrolábio dos sistemas.
 // Recebe a marcação pronta do React (inicio.tsx) e só anima. Devolve a função que desliga tudo ao sair da página.
 import * as T from "three";
+import { cinema, desfoca } from "./cinema.js";
+import { ritmo } from "./ritmo.js";
 import { anel as cristal, descarta, vivos } from "./cristal.js";
 import { musica } from "./musica.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -356,17 +358,15 @@ export function inicia(raiz, fontes) {
     const sc = new T.Scene(),
       cam = new T.PerspectiveCamera(35, 1, 0.05, 60),
       pm = new T.PMREMGenerator(R);
-    sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    sc.environmentIntensity = 0.42;
     const contra = new T.DirectionalLight("#5fb2ff", 1.7);
     contra.position.set(6, 2.5, -5);
     sc.add(contra);
     const sol = new T.DirectionalLight("#ffeed8", 2.7);
     sol.position.set(-4.5, 6.5, 8);
     sol.castShadow = true;
-    sol.shadow.mapSize.set(1024, 1024);
+    sol.shadow.mapSize.setScalar(innerWidth < 900 ? 1536 : 2048);
     Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 6, bottom: -6, near: 1, far: 22 });
-    sol.shadow.radius = 7;
+    sol.shadow.radius = 3.5;
     sol.shadow.bias = -0.0006;
     sol.shadow.normalBias = 0.02;
     sc.add(sol);
@@ -379,6 +379,24 @@ export function inicia(raiz, fontes) {
     opera.anisotropy = 4;
     const operaC = opera.clone();
     operaC.colorSpace = T.NoColorSpace;
+    operaC.wrapS = operaC.wrapT = T.MirroredRepeatWrapping;
+    /* os objetos refletem o próprio teatro, com os refletores de estúdio por cima */
+    const estudio = new RoomEnvironment(),
+      volta = opera.clone();
+    volta.wrapS = volta.wrapT = T.MirroredRepeatWrapping;
+    volta.repeat.set(2, 1);
+    estudio.traverse((o) => {
+      if (o.isMesh && o.geometry.type == "BoxGeometry" && o.material.side == T.BackSide) o.visible = false;
+    });
+    estudio.add(
+      new T.Mesh(new T.SphereGeometry(22, 32, 20), new T.MeshBasicMaterial({ map: volta, side: T.BackSide, color: new T.Color(5, 5, 5) })),
+    );
+    const refl = pm.fromScene(estudio, 0.015);
+    sc.environment = refl.texture;
+    sc.environmentIntensity = 0.38;
+    pm.dispose();
+    volta.dispose();
+    faxina.push(() => refl.dispose());
     /* a foto da ópera vira um salão com profundidade: cada ponto vai para a distância que tem na perspectiva da imagem */
     const IA = opera.image.width / opera.image.height,
       NX = 72,
@@ -387,6 +405,21 @@ export function inicia(raiz, fontes) {
       pm0 = new T.MeshBasicMaterial({ map: opera, toneMapped: false, fog: false, vertexColors: true }),
       parede = new T.Mesh(pgo, pm0);
     parede.frustumCulled = false;
+    /* foco de câmera: no começo o teatro fica levemente fora de foco, com as luminárias em disco; depois o foco vai para ele.
+       A foto é parada, então os dois níveis de desfoque são calculados uma única vez, com muitas amostras. */
+    const foco = { value: 0 },
+      raio = innerWidth < 900 ? 0.0016 : 0.0032,
+      [meio, cheio] = [raio * 0.5, raio].map((r) => desfoca(R, opera, r, IA));
+    faxina.push(() => [meio, cheio].forEach((a) => a.dispose()));
+    pm0.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { foco, meio: { value: meio.texture }, cheio: { value: cheio.texture } });
+      s.fragmentShader = s.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform float foco;uniform sampler2D meio,cheio;")
+        .replace(
+          "#include <map_fragment>",
+          "vec4 mk=texture2D(meio,vMapUv);if(foco>.5)mk=mix(mk,texture2D(cheio,vMapUv),foco*2.-1.);else mk=mix(texture2D(map,vMapUv),mk,foco*2.);diffuseColor*=mk;",
+        );
+    };
     sc.add(parede);
     function salao() {
       const k = Math.tan((17.5 * Math.PI) / 180) * 1.13,
@@ -440,16 +473,74 @@ export function inicia(raiz, fontes) {
     );
     poeira.frustumCulled = false;
     sc.add(poeira);
-    const M = (c, r = 0.5, m = 0, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
+    /* matéria: fibra do papel, riscos do metal e grão do plástico, desenhados uma vez e usados por todos */
+    const NT = innerWidth < 900 ? 1.5 : 2,
+      trama = (rep, f) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 512;
+        const x = c.getContext("2d");
+        x.fillStyle = "#808080";
+        x.fillRect(0, 0, 512, 512);
+        f(x);
+        const t = new T.CanvasTexture(c);
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.repeat.set(rep, rep);
+        t.anisotropy = 8;
+        return t;
+      },
+      fio = (x, n, comp, larg, alfa, dir = 7) => {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * dir,
+            X = Math.random() * 512,
+            Y = Math.random() * 512,
+            l = comp * (0.4 + Math.random());
+          x.strokeStyle = Math.random() < 0.5 ? `rgba(255,255,255,${alfa})` : `rgba(0,0,0,${alfa})`;
+          x.lineWidth = larg * (0.5 + Math.random());
+          x.beginPath();
+          x.moveTo(X, Y);
+          x.quadraticCurveTo(X + Math.cos(a) * l * 0.5 + 3, Y + Math.sin(a) * l * 0.5, X + Math.cos(a) * l, Y + Math.sin(a) * l);
+          x.stroke();
+        }
+      },
+      fibra = trama(1.6, (x) => {
+        for (let i = 0; i < 60; i++) {
+          const X = Math.random() * 512,
+            Y = Math.random() * 512,
+            r = 40 + Math.random() * 90,
+            g = x.createRadialGradient(X, Y, 0, X, Y, r);
+          g.addColorStop(0, i % 2 ? "#fff1" : "#0001");
+          g.addColorStop(1, "#8080");
+          x.fillStyle = g;
+          x.fillRect(0, 0, 512, 512);
+        }
+        fio(x, 5200, 16, 0.9, 0.13);
+      }),
+      riscos = trama(1, (x) => {
+        x.fillStyle = "#b0b0b0";
+        x.fillRect(0, 0, 512, 512);
+        fio(x, 900, 120, 0.7, 0.16, 0.5);
+        fio(x, 260, 60, 1, 0.22);
+      }),
+      granulo = trama(3, (x) => fio(x, 9000, 2.5, 1.4, 0.16));
+    faxina.push(() => [fibra, riscos, granulo].forEach((t) => t.dispose()));
+    const M = (c, r = 0.5, m = 0, o = {}) =>
+      new T.MeshStandardMaterial({
+        color: c,
+        roughness: m > 0.9 ? r * 1.45 : r,
+        metalness: m,
+        ...(m > 0.9 ? { roughnessMap: riscos } : { bumpMap: granulo, bumpScale: 0.35 }),
+        ...o,
+      });
     const tx = (w, h, f) => {
       const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
+      c.width = Math.round(w * NT);
+      c.height = Math.round(h * NT);
       const x = c.getContext("2d");
+      x.scale(NT, NT);
       f(x, w, h);
       const t = new T.CanvasTexture(c);
       t.colorSpace = T.SRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = R.capabilities.getMaxAnisotropy();
       return t;
     };
     const me = (g, m, x = 0, y = 0, z = 0) => {
@@ -473,7 +564,16 @@ export function inicia(raiz, fontes) {
         p.setZ(i, curva * (y * y * 1.4 + x * y * 0.7 + Math.sin(y * 5 + x * 2) * 0.05));
       }
       g.computeVertexNormals();
-      return me(g, new T.MeshStandardMaterial({ map: tx(pw, Math.round((pw * h) / w), f), roughness: 0.88, side: T.DoubleSide }));
+      return me(
+        g,
+        new T.MeshStandardMaterial({
+          map: tx(pw, Math.round((pw * h) / w), f),
+          roughness: 0.88,
+          bumpMap: fibra,
+          bumpScale: 0.9,
+          side: T.DoubleSide,
+        }),
+      );
     }
     const mao = (x, s, t, px, py, cor = "#1d2b52") => {
         x.fillStyle = cor;
@@ -801,7 +901,7 @@ export function inicia(raiz, fontes) {
       return { o, c, e, g, d, m, u: (i + 0.5) / O.length, f: i * 1.7 };
     });
     /* anel da marca em cristal e, dentro dele, a passagem para a sala dos sistemas */
-    const logo = cristal({ fundo: operaC }),
+    const logo = cristal({ fundo: operaC, cena: operaC }),
       lm = logo.userData.m.material;
     lm.uniforms.tela.value.set(1 / 1.13, 1 / 1.13, 0, 0);
     sc.add(logo);
@@ -877,7 +977,7 @@ export function inicia(raiz, fontes) {
     function mede() {
       const w = cv.clientWidth,
         h = cv.clientHeight;
-      R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.6 : 1.75) * fator);
+      R.setPixelRatio(nivel.densidade());
       R.setSize(w, h, false);
       asp = w / h;
       vert = asp < 0.95;
@@ -891,6 +991,8 @@ export function inicia(raiz, fontes) {
     ouve("resize", mede);
     mede();
     redim = mede;
+    const filme = cinema(R, { brilho: 0.4, limiar: 0.72 });
+    faxina.push(() => filme.fim());
     logo.visible = true;
     await R.compileAsync(sc, cam).catch(() => {});
     [opera, sala, operaC].forEach((x) => R.initTexture(x));
@@ -1038,11 +1140,15 @@ export function inicia(raiz, fontes) {
         if (p > 0.8) m.visible = false;
       });
       if (p < 0.76 && (qs ^= 1)) R.shadowMap.needsUpdate = true;
+      foco.value = 1 - ss(0.4, 0.68, p);
       R.render(sc, cam);
+      /* o brilho entra com o anel: papel branco não deve brilhar */
+      const vidro = ss(0.62, 0.78, p);
+      if (!nivel.leve()) filme.aplica(vidro * (1 - ss(0.86, 0.97, p)));
     };
   }
-  let fator = 1,
-    redim = () => {};
+  let redim = () => {};
+  const nivel = ritmo({ base: () => (innerWidth < 900 ? 1.6 : 1.75), muda: () => redim() });
   const M = {};
   function medidas() {
     const y = (e) => {
@@ -1067,9 +1173,7 @@ export function inicia(raiz, fontes) {
   };
   let p = 0,
     ant = 0,
-    ini = performance.now(),
-    lento = 0,
-    conta = 0;
+    ini = performance.now();
   const alvo = () => (calmo ? 0 : sat(scrollY / (M.hini - innerHeight)));
   function mede2() {
     cel = innerWidth < 900;
@@ -1128,15 +1232,8 @@ export function inicia(raiz, fontes) {
     p += (a - p) * (1 - Math.exp(-dt * 9));
     if (Math.abs(a - p) < 0.00005) p = a;
     const no = !calmo ? scrollY < M.sis : scrollY < M.hini;
-    /* se o aparelho engasgar, a cena baixa a resolução sozinha */
-    if (no && bruto < 400) {
-      lento = lento * 0.95 + bruto * 0.05;
-      if (++conta > 50 && lento > 25 && fator > 0.5) {
-        fator = Math.max(0.5, fator * 0.8);
-        conta = 0;
-        redim();
-      }
-    }
+    /* a nitidez sobe em aparelho forte e desce sozinha se engasgar */
+    if (no && raiz.dataset.pronto) nivel.quadro(bruto);
     if (!calmo) {
       mostra(falas[0], 1 - ss(0.05, 0.11, p), -p * 420);
       const f1 = ss(0.25, 0.31, p) * (1 - ss(0.53, 0.58, p)),
