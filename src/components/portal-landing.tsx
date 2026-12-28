@@ -887,9 +887,9 @@ export function PortalLanding() {
                 <Link href="/contato" className="lp-agent">
                   <Image src="/cracha-thumb.webp" alt="" width={64} height={99} className="lp-agent__badge" />
                   <span className="lp-agent__text">
-                    <small>Fale com um de nossos atendentes</small>
-                    <strong>Alecsander Lima</strong>
-                    <span>Fundador · Tecnologia &amp; Sistemas</span>
+                    <small>Agentes digitais e pessoas no atendimento</small>
+                    <strong>Cartão virtual</strong>
+                    <span>Orquestra.cs · Tecnologia &amp; Sistemas</span>
                   </span>
                   <ArrowUpRight className="lp-agent__arrow size-4" aria-hidden="true" />
                 </Link>
