@@ -277,7 +277,14 @@ export function vivos(calmo, raiz, sinal) {
     fator = 1,
     antes = 0,
     medio = 16,
-    conta = 0;
+    conta = 0,
+    melhor = 99,
+    ref = 0,
+    emVao = 0,
+    y = 0,
+    quieto = 0,
+    sobe = true,
+    desce = true;
   return (t) => {
     if (sinal.aborted) return;
     const V = L.filter((l) => l.v && l.w);
@@ -285,14 +292,33 @@ export function vivos(calmo, raiz, sinal) {
     if (calmo && !V.some((l) => l.novo)) return;
     let n = Math.max(...V.map((l) => l.w));
     if (n < 200 && (vez ^= 1) && feito) return;
-    /* aparelho lento: o anel grande perde resolução antes de travar a rolagem */
+    /* anel grande: aparelho folgado desenha maior que a tela e reduz, para as facetas ficarem lisas; aparelho lento perde resolução antes de travar a rolagem */
     if (n >= 200) {
       const d = (t - antes) * 1000;
       if (d > 0 && d < 300) {
         medio = medio * 0.93 + d * 0.07;
-        if (++conta > 40 && medio > 24 && fator > 0.45) {
-          fator = Math.max(0.45, fator * 0.78);
+        quieto = scrollY == y ? quieto + d : 0;
+        y = scrollY;
+        if (++conta > 40) {
           conta = 0;
+          melhor = Math.min(melhor, medio);
+          /* reduziu duas vezes e não ganhou velocidade: o limite é outro (modo de economia a 30 quadros). Volta à nitidez normal */
+          if (ref) {
+            emVao = medio > ref * 0.93 ? emVao + 1 : 0;
+            ref = 0;
+            if (emVao == 2) {
+              desce = false;
+              fator = 1;
+            }
+          }
+          if (fator > 1 && medio > (melhor < 12 ? melhor * 1.4 : 18.5)) {
+            sobe = false;
+            fator = 1;
+          } else if (desce && medio > 24 && fator > 0.45) {
+            sobe = false;
+            ref = medio;
+            fator = Math.max(0.45, fator * 0.78);
+          } else if (sobe && fator == 1 && medio < 18.5 && quieto > 300) fator = 1.6;
         }
       }
       n = Math.round(n * fator);

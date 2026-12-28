@@ -555,7 +555,7 @@ html:has(.site-inicio) {
   color: #cfeaff;
   margin-top: 14px;
 }
-/* o cartão virtual, pendurado no anel: a peça inteira é o link */
+/* o crachá da marca, pendurado no anel: a peça inteira é o link */
 .site-inicio .convite {
   display: grid;
   justify-items: center;
@@ -860,8 +860,7 @@ html:has(.site-inicio) {
   border-radius: 50%;
   box-shadow: 0 0 90px #2c8ed066;
 }
-.site-inicio #roda,
-.site-inicio #gravado {
+.site-inicio #roda {
   will-change: transform;
 }
 .site-inicio .disco .espelho {

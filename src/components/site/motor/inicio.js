@@ -64,7 +64,6 @@ export function inicia(raiz, fontes) {
     astro = $(".astro"),
     feixe = $(".feixe"),
     roda = $("#roda"),
-    grav = $("#gravado"),
     lado = $(".lado");
   /* no celular a barra do navegador some e volta: a cena usa sempre a tela cheia (alta) e o conteúdo cabe na menor (baixa) */
   let alta = innerHeight,
@@ -97,182 +96,38 @@ export function inicia(raiz, fontes) {
     },
     { passive: true },
   );
-  /* sinais: um para cada sistema, feitos só de círculo, linha e triângulo */
-  const SINAL = [
-    (c) => {
-      tri(c, 0, 0.1, 0.8);
-      lin(c, -0.9, 0.72, 0.9, 0.72);
-    },
-    (c) => {
-      circ(c, -0.45, 0.35, 0.3);
-      circ(c, 0.45, 0.35, 0.3);
-      lin(c, -0.45, 0.05, 0, -0.8, 0.45, 0.05);
-    },
-    (c) => {
-      circ(c, 0, 0, 0.8);
-      circ(c, 0, 0, 0.26);
-    },
-    (c) => {
-      lin(c, -0.8, 0, 0.8, 0);
-      circ(c, -0.8, 0, 0.22);
-      circ(c, 0.8, 0, 0.22);
-      lin(c, 0, -0.8, 0, 0.8);
-    },
-    (c) => {
-      tri(c, 0, -0.05, 0.9);
-      circ(c, 0, 0.12, 0.28);
-    },
-    (c) => {
-      lin(c, 0, -0.9, 0.8, 0, 0, 0.9, -0.8, 0, 0, -0.9);
-      lin(c, 0, -0.9, 0, 0.9);
-    },
-    (c) => {
-      circ(c, 0, -0.35, 0.45);
-      lin(c, 0, 0.1, 0, 0.95);
-      lin(c, -0.4, 0.55, 0.4, 0.55);
-    },
-    (c) => {
-      lin(c, -0.7, -0.7, 0, 0.1, 0.7, -0.7);
-      lin(c, 0, 0.1, 0, 0.8);
-      lin(c, -0.45, 0.8, 0.45, 0.8);
-    },
-    (c) => {
-      circ(c, 0, -0.68, 0.2);
-      lin(c, 0, -0.48, 0.85, 0.6, -0.85, 0.6, 0, -0.48);
-    },
-    (c) => {
-      circ(c, 0, 0, 0.85);
-      lin(c, 0, -0.85, 0, 0.85);
-    },
-  ];
-  function circ(c, x, y, r) {
-    c.moveTo(x + r, y);
-    c.arc(x, y, r, 0, TAU);
-  }
-  function lin(c, ...p) {
-    c.moveTo(p[0], p[1]);
-    for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
-  }
-  function tri(c, x, y, r) {
-    lin(c, x, y - r, x + r * 0.87, y + r * 0.5, x - r * 0.87, y + r * 0.5, x, y - r);
-  }
-  /* anel gravado: escala fina e o lema da marca */
-  function grava() {
-    const w = grav.width,
-      R = w / 2,
-      c = grav.getContext("2d");
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, w, w);
-    c.translate(R, R);
-    c.strokeStyle = "#a9dcff";
-    c.lineCap = "round";
-    for (let i = 0; i < 180; i++) {
-      const a = (i / 180) * TAU,
-        g = i % 18 == 0 ? 0.05 : i % 9 == 0 ? 0.035 : 0.017;
-      c.globalAlpha = i % 9 ? 0.45 : 0.95;
-      c.lineWidth = R * (i % 18 ? 0.0028 : 0.006);
-      c.beginPath();
-      c.moveTo(Math.cos(a) * R * 0.665, Math.sin(a) * R * 0.665);
-      c.lineTo(Math.cos(a) * R * (0.665 + g), Math.sin(a) * R * (0.665 + g));
-      c.stroke();
-    }
-    c.globalAlpha = 1;
-    c.fillStyle = "#cfeaff";
-    c.font = `700 ${R * 0.05}px ${fontes.titulo}`;
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    const f = "UM PORTAL PARA SUA OPERAÇÃO",
-      L = [...f],
-      m = L.map((x) => c.measureText(x).width + R * 0.017),
-      tot = m.reduce((a, b) => a + b, 0),
-      e = TAU * R * 0.748;
-    for (let v = 0; v < 2; v++) {
-      let x = -tot / 2;
-      L.forEach((l, i) => {
-        const a = ((x + m[i] / 2) / e) * TAU + v * Math.PI;
-        x += m[i];
-        c.save();
-        c.rotate(a);
-        c.fillText(l, 0, -R * 0.748);
-        c.restore();
-      });
-      c.save();
-      c.rotate(Math.PI / 2 + v * Math.PI);
-      c.translate(0, -R * 0.748);
-      c.lineWidth = R * 0.006;
-      c.beginPath();
-      circ(c, 0, 0, R * 0.026);
-      circ(c, 0, 0, R * 0.007);
-      c.stroke();
-      c.restore();
-    }
-  }
-  /* roda: trilha dos selos, sinais e a estrela que liga os dez sistemas */
+  /* roda: disco limpo e um único fio de luz, que passa pelos dez sistemas e acende conforme a volta avança */
   function traca(a) {
     const w = roda.width,
       R = w / 2,
-      c = roda.getContext("2d"),
-      O = R * 0.865;
+      c = roda.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, w);
     c.translate(R, R);
-    c.lineCap = c.lineJoin = "round";
+    c.lineCap = "round";
     const g = c.createRadialGradient(0, 0, R * 0.3, 0, 0, R);
-    g.addColorStop(0, "#04142ae6");
-    g.addColorStop(0.75, "#062247d0");
-    g.addColorStop(1, "#04142ab0");
+    g.addColorStop(0, "#04142af2");
+    g.addColorStop(0.78, "#051b38e6");
+    g.addColorStop(1, "#04142acc");
     c.fillStyle = g;
     c.beginPath();
     c.arc(0, 0, R * 0.985, 0, TAU);
     c.fill();
-    c.strokeStyle = "#8cccf2";
-    [
-      [0.985, 0.007, 0.95],
-      [0.965, 0.0025, 0.5],
-      [0.79, 0.003, 0.6],
-      [0.655, 0.003, 0.6],
-    ].forEach(([r, l, o]) => {
+    const fio = (r, l, o, cor, ate = TAU) => {
       c.globalAlpha = o;
+      c.strokeStyle = cor;
       c.lineWidth = R * l;
       c.beginPath();
-      c.arc(0, 0, R * r, 0, TAU);
+      c.arc(0, 0, R * r, 0, ate);
       c.stroke();
-    });
-    const P = (i) => [Math.cos((i * TAU) / N) * O, Math.sin((i * TAU) / N) * O];
-    for (let i = 0; i < N; i++) {
-      const j = (i + 3) % N,
-        on = i <= a && j <= a,
-        [x, y] = P(i),
-        [u, v] = P(j);
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(u, v);
-      if (on) {
-        c.globalAlpha = 0.22;
-        c.strokeStyle = "#4aa3ea";
-        c.lineWidth = R * 0.028;
-        c.stroke();
-      }
-      c.globalAlpha = on ? 1 : 0.28;
-      c.strokeStyle = on ? "#c4e8ff" : "#5bb9eb";
-      c.lineWidth = R * (on ? 0.0065 : 0.003);
-      c.stroke();
+    };
+    fio(0.985, 0.004, 0.55, "#8cccf2");
+    fio(0.865, 0.004, 0.4, "#5bb9eb");
+    if (a > 0) {
+      fio(0.865, 0.03, 0.22, "#4aa3ea", (a * TAU) / N);
+      fio(0.865, 0.009, 1, "#c4e8ff", (a * TAU) / N);
     }
-    for (let i = 0; i < N; i++) {
-      const t = ((i + 0.5) * TAU) / N;
-      c.save();
-      c.rotate(t);
-      c.translate(O * 1.01, 0);
-      c.rotate(Math.PI / 2);
-      c.globalAlpha = i <= a ? 1 : 0.4;
-      c.strokeStyle = "#cfeaff";
-      c.lineWidth = 0.13;
-      c.scale(R * 0.04, R * 0.04);
-      c.beginPath();
-      SINAL[i](c);
-      c.stroke();
-      c.restore();
-    }
+    c.globalAlpha = 1;
   }
   function sistema(a) {
     fichas.forEach((f, i) => f.classList.toggle("on", i == a));
@@ -325,7 +180,6 @@ export function inicia(raiz, fontes) {
     const base = cel ? Math.PI / 2 : 0,
       gx = base - (pos * TAU) / N - (1 - sobe) * 2.4;
     roda.style.transform = `rotate(${gx.toFixed(4)}rad)`;
-    grav.style.transform = `rotate(${(performance.now() / 42000 + pos * 0.35).toFixed(4)}rad)`;
     const O = (D / 2) * 0.865;
     selos.forEach((b, i) => {
       const t = gx + (i * TAU) / N,
@@ -1203,10 +1057,7 @@ export function inicia(raiz, fontes) {
     folhaP.style.setProperty("--ty", ty + "px");
     larg = nomes.map((n) => n.offsetWidth);
     const w = Math.min(1400, Math.round(D * Math.min(2, devicePixelRatio)));
-    if (roda.width != w) {
-      roda.width = roda.height = grav.width = grav.height = w;
-    }
-    grava();
+    if (roda.width != w) roda.width = roda.height = w;
     traca(visto);
     medidas();
   }

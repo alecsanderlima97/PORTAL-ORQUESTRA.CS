@@ -49,10 +49,10 @@ export function SiteContato() {
 
   return (
     <div ref={raiz} className={`site-contato ${titulo.variable} ${texto.variable}`}>
-      <a className="pula" href="#cartao">Ir direto para o cartão</a>
+      <a className="pula" href="#cartao">Ir direto para os contatos</a>
       <header id="topo">
         <Link className="marca" href="/" aria-label="Orquestra.cs, voltar ao site"><canvas className="cristal" aria-hidden="true" /><span>orquestra<b>.cs</b></span></Link>
-        <a className="ir" href="#cartao">Ver o cartão</a>
+        <a className="ir" href="#cartao">Ver contatos</a>
         {TRILHA_LIBERADA ? <button id="som" type="button" aria-pressed="false">Ligar som</button> : null}
       </header>
       <main>
@@ -66,7 +66,7 @@ export function SiteContato() {
             <div className="leg l3"><p className="g">E o que parecia solto gira em torno do mesmo centro.</p></div>
             <div className="leg l4"><p className="g">Com distância, dá para ver a ordem.</p><p>Este anel é feito de galáxias de verdade, fotografadas pelo Hubble.</p></div>
             <div className="leg l5"><p className="g">Agora, de volta para a sua empresa.</p></div>
-            <div id="cartao" className="chegada" tabIndex={-1} role="group" aria-label="Cartão de contato">
+            <div id="cartao" className="chegada" tabIndex={-1} role="group" aria-label="Contatos da Orquestra.cs">
               <div className="giro" data-verso="false">
                 <section className="cracha frente" aria-labelledby="nome">
                   <Image className="arte" src="/cracha-frente-v2.webp" alt="" width={629} height={975} draggable={false} unoptimized />
@@ -84,7 +84,7 @@ export function SiteContato() {
                           </a>
                         ))}
                       </nav>
-                      <div className="qr"><Image src="/contato-qr.svg" alt="QR Code do cartão digital" width={120} height={120} unoptimized /><span>Escaneie e<br />conecte-se</span></div>
+                      <div className="qr"><Image src="/contato-qr.svg" alt="QR Code do contato" width={120} height={120} unoptimized /><span>Escaneie e<br />conecte-se</span></div>
                     </div>
                     <p className="base">Sistemas | Automação | Consultoria<br />Tecnologia | Soluções</p>
                   </div>
