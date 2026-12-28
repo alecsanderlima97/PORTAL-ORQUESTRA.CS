@@ -1,7 +1,7 @@
 # Base visual do site Orquestra.cs
 
 Aprovada em 28/12/2026. É o padrão para evoluir o site e para criar peças novas da marca.
-Versão exata: commit `4e867f3` (tag `site-base-v1`).
+Versão exata: commit `4e867f30860cc6ed1e063e9d42fe0584392c4735`, na `main`. Para ver ou recuperar: `git switch --detach 4e867f3`.
 
 ![Telas de referência](base-visual/referencia.webp)
 
