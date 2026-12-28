@@ -1,6 +1,5 @@
 /**
- * Música de fundo ("Lux Aeterna"). O código está pronto, mas o arquivo não está no repositório:
- * falta confirmar a página de origem, o autor e a licença. Para ligar, coloque `public/site/som/lux.mp3`,
- * registre a origem em MIDIA.md e troque para `true`. Enquanto for `false`, o botão de som não aparece.
+ * Música de fundo: "Dark Fantasy Music", de Lux-aeterna (Pixabay). Origem em MIDIA.md.
+ * Com `false`, o botão de som some e nenhum áudio é baixado.
  */
-export const TRILHA_LIBERADA: boolean = false;
+export const TRILHA_LIBERADA: boolean = true;

@@ -13,9 +13,9 @@ import "./inicio.css";
 const orcamento = `https://wa.me/${digitalContact.phoneE164.replace("+", "")}?text=${encodeURIComponent("Olá, quero conversar sobre um orçamento com a Orquestra.cs.")}`;
 
 const passos = [
-  { titulo: "Consultoria", imagem: "consultoria", alt: "Duas pessoas analisando painéis numa mesa de vidro à noite", texto: "Entendemos sua operação, identificamos gargalos e desenhamos o caminho mais inteligente." },
-  { titulo: "Infraestrutura", imagem: "infra", alt: "Sala com servidores e monitores", texto: "Equipamentos, rede e ambiente preparados para a sua empresa trabalhar com segurança." },
-  { titulo: "Software e automação", imagem: "software", alt: "Painel com fluxos e gráficos numa sala com vista para a cidade", texto: "Sistemas, sites e fluxos digitais personalizados para reduzir esforço e dar clareza." },
+  { titulo: "Consultoria", imagem: "consultoria-fio", alt: "Mesa de madeira com recados e papéis soltos; um fio de luz embolado se abre e segue em linha reta", texto: "Entendemos sua operação, identificamos gargalos e desenhamos o caminho mais inteligente." },
+  { titulo: "Infraestrutura", imagem: "infra-fio", alt: "Cabos de rede alinhados em arco, com o fio de luz passando entre eles", texto: "Equipamentos, rede e ambiente preparados para a sua empresa trabalhar com segurança." },
+  { titulo: "Software e automação", imagem: "software-fio", alt: "Tablet sobre a mesa: pedido novo, estoque conferido e entrega agendada, ligados pelo mesmo fio de luz", texto: "Sistemas, sites e fluxos digitais personalizados para reduzir esforço e dar clareza." },
 ];
 
 const planos = [
@@ -107,6 +107,8 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
               <h2>Um portal para toda a sua operação.</h2>
               <p>Tecnologia em sintonia com o jeito que a sua empresa trabalha.</p>
             </div>
+            {/* o título dos sistemas já aparece na travessia; o de verdade está logo abaixo, na seção */}
+            <div className="cab ante" aria-hidden="true"><p>Dez sistemas. Qual é o seu?</p></div>
           </div>
         </section>
 
@@ -167,7 +169,7 @@ export function SiteInicio({ sistemas }: { sistemas: SistemaDoSite[] }) {
           <ol>
             {passos.map((passo) => (
               <li key={passo.titulo} className="surge">
-                <div className="quadro"><Image data-fundo src={`/site/${passo.imagem}.webp`} alt={passo.alt} width={960} height={600} unoptimized /></div>
+                <div className="quadro"><Image src={`/site/${passo.imagem}.webp`} alt={passo.alt} width={1280} height={800} unoptimized /></div>
                 <h3>{passo.titulo}</h3>
                 <p>{passo.texto}</p>
               </li>

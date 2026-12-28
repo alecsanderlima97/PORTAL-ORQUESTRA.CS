@@ -146,6 +146,8 @@ const PL = SEC.map((a, i) => {
   }
   return new T.Vector3(nx, ny, nx * a[0] + ny * a[1]);
 });
+/* reflexo usa a foto reduzida a ~400 px de largura: suave e barato */
+const nivelDe = (t) => Math.max(0, Math.log2((t.image?.width || 512) / 400));
 export function material(o = {}) {
   return new T.ShaderMaterial({
     transparent: true,
@@ -156,17 +158,22 @@ export function material(o = {}) {
       temFundo: { value: o.fundo ? 1 : 0 },
       tela: { value: new T.Vector4(1, 1, 0, 0) },
       luz: { value: o.luz || 1 },
+      cena: { value: o.cena || null },
+      temCena: { value: o.cena ? 1 : 0 },
+      nivel: { value: o.cena ? nivelDe(o.cena) : 0 },
       rm: { value: new T.Matrix3() },
     },
     vertexShader: `attribute vec3 bar;attribute float sorte;varying vec3 vP,vN,vL,vC,vB;varying float vS;varying vec4 vQ;void main(){vP=position;vB=bar;vS=sorte;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vL=w.xyz;vC=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*w;vQ=gl_Position;}`,
     fragmentShader:
-      `precision highp float;uniform vec3 planos[8];uniform float op,temFundo,luz;uniform sampler2D fundo;uniform vec4 tela;uniform mat3 rm;varying vec3 vP,vN,vL,vC,vB;varying float vS;varying vec4 vQ;
+      `precision highp float;uniform vec3 planos[8];uniform float op,temFundo,luz,temCena,nivel;uniform sampler2D fundo,cena;uniform vec4 tela;uniform mat3 rm;varying vec3 vP,vN,vL,vC,vB;varying float vS;varying vec4 vQ;
 float h1(float n){return fract(sin(n*91.17)*4375.85);}
 float faixa(float x,float a,float b,float s){return smoothstep(a-s,a+s,x)*(1.-smoothstep(b-s,b+s,x));}
 /* ambiente: teatro escuro com refletores e janelas de luz */
 vec3 amb(vec3 d){float y=d.y,a=atan(d.x,d.z);vec3 c=mix(vec3(.003,.012,.04),vec3(.011,.05,.14),smoothstep(-.7,.9,y));
 c+=vec3(4.2,4.8,5.2)*faixa(y,.52,.80,.03)*faixa(a,-1.25,-.35,.05);c+=vec3(1.3,1.9,2.6)*faixa(y,.30,.92,.03)*faixa(a,.75,1.05,.03);c+=vec3(5.,5.4,5.6)*faixa(y,.86,.97,.02);
-c+=vec3(.5,1.15,2.1)*faixa(y,-.35,.22,.05)*faixa(a,1.9,2.5,.05);c+=vec3(.45,1.0,1.9)*faixa(y,-.25,.35,.05)*faixa(a,-2.7,-2.15,.05);c+=vec3(1.5,.92,.42)*faixa(y,-.16,-.06,.02)*(.5+.5*sin(a*9.));c+=vec3(.25,.6,1.2)*faixa(y,-.95,-.6,.08);return c;}
+c+=vec3(.5,1.15,2.1)*faixa(y,-.35,.22,.05)*faixa(a,1.9,2.5,.05);c+=vec3(.45,1.0,1.9)*faixa(y,-.25,.35,.05)*faixa(a,-2.7,-2.15,.05);c+=vec3(1.5,.92,.42)*faixa(y,-.16,-.06,.02)*(.5+.5*sin(a*9.));c+=vec3(.25,.6,1.2)*faixa(y,-.95,-.6,.08);
+/* a foto do lugar entra no reflexo: lustres, frisos e camarotes aparecem dentro do vidro */
+if(temCena>.5){vec3 f=textureLod(cena,vec2(a*.318+.5,y*.5+.5),nivel).rgb;f*=f;c=c*.8+f*f*7.+f*.55;}return c;}
 vec3 tras(vec3 d,vec2 uv,float f){vec3 e=amb(d);if(temFundo<.5)return e;vec2 q=uv+d.xy*.22;vec3 t=texture2D(fundo,clamp((q-.5)*tela.xy+.5+tela.zw,.002,.998)).rgb;return mix(e,t*t*3.2+e*.3,f*smoothstep(.05,-.5,d.z));}
 void main(){vec3 N=normalize(vN);vec3 V=normalize(vP-vC);bool dentro=dot(N,V)>0.;if(dentro){discard;}
 /* leve bisel nas arestas */
@@ -179,13 +186,13 @@ for(int k=0;k<4;k++){float t=9.;vec3 pn=vec3(0.);float id=0.;for(int i=0;i<8;i++
 if(t>8.)break;t=min(t,1.6);p+=dl.xy*t;ang+=dl.z*t/1.75;cam+=t;
 float seg=floor(ang/.2094+.5*mod(id,2.));float a1=(mod(seg,2.)-.5)*.13+(h1(seg*1.7+id*5.3)-.5)*.17,a2=h1(seg*2.9+id*7.1)-.5;vec3 n=normalize(pn+vec3(0.,0.,a1)+vec3(-pn.y,pn.x,0.)*a2*.12);
 vec3 ex=exp(-cam*vec3(2.0,.60,.10));float c1=dot(dl,n);float s2=1.52*1.52*(1.-c1*c1);
-if(s2<1.){float c2=sqrt(1.-s2);float rs=pow((1.52*c1-c2)/(1.52*c1+c2),2.);vec3 R1=refract(dl,-n,1.50),G1=refract(dl,-n,1.525),B1=refract(dl,-n,1.555);if(dot(R1,R1)<.1)R1=G1;if(dot(B1,B1)<.1)B1=G1;
+if(s2<1.){float c2=sqrt(1.-s2);float rs=pow((1.52*c1-c2)/(1.52*c1+c2),2.);vec3 R1=refract(dl,-n,1.488),G1=refract(dl,-n,1.525),B1=refract(dl,-n,1.572);if(dot(R1,R1)<.1)R1=G1;if(dot(B1,B1)<.1)B1=G1;
 #define MUNDO(q) normalize((modelM*vec4(er*q.x+ez*q.y+et*q.z,0.)).xyz)
 mat3 M=rm*mat3(er,ez,et);vec3 wr=M*R1,wg=M*G1,wb=M*B1;vec3 s=vec3(tras(wr,uv,1.).r,tras(wg,uv,1.).g,tras(wb,uv,1.).b);col+=peso*ex*(1.-rs)*s;peso*=rs;}
 dl=reflect(dl,n);if(max(peso.r,max(peso.g,peso.b))<.03)break;}
 col+=peso*exp(-cam*vec3(2.0,.60,.10))*vec3(.02,.16,.5);
-vec3 Rf=rm*reflect(V,N);vec3 e=amb(Rf);col=mix(col*vec3(.80,.95,1.08),e,F);col+=ar*(.02+.20*pow(1.-ca,2.))*vec3(.6,.85,1.)*(.3+.7*vS);col*=luz;
-col.b=max(col.b,mix(col.b,max(col.r,col.g)*1.08,.9));col.g=min(col.g,mix(col.g,col.b*.90,.9));col.r=min(col.r,mix(col.r,col.g*.74+.01,.92));col=col/(1.+max(max(col.r,col.g),col.b)*.28);gl_FragColor=vec4(pow(col,vec3(1./2.2)),op*mix(.94,1.,sat(F*2.)));}`
+vec3 Rf=rm*reflect(V,N);vec3 e=amb(Rf);col=mix(col*vec3(.80,.95,1.08),e,F);col+=ar*(.02+.20*pow(1.-ca,2.))*vec3(.6,.85,1.)*(.3+.7*vS);col*=luz;vec3 cru=col;
+col.b=max(col.b,mix(col.b,max(col.r,col.g)*1.08,.9));col.g=min(col.g,mix(col.g,col.b*.90,.9));col.r=min(col.r,mix(col.r,col.g*.74+.01,.92));col=mix(col,cru,.26);col=col/(1.+max(max(col.r,col.g),col.b)*.28);gl_FragColor=vec4(pow(col,vec3(1./2.2)),op*mix(.94,1.,sat(F*2.)));}`
         .replace("sat(F*2.)", "clamp(F*2.,0.,1.)")
         .replace(/#define MUNDO.*\n/, ""),
   });
@@ -233,6 +240,15 @@ export function vivos(calmo, raiz, sinal) {
     a = anel({ luz: 1.4 });
   cam.position.z = 11.2;
   s.add(a);
+  new T.TextureLoader().load("/site/reflexo.webp", (t) => {
+    if (sinal.aborted) return t.dispose();
+    t.wrapS = t.wrapT = T.MirroredRepeatWrapping;
+    const u = a.userData.m.material.uniforms;
+    u.cena.value = t;
+    u.nivel.value = nivelDe(t);
+    u.temCena.value = 1;
+    L.forEach((l) => (l.novo = true));
+  });
   const io = new IntersectionObserver((E) =>
     E.forEach((e) => {
       const l = L.find((l) => l.c == e.target);
@@ -243,7 +259,7 @@ export function vivos(calmo, raiz, sinal) {
   L.forEach((l) => io.observe(l.c));
   const mede = () =>
     L.forEach((l) => {
-      const w = Math.min(1000, Math.round(l.c.clientWidth * Math.min(2, devicePixelRatio)));
+      const w = Math.min(1300, Math.round(l.c.clientWidth * Math.min(2, devicePixelRatio)));
       if (w && w != l.w) {
         l.w = l.c.width = l.c.height = w;
         l.novo = true;
