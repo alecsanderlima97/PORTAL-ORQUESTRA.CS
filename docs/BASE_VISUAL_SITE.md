@@ -1,7 +1,7 @@
 # Base visual do site Orquestra.cs
 
 Aprovada em 28/12/2026. É o padrão para evoluir o site e para criar peças novas da marca.
-Versão exata: commit `4e867f30860cc6ed1e063e9d42fe0584392c4735`, na `main`. Para ver ou recuperar: `git switch --detach 4e867f3`.
+Versão exata: commit `1098453fd7e5a9598231b888f2d12bf3e075be62`, na `main`. Para ver ou recuperar: `git switch --detach 1098453`.
 
 ![Telas de referência](base-visual/referencia.webp)
 
@@ -19,9 +19,9 @@ Versão exata: commit `4e867f30860cc6ed1e063e9d42fe0584392c4735`, na `main`. Par
 1. **Ópera** com papéis, recados e objetos soltos: a bagunça da empresa.
 2. Tudo encontra lugar e forma o **anel**.
 3. A câmera **atravessa o anel** e o título já aparece na travessia. Não deixar salão vazio.
-4. **Astrolábio** com os dez sistemas; a rolagem gira a roda.
+4. **Astrolábio** com os dez sistemas; a rolagem gira a roda. Só ícones, cristal e um fio de luz que acende conforme avança: sem símbolos, réguas ou frases girando.
 5. **Consultoria, infraestrutura e software**: três cenas ligadas por um só fio de luz.
-6. Planos, quem somos e **cartão virtual** em destaque, com botão grande.
+6. Planos, quem somos e **contatos** em destaque, com botão grande "Ver nossos contatos". Não usar "abrir cartão virtual": soa como golpe.
 
 No contato: da Terra ao universo, um anel feito de galáxias e a volta até o cartão.
 
