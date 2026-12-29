@@ -25,6 +25,30 @@ Versão exata: commit `1098453fd7e5a9598231b888f2d12bf3e075be62`, na `main`. Par
 
 No contato: da Terra ao universo, um anel feito de galáxias e a volta até o cartão.
 
+## Anotado para a próxima versão
+
+### Rolagem longa demais (29/12/2026, pedido do Alecsander)
+
+A rolagem cansa. Vale para a página toda e também para os efeitos de aproximar e distanciar: é preciso rolar muito para a cena avançar.
+
+Medido no código em 29/12/2026 (1 tela = 100vh):
+
+| Trecho | Onde | Rolagem |
+|---|---|---|
+| Home: ópera, anel e travessia | `inicio.css`, `#inicio` | 608vh |
+| Home: astrolábio dos sistemas | `inicio.css`, `#solucoes` | 749vh |
+| Contato: da Terra ao cartão | `contato.css`, `#viagem` | 1150vh |
+
+Na home são cerca de 12 telas de rolagem antes da consultoria.
+
+Ideias para avaliar, nada decidido:
+
+- Encurtar os três trechos, mantendo a mesma história.
+- Fazer parte do movimento andar sozinha com o tempo, para um gesto curto render mais.
+- Deixar um jeito visível de pular direto para sistemas, planos e contato.
+
+Ao mexer, conferir no celular se os títulos ainda dão tempo de ler e se nada pisca na rolagem rápida.
+
 ## Identidade
 
 | Item | Valor |
