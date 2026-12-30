@@ -1,0 +1,1 @@
+{"contents": [{"parts": [{"text": "A agenda mostra as aulas, com reserva e, quando a turma enche, lista de espera."}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Charon"}}}}}
