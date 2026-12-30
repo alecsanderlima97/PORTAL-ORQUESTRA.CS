@@ -42,6 +42,7 @@ O visual, a voz e a entonação seguem o tema: terror com imagem e voz de terror
 - `aprovados/maestro/`: melhor modelo até agora (13/12/2026): 3D com Three.js em primeira pessoa, quarta parede (vídeo "pausa", maestro fala com a câmera, toque no vidro), ondas que se alinham no compasso e trilha toda gerada por código; `cena3d.js` é o motor 3D reaproveitável.
 - `aprovados/dragao/`: 3D em primeira pessoa com partículas (13/12/2026): o dragão se desmancha em centenas de papéis 3D que voam para as abas da pasta; voz gravada por trechos em tempos fixos para sincronizar com a cena.
 - `aprovados/engrenagem/`: modelo 100% em código (canvas, sem imagem de IA): engrenagens animadas, câmera, tique-taque sincronizado e charge; `cena.js` serve de base para novos reels sem custo de imagem.
+- `aprovados/pc01-mapa-do-gabinete/`: série técnica "Por dentro do PC" (14/12/2026): 3D em código estilo jogo (gabinete abre, peças explodem e encaixam, cursor clica e a peça vem com ficha, menu de próximo nível); `pc3d.js` é a base dos próximos episódios.
 
 ## Animação por código (sem custo)
 Para não ficar só em imagem parada: o que é falado aparece desenhado na tela, no tempo exato da palavra (tempos do `palavras.json`).
