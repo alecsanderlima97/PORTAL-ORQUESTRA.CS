@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/orquestra-favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/orquestra-favicon-anel-48.png", sizes: "48x48", type: "image/png" },
       { url: "/orquestra-app-icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: "/orquestra-apple-touch-icon.png",

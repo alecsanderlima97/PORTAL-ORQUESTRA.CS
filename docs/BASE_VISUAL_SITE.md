@@ -42,6 +42,7 @@ Encurtada em 30/12/2026, a pedido: rolar demais cansa. As cenas são as mesmas, 
 
 | Item | Valor |
 |---|---|
+| Ícone da aba | Anel do logo, fundo transparente. Fonte em `docs/base-visual/favicon.svg`; sai em `src/app/favicon.ico` |
 | Fundo | `#020b15` (noite), `#04142a` (névoa), `#061b30` (papel) |
 | Azul da marca | `#0a2c5a` |
 | Destaque | `#8cccf2` (gelo), `#5bb9eb` (claro) |
