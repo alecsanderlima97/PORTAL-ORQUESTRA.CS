@@ -50,6 +50,10 @@ Fonte única: `padroes/agentes.md` no repositório PORTAL-ORQUESTRA.CS. Não edi
 
 24. Toda imagem, vídeo, fonte ou ícone adicionado DEVE ter origem registrada no mesmo commit (foto do cliente, banco com licença, gerada por IA com ferramenta e data). Para mídia gerada por IA, use a skill `orquestra-midia`.
 25. NÃO DEVE copiar código, imagem ou texto de outro produto sem licença compatível. Dependência nova deveria ter licença permissiva (MIT, Apache-2.0, BSD, ISC); outra licença, pergunte antes.
+
+## Skills de design
+
+26. O marketplace `orquestra-skills` (UI, tipografia, cores, layout, acessibilidade, animação) vem ligado em `.claude/settings.json`. Deveria usar essas skills ao criar ou revisar interface, sem contrariar as regras acima. Elas são de terceiros (MIT): scripts que trouxerem NÃO DEVEM ser executados sem revisão.
 <!-- orquestra-agentes:fim -->
 
 <!-- BEGIN:nextjs-agent-rules -->
