@@ -1,0 +1,9 @@
+n1	Tem studio de beleza e ainda marca tudo no caderno? Este é o Orquestra Studio.
+n2	Serve pra cílios, sobrancelha, unhas, estética e barbearia: cada studio cadastra seus serviços, com tempo e preço.
+n3	A cliente agenda sozinha por um link: escolhe o procedimento, a profissional e um horário livre.
+n4	O pedido chega na agenda. Você aprova, e o WhatsApp da cliente abre com a confirmação pronta.
+n5	Na véspera e duas horas antes, o sistema separa os lembretes, prontos pra enviar.
+n6	Cada cliente tem histórico, ficha de anamnese e, pra quem faz cílios, o mapping de cada aplicação.
+n7	O estoque avisa quando é hora de repor, e o financeiro mostra entradas, saídas e saldo.
+n8	Cada profissional tem seu expediente, e a agenda avisa quando um horário bate com outro.
+n9	Qual sistema você quer ver por dentro no próximo vídeo? Comenta aí e segue pra mais.
