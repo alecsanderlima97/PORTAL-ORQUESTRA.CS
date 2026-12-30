@@ -31,7 +31,7 @@ Sementes enviadas pela equipe (dez/2026) + toque criativo do agente: isca na 1ª
 | 21 | A biblioteca sem catálogo | dados organizados | livre |
 | 22 | A cidade que apagava incêndios | causa raiz | livre |
 | 23 | A balança desregulada | dado incorreto | livre |
-| 24 | A porta que abria para dentro | rever o processo | livre |
+| 24 | A porta que abria para dentro | rever o processo | usada (14/12/2026, aprovados/porta) |
 | 25 | O dragão dos recibos | burocracia (humor) | usada (13/12/2026, aprovados/dragao) |
 | 26 | O jardineiro | cliente a cliente | livre |
 
