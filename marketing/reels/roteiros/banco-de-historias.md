@@ -17,7 +17,7 @@ Sementes enviadas pela equipe (dez/2026) + toque criativo do agente: isca na 1ª
 | 7 | O relógio de areia | automação | livre |
 | 8 | A raposa e as uvas (empresa) | decisões | livre |
 | 9 | O bilhete perdido | ordem de serviço | livre |
-| 10 | O fantasma do estoque | estoque (mistério/humor) | livre |
+| 10 | O fantasma do estoque | estoque (mistério/humor) | usada (14/12/2026, aprovados/fantasma) |
 | 11 | O negócio que cresceu por fora | sátira | livre |
 | 12 | A pequena engrenagem | equipe | usada (13/12/2026, aprovados/engrenagem) |
 | 13 | O cego e o elefante | visão do todo | livre |
