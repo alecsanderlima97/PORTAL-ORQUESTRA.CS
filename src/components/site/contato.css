@@ -125,8 +125,9 @@ html:has(.site-contato) {
   opacity: 0;
   visibility: hidden;
 }
+/* rolagem da viagem: VIAGEM (motor/contato.js) + 100 */
 .site-contato #viagem {
-  height: 1150vh;
+  height: 516vh;
   position: relative;
 }
 .site-contato .palco {
@@ -204,6 +205,12 @@ html:has(.site-contato) {
 }
 .site-contato .l5 {
   bottom: 14%;
+}
+/* na tela deitada a frase desce para não encostar no anel */
+@media (min-aspect-ratio: 1/1) {
+  .site-contato .l5 {
+    bottom: 5%;
+  }
 }
 .site-contato .chegada {
   position: absolute;

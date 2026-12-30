@@ -57,7 +57,7 @@ export function SiteContato() {
       </header>
       <main>
         <h1 className="so">Contato da Orquestra.cs</h1>
-        <section id="viagem" aria-label="Da Terra ao universo e de volta">
+        <section id="viagem" aria-label="Da Terra ao universo, até o cartão">
           <div className="palco">
             <canvas id="ceu" aria-hidden="true" />
             <div className="leg l0"><p className="g gg">Tudo começa num ponto.</p><p>Role para se afastar.</p></div>

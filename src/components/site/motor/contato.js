@@ -1,4 +1,4 @@
-// Página de contato: da Terra ao universo e de volta até o cartão digital.
+// Página de contato: da Terra ao universo e, pelo anel de galáxias, até o cartão digital.
 // Recebe a marcação pronta do React (contato.tsx) e só anima. Devolve a função que desliga tudo ao sair da página.
 import * as T from "three";
 import { cinema } from "./cinema.js";
@@ -31,38 +31,38 @@ export function inicia(raiz) {
     mv = cel ? "m" : "g",
     vtx = (a, b) => (innerWidth < innerHeight ? b : a),
     rd = Math.PI / 180;
-  /* roteiro: ponto da rolagem -> altura (0 órbita baixa, 1 Terra inteira, 2 Lua, 3 estrelas, 4 galáxia, 5 universo) */
+  /* roteiro numa direção só: a câmera se afasta da Terra até as galáxias formarem o anel; o anel vira cristal, abre o portal e chega ao cartão.
+     Medido em centésimos de tela. VIAGEM é a rolagem inteira: a altura de #viagem (contato.css) menos 100.
+     Altura: 0 órbita baixa, 1 Terra inteira, 2 Lua, 3 estrelas, 4 galáxia, 5 universo */
+  const VIAGEM = 416;
   const K = [
     [0, 0],
-    [0.055, 0.12],
-    [0.15, 1],
-    [0.235, 2],
-    [0.32, 3],
-    [0.415, 4],
-    [0.445, 4.08],
-    [0.53, 5],
-    [0.62, 5],
-    [0.7, 3.4],
-    [0.77, 2],
-    [0.835, 1.12],
-    [1, 1],
+    [22, 0.12],
+    [84, 1],
+    [128, 2],
+    [160, 3],
+    [204, 4],
+    [224, 4.1],
+    [268, 5],
   ];
   const altura = (t) => {
+    t *= VIAGEM;
     for (let i = 1; i < K.length; i++)
       if (t <= K[i][0]) {
         const [a, A] = K[i - 1],
           [b, B] = K[i];
         return lerp(A, B, (t - a) / (b - a));
       }
-    return 1;
+    return 5;
   };
   let p = calmo ? 1 : 0,
     ini = performance.now(),
     ant = ini,
     M = 1;
+  const fase = (a, b) => ss(a, b, p * VIAGEM);
   /* ---------- som ---------- */
   const som = musica($("#som"), ["lux"], sinal);
-  const toca = (L) => som.ligado() && som.forca(0.74 + 0.26 * Math.max(ss(0.6, 4.4, L), ss(0.84, 0.92, p)));
+  const toca = (L) => som.ligado() && som.forca(0.74 + 0.26 * ss(0.6, 4.4, L));
   /* ---------- cartão ---------- */
   const giro = $(".giro"),
     cheg = $(".chegada"),
@@ -123,12 +123,12 @@ export function inicia(raiz) {
   /* ---------- legendas ---------- */
   const leg = [0, 1, 2, 3, 4, 5].map((i) => $(".l" + i)),
     J = [
-      [-1, -0.5, 0.022, 0.045],
-      [0.06, 0.08, 0.115, 0.135],
-      [0.205, 0.225, 0.262, 0.282],
-      [0.385, 0.41, 0.445, 0.465],
-      [0.515, 0.54, 0.6, 0.625],
-      [0.735, 0.76, 0.8, 0.82],
+      [-2, -1, 12, 24],
+      [26, 34, 66, 76],
+      [108, 116, 142, 152],
+      [190, 200, 226, 235],
+      [258, 266, 300, 309],
+      [324, 334, 352, 361],
     ],
     ir = $(".ir");
   const mostra = (e, o, y) => {
@@ -143,12 +143,12 @@ export function inicia(raiz) {
     if (!calmo)
       leg.forEach((l, i) => {
         const [a, b, c, d] = J[i],
-          e = ss(a, b, p),
-          s = ss(c, d, p);
+          e = fase(a, b),
+          s = fase(c, d);
         mostra(l, e * (1 - s), (1 - e) * 26 - s * 26);
       });
-    const k = ss(0.905, 0.965, p),
-      o = ss(0.905, 0.925, p),
+    const k = fase(368, 400),
+      o = fase(368, 379),
       v = k.toFixed(4);
     if (cheg.v !== v) {
       cheg.v = v;
@@ -156,7 +156,7 @@ export function inicia(raiz) {
       cheg.style.visibility = o < 0.01 ? "hidden" : "visible";
       cheg.style.transform = k > 0.999 ? "none" : `scale(${eln(0.12, 1, k).toFixed(4)})`;
     }
-    ir.classList.toggle("fora", p > 0.9);
+    ir.classList.toggle("fora", p * VIAGEM > 366);
   }
   raiz.querySelectorAll('a[href="#cartao"]').forEach((a) => (a.onclick = aoCartao));
   /* ---------- céu ---------- */
@@ -504,7 +504,6 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       r = new T.Vector3(),
       s1 = new T.Vector3(),
       s2 = new T.Vector3(0.93, 0.28, 0.12).normalize(),
-      s3 = new T.Vector3(-0.62, 0.42, 0.66).normalize(),
       q3 = new T.Vector3();
     /* gira o globo para que (lat,lon) fique na elevação E, com o norte para cima */
     function aponta(lat, lon, E, o) {
@@ -526,18 +525,18 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       cam.updateProjectionMatrix();
     };
     let ultL = altura(p),
-      vel = 0;
+      vel = 0,
+      corte = 0;
     if (sinal.aborted) return;
     render = (t, dt) => {
-      const L = altura(p),
-        volta = p > 0.575;
+      const L = altura(p);
       k.a += (k.x - k.a) * 0.05;
       k.b += (k.y - k.b) * 0.05;
       const dL = (L - ultL) / Math.max(dt, 0.004);
       ultL = L;
       vel += (Math.min(1, Math.abs(dL) / 2.2) - vel) * 0.12;
-      const porta = ss(0.835, 0.885, p),
-        entra = ss(0.875, 0.94, p),
+      const porta = fase(302, 336),
+        entra = fase(342, 392),
         dentro = entra > 0.995;
       s1.set(vtx(0.17, 0.05), 0.062, -1).normalize();
       /* Terra */
@@ -545,24 +544,22 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
         vt = !dentro && L < 2.95;
       terra.visible = ar.visible = vt;
       if (vt) {
-        const q = volta ? 0 : 1 - ss(0, 0.95, L),
+        const q = 1 - ss(0, 0.95, L),
           El = -41.5 * q * rd;
         terra.position.set(-k.a * 0.1 * q, Math.sin(El) * d, -Math.cos(El) * d);
         ar.position.copy(terra.position);
         ar.material.uniforms.c.value.copy(terra.position);
         ar.material.uniforms.gl.value = lerp(0.07, 0.2, q);
-        aponta(volta ? -14 : lerp(-8, -15, q), volta ? -50 : lerp(-62, -49, q) - t * 0.35 * q, lerp(3, 64, q) * rd, terra);
+        aponta(lerp(-8, -15, q), lerp(-62, -49, q) - t * 0.35 * q, lerp(3, 64, q) * rd, terra);
         terra.material.uniforms.vn.value = t * 0.00012;
         lente(Math.max(0.02, (d - 1.25) * 0.5), d + 4);
-        if (volta) U.sol.value.copy(s3);
-        else
-          U.sol.value
-            .copy(s1)
-            .lerp(s2, ss(0.15, 1.1, L))
-            .normalize();
+        U.sol.value
+          .copy(s1)
+          .lerp(s2, ss(0.15, 1.1, L))
+          .normalize();
       } else lente(0.02, 60);
       /* Lua: a câmera passa ao lado dela no caminho */
-      mLua.visible = vt && !volta && d > 19.6 && L < 2.6;
+      mLua.visible = vt && d > 19.6 && L < 2.6;
       if (mLua.visible) {
         mLua.position.set(vtx(-1.15, -0.62), 0.42, -(d - 19));
         mLua.rotation.set(0.1, -1.1 + t * 0.01, 0);
@@ -573,7 +570,7 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
         const u = astro.material.uniforms,
           nas = 1 - ss(0.05, 0.5, L),
           lon = ss(1.25, 2.1, L) * (1 - ss(3.1, 3.7, L));
-        astro.visible = !volta && !dentro && (nas > 0.01 || lon > 0.01);
+        astro.visible = !dentro && (nas > 0.01 || lon > 0.01);
         if (astro.visible) {
           if (nas > 0.01) {
             const g = Math.tan(20 * rd) * 2;
@@ -598,6 +595,9 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       const og = ss(3.02, 3.6, L),
         s = L < 4 ? eln(34, 1.42, ss(3, 4, L) * 0.4 + sat(L - 3) * 0.6) : eln(1.42, 0.036, L - 4),
         Rr = Math.min(0.86 * hh, 0.86 * hw),
+        /* o anel de galáxias e o de cristal têm o mesmo raio: encolhem juntos enquanto o portal se forma e crescem juntos na travessia */
+        rr = lerp(lerp(Rr, Math.min(0.5 * hh, 0.62 * hw), porta), 4.6, entra ** 3),
+        junto = rr / Rr,
         gx = uU.g0.value,
         gi = t * 0.022;
       uU.R.value = Rr;
@@ -607,41 +607,42 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       if (via.visible) {
         const c = 1 - ss(3, 3.95, L),
           f = ss(4, 5, L),
-          S = s * Math.min(1, lerp(1, hw * 1.25, ss(3.4, 4, L)));
+          S = s * junto * Math.min(1, lerp(1, hw * 1.25, ss(3.4, 4, L)));
         via.rotation.set(lerp(-1.22, -1.02, ss(3, 4, L)), 0, 0.35);
         via.scale.setScalar(S);
         q3.set(-0.4, 0.2, 0)
           .multiplyScalar(S * c)
           .applyEuler(via.rotation);
-        via.position.set(q3.x + gx.x * f + k.a * 0.1, q3.y + gx.y * f - k.b * 0.1 + hh * 0.17 * (1 - c) * (1 - f), -3 + q3.z);
+        via.position.set(q3.x + gx.x * f * junto + k.a * 0.1, q3.y + gx.y * f * junto - k.b * 0.1 + hh * 0.17 * (1 - c) * (1 - f), -3 + q3.z);
         disco.rotation.z = sois.rotation.z = (1 - c) * t * 0.02;
         disco.material.uniforms.o.value = ss(3.45, 3.95, L) ** 1.6 * 1.1 * (1 - ss(4.6, 5, L) * 0.75);
         uG.o.value = og * lerp(1.7, 0.7, ss(3.4, 4, L)) * (1 - ss(4.05, 4.45, L));
       }
       const ou = ss(4.02, 4.5, L);
-      univ.visible = fundo.visible = ou > 0.005;
+      univ.visible = fundo.visible = !dentro && ou > 0.005;
       if (univ.visible) {
-        uU.S.value = eln(39.4, 1, L - 4);
-        uU.w.value = ss(4, 5, L);
+        uU.S.value = eln(39.4, 1, L - 4) * junto;
+        uU.w.value = ss(4, 5, L) * junto;
         uU.o.value = ou;
         const u = fundo.material.uniforms;
         u.o.value = ss(4.15, 4.9, L) * 0.62;
-        u.z.value = lerp(2.6, 1, ss(4, 5, L)) * (1 + Math.sin(t * 0.05) * 0.02);
+        u.z.value = lerp(2.6, 1, ss(4, 5, L)) * (1 + Math.sin(t * 0.05) * 0.02) * lerp(1, 1.7, entra);
         u.g.value = Math.sin(t * 0.01) * 0.12;
-        u.ra.value = (Rr / hh) * 0.5;
+        u.ra.value = (rr / hh) * 0.5;
         u.rg.value = gi;
         u.ro.value = ss(4.7, 5, L);
       }
       /* portal */
       el.visible = porta > 0.002 && entra < 0.985;
-      const zz = 3 - entra * 0.5,
-        rr = lerp(eln(0.03, Math.min(0.5 * hh, 0.62 * hw), porta), 4.6, entra ** 3);
+      const zz = 3 - entra * 0.5;
+      /* o corte da marca nasce alinhado ao das galáxias e só então o cristal começa a girar */
+      corte = porta < 0.002 ? gi : corte + dt * lerp(0.022, -0.4, porta);
       if (el.visible) {
         el.position.set(0, 0, -zz);
         el.scale.setScalar(rr / 1.75);
-        opE.value = ss(0, 0.12, porta);
-        el.userData.gira.rotation.z = -t * 0.4;
-        el.rotation.set(Math.sin(t * 0.5) * 0.08 * (1 - entra), lerp(0.7, 0, porta) + Math.sin(t * 0.4) * 0.1 * (1 - entra), 0);
+        opE.value = ss(0, 0.6, porta);
+        el.userData.gira.rotation.z = corte;
+        el.rotation.set(Math.sin(t * 0.5) * 0.08 * porta * (1 - entra), Math.sin(t * 0.4) * 0.1 * porta * (1 - entra), 0);
       }
       const pu = passa.material.uniforms;
       passa.visible = porta > 0.25;
@@ -652,7 +653,7 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
         pu.m.value.set(k.a * 0.012, -k.b * 0.01);
       }
       /* anel de cristal atrás do cartão */
-      const ha = ss(0.945, 0.99, p);
+      const ha = fase(390, 411);
       halo.visible = ha > 0.005;
       if (halo.visible) {
         halo.position.set(-k.a * 0.12, hh * 0.03 + k.b * 0.08, -3);
@@ -662,7 +663,7 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
         halo.rotation.set(-0.12 + Math.sin(t * 0.37) * 0.12, Math.sin(t * 0.29) * 0.22, 0);
       }
       R.render(sc, cam);
-      if (!nivel.leve()) filme.aplica(1 - ss(0.9, 0.97, p));
+      if (!nivel.leve()) filme.aplica(1 - fase(366, 402));
     };
   }
   /* ---------- laço ---------- */
@@ -679,7 +680,10 @@ gl_FragColor=vec4(pow(1.-exp(-k*1.5),vec3(1./2.2)),1.);}`,
       t = (n - ini) / 1000;
     ant = n;
     const a = calmo ? 1 : sat(scrollY / M);
-    p += (a - p) * (1 - Math.exp(-Math.min(0.14, Math.max(0.001, bruto / 1000)) * 7));
+    /* a rolagem é curta: num gesto rápido a cena ainda leva um instante, para os efeitos aparecerem inteiros */
+    const s = Math.min(0.14, Math.max(0.001, bruto / 1000)),
+      teto = s * 0.5;
+    p += Math.max(-teto, Math.min(teto, (a - p) * (1 - Math.exp(-s * 7))));
     if (Math.abs(a - p) < 0.00004) p = a;
     const na = scrollY < M + innerHeight;
     if (na && !calmo && raiz.dataset.pronto) nivel.quadro(bruto);

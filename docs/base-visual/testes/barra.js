@@ -13,7 +13,7 @@ const { SITE, ARGS, foto } = require("./comum");
     const c = () => {
       const s = document.createElement("style");
       s.textContent =
-        ".site-inicio .palco,.site-inicio .pauta{height:844px!important}.site-inicio #solucoes{margin-top:-844px!important;height:6322px!important}.site-inicio #inicio{height:5132px!important}.site-inicio .cab{height:748px!important}";
+        ".site-inicio .palco,.site-inicio .pauta{height:844px!important}.site-inicio #solucoes{margin-top:-844px!important;height:3629px!important}.site-inicio #inicio{height:3182px!important}.site-inicio .cab{height:748px!important}";
       document.head.append(s);
     };
     document.addEventListener("DOMContentLoaded", c);
