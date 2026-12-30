@@ -57,6 +57,13 @@ const { SITE, ARGS } = require("./comum");
   await p.waitForTimeout(1200);
   const [d] = await Promise.all([p.waitForEvent("download"), p.click("text=Salvar contato")]);
   R.push("vcf: " + d.suggestedFilename() + " verso apos salvar: " + (await p.getAttribute(".giro", "data-verso")));
+  /* com o cartão na tela, o botão do topo tem de levar de volta à home */
+  const volta = p.locator("header .volta");
+  if (!(await volta.isVisible()) || (await p.locator(".ir").isVisible())) E.push("topo do cartão sem o botão de voltar");
+  await volta.click();
+  await p.waitForURL((u) => u.pathname === "/");
+  await pr();
+  R.push("voltar ao site: " + new URL(p.url()).pathname);
   console.log(R.join("\n"), E.length ? E : "sem erros");
   await b.close();
 })();

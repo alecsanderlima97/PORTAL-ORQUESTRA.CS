@@ -92,6 +92,7 @@ html:has(.site-contato) {
 }
 .site-contato #som,
 .site-contato .ir,
+.site-contato .volta,
 .site-contato .acoes button {
   font:
     500 16px/1.2 var(--f-texto),
@@ -114,16 +115,34 @@ html:has(.site-contato) {
   color: var(--noite);
   border-color: var(--gelo);
 }
-.site-contato .ir {
+.site-contato .ir,
+.site-contato .volta {
   background: linear-gradient(180deg, #a9dcff, #4aa3ea);
   color: var(--noite);
   border-color: transparent;
   font-weight: 600;
   transition: opacity 0.4s;
 }
-.site-contato .ir.fora {
+/* os dois dividem o mesmo lugar: quando o cartão aparece, "Ver contatos" vira "Voltar ao site" */
+.site-contato .guia {
+  display: grid;
+  justify-items: end;
+}
+.site-contato .guia > * {
+  grid-area: 1/1;
+}
+.site-contato .ir.fora,
+.site-contato .ir:not(.fora) + .volta {
   opacity: 0;
   visibility: hidden;
+}
+.site-contato .volta {
+  gap: 8px;
+}
+.site-contato .volta svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 /* rolagem da viagem: VIAGEM (motor/contato.js) + 100 */
 .site-contato #viagem {
@@ -420,7 +439,8 @@ html:has(.site-contato) {
   white-space: nowrap;
 }
 .site-contato .bt:hover,
-.site-contato .ir:hover {
+.site-contato .ir:hover,
+.site-contato .volta:hover {
   background: #fff;
 }
 .site-contato .acoes button:hover {
@@ -445,7 +465,8 @@ html:has(.site-contato) {
     gap: 8px;
   }
   .site-contato #som,
-  .site-contato .ir {
+  .site-contato .ir,
+  .site-contato .volta {
     padding: 0 13px;
     font-size: 15px;
   }
@@ -480,6 +501,10 @@ html:has(.site-contato) {
   .site-contato .leg,
   .site-contato .ir {
     display: none;
+  }
+  .site-contato .guia .ir + .volta {
+    opacity: 1;
+    visibility: visible;
   }
   .site-contato .cracha,
   .site-contato .cristal {

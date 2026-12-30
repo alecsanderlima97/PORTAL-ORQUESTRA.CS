@@ -23,7 +23,7 @@ Versão exata: commit `1098453fd7e5a9598231b888f2d12bf3e075be62`, na `main`. Par
 5. **Consultoria, infraestrutura e software**: três cenas ligadas por um só fio de luz.
 6. Planos, quem somos e **contatos** em destaque, com botão grande "Ver nossos contatos". Não usar "abrir cartão virtual": soa como golpe.
 
-No contato, numa direção só: a câmera se afasta da Terra, passa pela Lua, pelas estrelas e pela galáxia até formar um anel de galáxias; esse mesmo anel vira cristal, abre o portal e chega ao cartão. Não voltar à Terra no fim: obrigava a rolar duas vezes o mesmo caminho.
+No contato, numa direção só: a câmera se afasta da Terra, passa pela Lua, pelas estrelas e pela galáxia até formar um anel de galáxias; esse mesmo anel vira cristal, abre o portal e chega ao cartão. Não voltar à Terra no fim: obrigava a rolar duas vezes o mesmo caminho. Com o cartão na tela, o botão azul do topo troca "Ver contatos" por "Voltar ao site".
 
 ## Rolagem
 
