@@ -23,7 +23,20 @@ Versão exata: commit `1098453fd7e5a9598231b888f2d12bf3e075be62`, na `main`. Par
 5. **Consultoria, infraestrutura e software**: três cenas ligadas por um só fio de luz.
 6. Planos, quem somos e **contatos** em destaque, com botão grande "Ver nossos contatos". Não usar "abrir cartão virtual": soa como golpe.
 
-No contato: da Terra ao universo, um anel feito de galáxias e a volta até o cartão.
+No contato, numa direção só: a câmera se afasta da Terra, passa pela Lua, pelas estrelas e pela galáxia até formar um anel de galáxias; esse mesmo anel vira cristal, abre o portal e chega ao cartão. Não voltar à Terra no fim: obrigava a rolar duas vezes o mesmo caminho. Com o cartão na tela, o botão azul do topo troca "Ver contatos" por "Voltar ao site".
+
+## Rolagem
+
+Encurtada em 30/12/2026, a pedido: rolar demais cansa. As cenas são as mesmas, em menos espaço (100vh = 1 tela).
+
+| Trecho | Antes | Agora | Onde muda |
+|---|---|---|---|
+| Home: ópera, anel e travessia | 608vh | 377vh | `RITMO` em `motor/inicio.js` e `#inicio` em `inicio.css` |
+| Home: astrolábio | 749vh | 430vh | `RODA` em `motor/inicio.js` e `#solucoes` em `inicio.css` |
+| Contato: da Terra ao cartão | 1150vh | 516vh | `VIAGEM` em `motor/contato.js` e `#viagem` em `contato.css` |
+
+- As passagens andam depressa; as frases ficam com a maior parte do espaço, para dar tempo de ler.
+- Ao mudar um trecho, mude o JS e o CSS juntos e rode `node rolagem.js`.
 
 ## Identidade
 
@@ -75,6 +88,7 @@ Precisa do Playwright com Chromium. Com o site rodando (`npm run build` e `npm s
 
 | Comando | Confere |
 |---|---|
+| `node rolagem.js` | Altura de cada trecho igual ao roteiro da cena (não abre navegador) |
 | `node telas.js` | Prints da home, do contato, do menu e do movimento reduzido; erros e sobra lateral |
 | `node navegacao.js` | Login, voltar, selo do sistema, cartão, virar e salvar contato |
 | `node som.js` | Música só depois do primeiro toque; desligou, fica desligada |

@@ -74,10 +74,12 @@ export function inicia(raiz, fontes) {
   };
   altura();
   ouve("resize", altura);
-  /* fração da rolagem em que o primeiro sistema fica de frente, e quanto dura a volta completa */
-  const ENTRA = 0.085,
-    PASSO = 0.875;
-  let luz = 0;
+  /* rolagem do astrolábio em centésimos de tela: 46 para a roda chegar, 30 por sistema e 14 de saída. #solucoes (inicio.css) mede isso + 100 */
+  const RODA = 46 + 30 * (N - 1) + 14,
+    ENTRA = 46 / RODA,
+    PASSO = (30 * (N - 1)) / RODA;
+  let luz = 0,
+    volta;
   let atual = -1,
     visto = -1,
     D = 500,
@@ -147,23 +149,25 @@ export function inicia(raiz, fontes) {
     if (!den) {
       /* quem volta ao topo e desce de novo encontra a chegada do começo, não a última posição da roda */
       luz = 0;
-      cab.tt = undefined;
+      cab.tt = volta = undefined;
       return;
     }
     if (s > M.sis + M.hsis) return;
     const q = sat((s - M.sis) / (M.hsis - H)),
       bruto = sat((q - ENTRA) / PASSO) * (N - 1),
-      fi = Math.floor(bruto),
-      pos = fi + ss(0.25, 0.75, bruto - fi),
-      titulo = 1 - ss(0.026, 0.05, q),
-      acende = ss(0, 0.018, q),
-      sobe = ss(0.028, 0.074, q),
-      ap = ss(0.062, 0.08, q);
-    /* título e luz acompanham o tempo, não só o dedo: rolagem rápida não faz nada piscar */
+      chega = q / ENTRA,
+      titulo = 1 - ss(0.31, 0.59, chega),
+      acende = ss(0, 0.21, chega),
+      sobe = ss(0.33, 0.87, chega),
+      ap = ss(0.73, 0.94, chega);
+    /* título, luz e giro acompanham o tempo, não só o dedo: rolagem rápida não faz nada piscar nem a roda saltar */
     const suave = 1 - Math.exp(-dt * 8),
       perto = (v, a) => (Math.abs(a - v) < 0.002 ? a : v + (a - v) * suave),
       tt = perto(cab.tt ?? 1, titulo);
     luz = perto(luz, acende);
+    volta = perto(volta ?? bruto, bruto);
+    const fi = Math.floor(volta),
+      pos = fi + ss(0.25, 0.75, volta - fi);
     if (cab.tt !== tt) {
       cab.tt = tt;
       cab.style.setProperty("--tt", tt.toFixed(3));
@@ -1054,8 +1058,27 @@ export function inicia(raiz, fontes) {
   let p = 0,
     ant = 0,
     ini = performance.now();
-  /* a travessia do portal termina em 0.94: a cena acaba ali, sem sobra de rolagem no salão vazio */
-  const alvo = () => (calmo ? 0 : sat(scrollY / M.sis) * 0.94);
+  /* rolagem (centésimos de tela) -> ponto da cena: as passagens andam depressa e as frases ganham tempo de leitura.
+     O último valor é a altura de #inicio (inicio.css) menos 100. A travessia do portal termina em 0.94: a cena acaba ali,
+     sem sobra de rolagem no salão vazio */
+  const RITMO = [
+      [0, 0],
+      [60, 0.25],
+      [72, 0.31],
+      [132, 0.53],
+      [177, 0.69],
+      [189, 0.735],
+      [221, 0.795],
+      [277, 0.94],
+    ],
+    alvo = () => {
+      if (calmo) return 0;
+      const v = sat(scrollY / M.sis) * 277,
+        i = Math.max(1, RITMO.findIndex(([a]) => v <= a));
+      const [a, A] = RITMO[i - 1],
+        [b, B] = RITMO[i];
+      return lerp(A, B, (v - a) / (b - a));
+    };
   function mede2() {
     cel = innerWidth < 900;
     D = Math.round(cel ? Math.min(innerWidth * 0.92, baixa * 0.5) : Math.min(baixa * 0.86 - 20, innerWidth * 0.5));
@@ -1107,7 +1130,8 @@ export function inicia(raiz, fontes) {
     ant = n;
     const a = alvo(),
       t = (n - ini) / 1000;
-    p += (a - p) * (1 - Math.exp(-dt * 9));
+    /* na travessia a cena segue mais de perto, para chegar inteira ao astrolábio */
+    p += (a - p) * (1 - Math.exp(-dt * (a > 0.8 ? 14 : 9)));
     if (Math.abs(a - p) < 0.00005) p = a;
     const no = !calmo ? scrollY < M.sis : scrollY < M.hini;
     /* a nitidez sobe em aparelho forte e desce sozinha se engasgar */

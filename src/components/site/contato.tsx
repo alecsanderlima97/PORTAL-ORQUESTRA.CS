@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AtSign, Globe2, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, AtSign, Globe2, Mail, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createVCard, digitalContact } from "@/lib/contact-data";
 import { texto, titulo } from "./fontes";
@@ -52,12 +52,15 @@ export function SiteContato() {
       <a className="pula" href="#cartao">Ir direto para os contatos</a>
       <header id="topo">
         <Link className="marca" href="/" aria-label="Orquestra.cs, voltar ao site"><canvas className="cristal" aria-hidden="true" /><span>orquestra<b>.cs</b></span></Link>
-        <a className="ir" href="#cartao">Ver contatos</a>
+        <div className="guia">
+          <a className="ir" href="#cartao">Ver contatos</a>
+          <Link className="volta" href="/"><ArrowLeft aria-hidden="true" />Voltar ao site</Link>
+        </div>
         {TRILHA_LIBERADA ? <button id="som" type="button" aria-pressed="false">Ligar som</button> : null}
       </header>
       <main>
         <h1 className="so">Contato da Orquestra.cs</h1>
-        <section id="viagem" aria-label="Da Terra ao universo e de volta">
+        <section id="viagem" aria-label="Da Terra ao universo, até o cartão">
           <div className="palco">
             <canvas id="ceu" aria-hidden="true" />
             <div className="leg l0"><p className="g gg">Tudo começa num ponto.</p><p>Role para se afastar.</p></div>
@@ -107,7 +110,7 @@ export function SiteContato() {
       </main>
       <footer>
         <p>Imagens do espaço: Terra de dia, NASA; luzes, nuvens e Lua, <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>); galáxia NGC 1232, ESO (CC BY 4.0), com ajustes; campo profundo, NASA e ESA, telescópio Hubble. O anel de galáxias é uma montagem da Orquestra.cs. Música: “Dark Fantasy Music”, de Lux-aeterna, via Pixabay, com ajustes.</p>
-        <Link href="/">Voltar ao site</Link>
+        <Link className="volta" href="/"><ArrowLeft aria-hidden="true" />Voltar ao site</Link>
       </footer>
     </div>
   );

@@ -37,7 +37,7 @@ const U = SITE;
     ["m", 390, 844],
   ]) {
     [0, 0.45, 0.76, 1.06, 1.31, "#servicos", "#planos", "#orcamento"].forEach((k, i) => J.push([`${n}${i}`, "/", w, h, 0, ini(k)]));
-    [0, 0.2, 0.55, 0.75, 1].forEach((k, i) => J.push([`c${n}${i}`, "/contato", w, h, 0, via(k)]));
+    [0, 0.29, 0.52, 0.69, 0.82, 1].forEach((k, i) => J.push([`c${n}${i}`, "/contato", w, h, 0, via(k)]));
   }
   J.push(
     ["rm", "/", 390, 844, 1, ini("#solucoes")],
